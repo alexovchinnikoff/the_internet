@@ -12,6 +12,13 @@ class MainPageElms:
     LINK_CONTEXTMENU = "//a[contains(text(), 'Context Menu')]"
     LINK_DIGESTAUTH = "//a[contains(text(), 'Digest Auth')]"
     LINK_DISAPPELMS = "//a[contains(text(), 'Disappearing Elements')]"
+    LINK_DRAGNDROP = "//a[contains(text(), 'Drag and Drop')]"
+    LINK_DROPDOWN = "//a[contains(text(), 'Dropdown')]"
+    LINK_DYNACONT = "//a[contains(text(), 'Dynamic Content')]"
+    LINK_DYNACTRLS = "//a[contains(text(), 'Dynamic Controls')]"
+    LINK_DYNALOAD = "//a[contains(text(), 'Dynamic Loading')]"
+    LINK_ENTRYAD = "//a[contains(text(), 'Entry Ad')]"
+    LINK_EXITINT = "//a[contains(text(), 'Exit Intent')]"
 
 
 class MainPage:

@@ -35,7 +35,7 @@ def test_disapp_elms_page_open(page: Page):
     assert href_about.is_visible(), "Кнопка видна"
     assert href_contact.is_visible(), "Кнопка видна"
     assert href_portfolio.is_visible(), "Кнопка видна"
-    assert hrefs.count() == 4, "Количество кнопок корректное"
+    assert hrefs.count() == 4 or hrefs.count() == 5, "Количество кнопок корректное"
 
 
     # Вывод результатов в консоль
@@ -43,10 +43,9 @@ def test_disapp_elms_page_open(page: Page):
     print(f"📍 Текущий URL: {page.url}")
     print(f"📄 Виден заголовок страницы: {page_header.inner_text()}")
     print(f"📄 Виден текст страницы: {page_text.inner_text()}")
-    print(f"📄 Видны {buttons.count()} ссылки стилизованные под кнопки")
-    print(f"📄 Видна {table.count()}  таблица с {thead.count()} шапкой и {table_body_rows.count()} рядами, {thead_headers.count()} столбцами")
+    print(f"📄 Видны {hrefs.count()} ссылки стилизованные под кнопки")
     print("⏳ Ожидание 1,5 секунд...")
 
     # Скриншот
-    page.screenshot(path="D:/Projects/the_internet/prtscr/open_challenging_dom_page_screenshot.png")
-    print("📸 Скриншот сохранен как 'open_challenging_dom_page_screenshot.png'")
+    page.screenshot(path="D:/Projects/the_internet/prtscr/open_dissapp_elms_page_screenshot.png")
+    print("📸 Скриншот сохранен как 'open_dissapp_elms_page_screenshot.png'")

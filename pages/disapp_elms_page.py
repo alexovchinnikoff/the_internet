@@ -7,3 +7,4 @@ class DisAppElmsPageElms:
     HREF_ABOUT = "//a[contains(text(), 'About')]"
     HREF_CONTACT = "//a[contains(text(), 'Contact Us')]"
     HREF_PORTFOLIO = "//a[contains(text(), 'Portfolio')]"
+    HREF_GALLERY = "//a[contains(text(), 'Gallery')]"
