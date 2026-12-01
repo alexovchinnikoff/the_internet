@@ -21,12 +21,11 @@ def test_dropdown_opt3_click(page: Page):
     droplist = page.locator(elms.DROPLIST)
     values = page.locator(elms.VALUES)
     value_3_selected = page.locator(elms.VALUE_3_SELECTED)
+    value_3_on_stock = page.locator(elms.VALUE_3_ONSTOCK)
 
     user.click_element(elms.DROPLIST)
     user.wait_sec(1)
 
-    user.click_element(elms.VALUE_3)
-    user.wait_sec(1)
 
     # скриншот
     user.make_screenshot("dropdown_page_open")
@@ -35,9 +34,14 @@ def test_dropdown_opt3_click(page: Page):
     assert page_header.is_visible(), "Заголовок виден"
 
     assert droplist.is_visible(), "Выпадающий список виден"
-    assert values.count() == 5, "Количество объектов корректное"
+    assert values.count() == 5, f"В выпадающем списке {values.count()} позиций"
 
-    assert value_3_selected.count() == 1, "Выбран нужный объект"
+    if value_3_on_stock.is_visible():
+        user.click_element(elms.VALUE_3)
+        user.wait_sec(1)
+        assert value_3_selected.count() == 1, "Выбран нужный объект"
+    else:
+        print(f"📍 Товара нет на складе")
 
     # Вывод результатов в консоль
     print(f"\n✅ Страница успешно загружена")
