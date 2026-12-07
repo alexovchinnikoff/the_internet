@@ -1,19 +1,22 @@
 # pages/acc_iss_page.py
 class AccIssPageElms:
-    PAGE_HEADER = "//h3[contains(text(), 'Accessibility Issues')]"
-    PAGE_TEXT = "//p[contains(text(), 'This page has accessibility issues on purpose, for testing scanners such as axe.')]"
-    PAGE_TEXT_FIXED = "//p[contains(text(), 'All issues on this page are fixed.')]"
-    SHOW_FIXED = "//a[contains(text(), 'Show the fixed page')]"
-    SHOW_FIXED_FIXED = "//a[contains(text(), 'Show the page with issues')]"
+    HEADER = "//h3[contains(text(), 'Accessibility Issues')]"
+    TEXT = "//p[contains(text(), 'This page has accessibility issues on purpose, for testing scanners such as axe.')]"
+    TEXT_FIXED = "//p[contains(text(), 'All issues on this page are fixed.')]"
+    HREF = "//a[contains(text(), 'Show the fixed page')]"
+    HREF_FIXED = "//a[contains(text(), 'Show the page with issues')]"
 
-    PAGE_IMAGE = "xpath=//img[contains(@src, '.jpg')]"
-    PAGE_IMAGE_FIXED = "xpath=//img[contains(@src, '.jpg') and @alt = 'Profile photo']"
+    IMAGE = "xpath=//img[contains(@src, '.jpg')]"
+    IMAGE_FIXED = "xpath=//img[contains(@src, '.jpg') and @alt = 'Profile photo']"
 
     TEXT_INPUT = "xpath=//input[@type='text']"
     TEXT_INPUT_LABEL = "xpath=//label[@for='search-input']"
 
     DROPLIST = "//*[@id='size-select']"
-    DROPLIST_LABEL = "xpath=//label[@for='size-select']"
+    DROPLIST_LABEL = "//label[@for='size-select']"
+    DROPLIST_OPTS = "//*[@id='size-select']/option"
+    DROPLIST_OPT1 = "//option[text()='Small']"
+    DROPLIST_OPT2 = "//*[@id='size-select']/option[contains(text(), 'Large')]"
 
     BUTTON = "xpath=//button[@type='button']"
     BUTTON_FIXED = "xpath=//button[@type='button' and @aria-label='Settings']"

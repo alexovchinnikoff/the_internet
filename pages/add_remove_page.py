@@ -1,6 +1,6 @@
 # pages/add_remove_page.py
 class AddRemovePageElms:
-    PAGE_HEADER = "xpath=//h3[contains(text(), 'Add/Remove Elements')]"
+    HEADER = "xpath=//h3[contains(text(), 'Add/Remove Elements')]"
     ADD_BUTTON = "xpath=//button[contains(text(), 'Add Element')]"
     DELETE_BUTTONS = "xpath=//button[contains(text(), 'Delete')]"
     DELETE_FIRST = "xpath=//button[contains(text(), 'Delete')][1]"

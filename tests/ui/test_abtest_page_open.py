@@ -25,8 +25,8 @@ def test_abtest_page_open(page: Page):
 
     with allure.step("3. Локализация элементов на странице A/B теста"):
         elms = ABTestPageElms()
-        header_locator = page.locator(elms.PAGE_HEADER)
-        text_locator = page.locator(elms.PAGE_TEXT)
+        header_locator = page.locator(elms.HEADER)
+        text_locator = page.locator(elms.TEXT)
 
         # Явные проверки видимости (лучше, чем просто wait_sec)
         assert header_locator.is_visible(), "Заголовок страницы не виден"

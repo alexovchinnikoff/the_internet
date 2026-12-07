@@ -6,16 +6,23 @@ from pages.main_page import MainPage, MainPageElms
 from pages.add_remove_page import AddRemovePageElms
 
 
-@allure.feature("Добавление и удаление элементов")
-@allure.story("Проверка функционала добавления и удаления кнопок")
-@allure.title("Тест: Добавление и удаление элементов на странице Add/Remove")
-@allure.description("Проверяет переход на страницу, наличие элементов, добавление кнопки и её последующее удаление.")
+@allure.feature("Управление элементами интерфейса: добавление и удаление")
+@allure.story("Валидация работы кнопок Add и Delete")
+@allure.title("Тест: Цикл добавления и удаления элементов на странице Add/Remove")
+@allure.description(
+    "Проверяет: "
+    "1. навигацию до страницы Add/Remove Elements; "
+    "2. начальное состояние интерфейса (наличие кнопки Add, отсутствие кнопок Delete); "
+    "3. добавление элемента (появление кнопки Delete после клика на Add); "
+    "4. удаление элемента (исчезновение кнопки Delete после клика); "
+    "5. возврат к исходному состоянию после удаления."
+)
 @allure.severity(allure.severity_level.CRITICAL)
 def test_add_and_delete_elm(page: Page):
     # Инициализация объекта User
     user = User(page)
 
-    with allure.step("1. Переход на главную страницу и навигация"):
+    with allure.step("1. Переход на главную страницу и навигация к Add/Remove Elements"):
         user.open_page(MainPage.url)
         user.wait_sec(1)
         user.click_element(MainPageElms.LINK_ADDREMOVEELMS)
@@ -23,7 +30,7 @@ def test_add_and_delete_elm(page: Page):
 
     with allure.step("2. Инициализация локаторов страницы Add/Remove"):
         elms = AddRemovePageElms()
-        header_locator = page.locator(elms.PAGE_HEADER)
+        header_locator = page.locator(elms.HEADER)
         add_button_locator = page.locator(elms.ADD_BUTTON)
         delete_buttons_locator = page.locator(elms.DELETE_BUTTONS)
 
@@ -55,7 +62,6 @@ def test_add_and_delete_elm(page: Page):
         page.screenshot(path=screenshot_path)
         allure.attach.file(screenshot_path, name="delete_elm_screenshot", attachment_type=allure.attachment_type.PNG)
 
-        # Добавляем текстовую информацию в отчет вместо print
         allure.attach(
             f"URL: {page.url}\n"
             f"Заголовок: {header_locator.inner_text()}\n"

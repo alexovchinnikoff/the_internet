@@ -25,11 +25,11 @@ def test_acc_iss_page_open(page: Page):
 
     with allure.step("3. Локализация элементов на странице Accessibility Issues"):
         elms = AccIssPageElms()
-        header_locator = page.locator(elms.PAGE_HEADER)
-        text_locator = page.locator(elms.PAGE_TEXT)
-        fp_link_locator = page.locator(elms.SHOW_FIXED)
+        header_locator = page.locator(elms.HEADER)
+        text_locator = page.locator(elms.TEXT)
+        fp_link_locator = page.locator(elms.HREF)
         table_locator = page.locator(elms.TABLE)
-        img_locator = page.locator(elms.PAGE_IMAGE)
+        img_locator = page.locator(elms.IMAGE)
         text_input_locator = page.locator(elms.TEXT_INPUT)
         droplist_locator = page.locator(elms.DROPLIST)
         button_locator = page.locator(elms.BUTTON)
