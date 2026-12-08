@@ -1,39 +1,65 @@
 # tests/ui/test_hovers_page_open.py
+import allure
 from playwright.sync_api import Page
-from base.user_client import User
-from pages.main_page import MainPage, MainPageElms
-from pages.hovers_page import HoversPageElms
+from pages.hovers_page import HoversPageElms, HoversPage
 
-def test_hovers_page_open(page: Page):
-    # Инициализируем класс
-    user = User(page)
-    # Действия
-    user.open_page(MainPage.url)
-    user.wait_sec(1)
-
-    user.click_element(MainPageElms.LINK_HOVERS)
-    user.wait_sec(1)
-
+@allure.feature("Hovers")
+@allure.story("Проверка всплывающих подписей при наведении")
+@allure.title("Тест: Наведение на аватары и проверка подписей")
+def test_hover_over_avatars(page: Page):
     elms = HoversPageElms()
 
-    # локаторы к переменные
-    page_header = page.locator(elms.PAGE_HEADER)
-    page_text = page.locator(elms.PAGE_TEXT)
-    page_imgs = page.locator(elms.IMGS)
+    # 1. Переход на страницу
+    page.goto(HoversPage.url)
+    page.wait_for_load_state("networkidle")
 
-    # проверки
-    user.make_screenshot("hovers_page_open")
-    assert "/hovers" in page.url, "Урл корректный"
-    assert page_header.is_visible(), "Заголовок виден"
-    assert page_text.is_visible(), "Текст виден"
-    assert page_imgs.count() == 3, "3 Картинки"
+    # 2. Проверка заголовка и описания
+    assert page.locator(elms.PAGE_HEADER).is_visible(), "Заголовок 'Hovers' не виден"
+    assert page.locator(elms.PAGE_TEXT).is_visible(), "Описание не видно"
 
-    # Вывод результатов в консоль
-    print(f"\n✅ Страница успешно загружена")
-    print(f"📍 Текущий URL: {page.url}")
-    print(f"📄 Виден заголовок страницы: {page_header.inner_text()}")
-    print("⏳ Ожидание 1,5 секунд...")
+    # 3. Проверка количества аватаров
+    avatars = page.locator(elms.FIGURE_CONTAINERS)
+    avatar_count = avatars.count()
+    assert avatar_count == 3, f"Ожидалось 3 аватара, но найдено {avatar_count}"
 
-    # Скриншот
-    page.screenshot(path="D:/Projects/the_internet/prtscr/open_dyna_cont_page_screenshot.png")
-    print("📸 Скриншот сохранен как 'open_dropdown_page_screenshot.png'")
+    # 4. Проверка появления подписи при наведении (на первом аватаре)
+    first_avatar = page.locator(elms.FIGURE_CONTAINERS).first
+    caption = page.locator(elms.FIGCAPTION).first
+
+    # Изначально подпись скрыта
+    assert not caption.is_visible(), "Подпись должна быть скрыта до наведения"
+
+    # Наводим курсор на аватар
+    first_avatar.hover()
+
+    # Ждём появления подписи
+    caption.wait_for(state="visible", timeout=3000)
+
+    # Проверяем, что подпись появилась
+    assert caption.is_visible(), "Подпись не появилась при наведении"
+
+    # 5. Проверяем содержимое подписи
+    user_name = page.locator(elms.USER_NAME).inner_text()
+    profile_link = page.locator(elms.PROFILE_LINK)
+
+    assert user_name == "name: user1", f"Ожидалось 'name: user1', но получено: {user_name}"
+    assert profile_link.is_visible(), "Ссылка 'View profile' не видна"
+    assert "View profile" in profile_link.inner_text(), "Текст ссылки некорректен"
+
+    # 6. Фиксация результата
+    allure.attach(
+        f"URL: {page.url}\n"
+        f"Количество аватаров: {avatar_count}\n"
+        f"Имя пользователя: {user_name}\n"
+        f"Ссылка 'View profile' видна: {profile_link.is_visible()}\n"
+        f"Статус теста: УСПЕХ",
+        name="Детали проверки всплывающих подписей",
+        attachment_type=allure.attachment_type.TEXT
+    )
+
+    page.screenshot(path="./screenshots/hovers_page.png")
+    allure.attach.file(
+        "./screenshots/hovers_page.png",
+        name="Hovers Page Screenshot",
+        attachment_type=allure.attachment_type.PNG
+    )

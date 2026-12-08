@@ -1,41 +1,90 @@
 # tests/ui/test_sort_data_tab_page_open.py
+import allure
 from playwright.sync_api import Page
-from base.user_client import User
-from pages.main_page import MainPage, MainPageElms
 from pages.sort_data_tab_page import SortDataTabPageElms
 
-def test_sort_data_tab_page_open(page: Page):
-    # Инициализируем класс
-    user = User(page)
-    # Действия
-    user.open_page(MainPage.url)
-    user.wait_sec(1)
-
-    user.click_element(MainPageElms.LINK_SORTDATA)
-    user.wait_sec(1)
-
+@allure.feature("Sortable Data Tables")
+@allure.story("Проверка сортировки и структуры таблиц")
+@allure.title("Тест: Сортировка таблиц и работа с данными")
+def test_sortable_data_tables(page: Page):
     elms = SortDataTabPageElms()
 
-    # локаторы к переменные
-    page_header = page.locator(elms.PAGE_HEADER)
-    page_text = page.locator(elms.PAGE_TEXT)
-    example_1 = page.locator(elms.EXAMPLE_1)
-    example_2 = page.locator(elms.EXAMPLE_2)
+    # 1. Переход на страницу
+    page.goto("https://the-internet.herokuapp.com/data_tables")
+    page.wait_for_load_state("networkidle")
 
-    # проверки
-    user.make_screenshot("dyna_load_page_open")
-    assert "/dynamic_loading" in page.url, "Урл корректный"
-    assert page_header.is_visible(), "Заголовок виден"
-    assert page_text.is_visible(), "Текст виден"
-    assert example_1.count() == 1, "Чекбокс"
-    assert example_2.count() == 1, "Кнопка удалить"
+    # 2. Проверка заголовка и описания
+    assert page.locator(elms.PAGE_HEADER).is_visible(), "Заголовок не виден"
+    assert page.locator(elms.PAGE_DESCRIPTION).is_visible(), "Описание не видно"
 
-    # Вывод результатов в консоль
-    print(f"\n✅ Страница успешно загружена")
-    print(f"📍 Текущий URL: {page.url}")
-    print(f"📄 Виден заголовок страницы: {page_header.inner_text()}")
-    print("⏳ Ожидание 1,5 секунд...")
+    # 3. Проверка заголовков примеров
+    assert page.locator(elms.EXAMPLE_1_HEADER).is_visible(), "Заголовок примера 1 не виден"
+    assert page.locator(elms.EXAMPLE_2_HEADER).is_visible(), "Заголовок примера 2 не виден"
 
-    # Скриншот
-    page.screenshot(path="D:/Projects/the_internet/prtscr/open_dyna_cont_page_screenshot.png")
-    print("📸 Скриншот сохранен как 'open_dropdown_page_screenshot.png'")
+    # 4. Проверка наличия таблиц
+    assert page.locator(elms.TABLE_1).is_visible(), "Таблица 1 не найдена"
+    assert page.locator(elms.TABLE_2).is_visible(), "Таблица 2 не найдена"
+
+    # 5. Сценарий: Сортировка таблицы 1 по фамилии (Last Name) по возрастанию
+    page.click(elms.TABLE_1_LAST_NAME_HEADER)
+    page.wait_for_timeout(1000)  # Ждём применения сортировки
+
+    # Проверяем порядок строк после сортировки
+    rows = page.locator(elms.TABLE_1_ROWS)
+    row_texts = [row.text_content() for row in rows.all()]
+
+    # Ожидаемый порядок после сортировки по фамилии: Bach, Conway, Doe, Smith
+    expected_order = ["Bach", "Conway", "Doe", "Smith"]
+    actual_order = [row.split("\n")[0] for row in row_texts]  # Берём первую ячейку (фамилия)
+
+    assert actual_order == expected_order, f"Сортировка по фамилии некорректна. Ожидалось: {expected_order}, получено: {actual_order}"
+
+    # 6. Сценарий: Сортировка таблицы 2 по сумме (Due) по убыванию
+    page.click(elms.TABLE_2_DUE_HEADER)  # Первый клик — по возрастанию
+    page.wait_for_timeout(1000)
+    page.click(elms.TABLE_2_DUE_HEADER)  # Второй клик — по убыванию
+    page.wait_for_timeout(1000)
+
+    # Проверяем порядок по убыванию суммы: Doe ($100), Bach ($51), Smith & Conway ($50)
+    due_values = [
+        page.text_content(f"{elms.TABLE_2_ROW_DOE}//td[4]"),
+        page.text_content(f"{elms.TABLE_2_ROW_BACH}//td[4]"),
+        page.text_content(f"{elms.TABLE_2_ROW_SMITH}//td[4]")
+    ]
+
+    # Преобразуем в числа для сравнения
+    numeric_values = [float(val.replace('$', '')) for val in due_values]
+    assert numeric_values == [100.0, 51.0, 50.0], f"Сортировка по сумме некорректна: {numeric_values}"
+
+    # 7. Проверка ссылок действий в строке Smith (таблица 1)
+    edit_link = page.locator(f"{elms.TABLE_1_ROW_SMITH}{elms.EDIT_LINK}")
+    delete_link = page.locator(f"{elms.TABLE_1_ROW_SMITH}{elms.DELETE_LINK}")
+
+    assert edit_link.is_visible(), "Ссылка 'edit' в строке Smith не видна"
+    assert delete_link.is_visible(), "Ссылка 'delete' в строке Smith не видна"
+
+    # 8. Проверка конкретных данных в строке Smith (таблица 1)
+    last_name = page.text_content(elms.TABLE_1_SMITH_LAST_NAME)
+    first_name = page.text_content(elms.TABLE_1_SMITH_FIRST_NAME)
+    email = page.text_content(elms.TABLE_1_SMITH_EMAIL)
+
+    assert last_name == "Smith", f"Некорректная фамилия: {last_name}"
+    assert first_name == "John", f"Некорректное имя: {first_name}"
+    assert email == "jsmith@gmail.com", f"Некорректный email: {email}"
+
+    # 9. Фиксация результата
+    allure.attach(
+        f"Таблица 1 отсортирована по фамилии: {actual_order}\n"
+        f"Таблица 2 отсортирована по сумме: {numeric_values}\n"
+        f"Ссылки действий ('edit', 'delete') доступны\n"
+        f"Данные строки Smith корректны: {last_name}, {first_name}, {email}",
+        name="Детали проверки Sortable Data Tables",
+        attachment_type=allure.attachment_type.TEXT
+    )
+
+    page.screenshot(path="./screenshots/sort_data_tab_page.png")
+    allure.attach.file(
+        "./screenshots/sort_data_tab_page.png",
+        name="Sortable Data Tables Page Screenshot",
+        attachment_type=allure.attachment_type.PNG
+    )

@@ -1,41 +1,46 @@
 # tests/ui/test_redirect_link_page_open.py
+import allure
 from playwright.sync_api import Page
-from base.user_client import User
-from pages.main_page import MainPage, MainPageElms
-from pages.redirect_link_page import RedirectLinkPageElms
+from pages.redirection_page import RedirectionPageElms
 
-def test_redirect_link_page_open(page: Page):
-    # Инициализируем класс
-    user = User(page)
-    # Действия
-    user.open_page(MainPage.url)
-    user.wait_sec(1)
+@allure.feature("Redirection")
+@allure.story("Проверка редиректа по ссылке")
+@allure.title("Тест: Переход по ссылке с редиректом")
+def test_redirection(page: Page):
+    elms = RedirectionPageElms()
 
-    user.click_element(MainPageElms.LINK_REDIRECTLINK)
-    user.wait_sec(1)
+    # 1. Переход на страницу
+    page.goto("https://the-internet.herokuapp.com/redirection")
+    page.wait_for_load_state("networkidle")
 
-    elms = RedirectLinkPageElms()
+    # 2. Проверка заголовка и описания
+    assert page.locator(elms.PAGE_HEADER).is_visible(), "Заголовок не виден"
+    assert page.locator(elms.PAGE_DESCRIPTION).is_visible(), "Описание не видно"
 
-    # локаторы к переменные
-    page_header = page.locator(elms.PAGE_HEADER)
-    page_text = page.locator(elms.PAGE_TEXT)
-    example_1 = page.locator(elms.EXAMPLE_1)
-    example_2 = page.locator(elms.EXAMPLE_2)
+    # 3. Проверка наличия ссылки для редиректа
+    assert page.locator(elms.REDIRECT_LINK).is_visible(), "Ссылка для редиректа не видна"
 
-    # проверки
-    user.make_screenshot("dyna_load_page_open")
-    assert "/dynamic_loading" in page.url, "Урл корректный"
-    assert page_header.is_visible(), "Заголовок виден"
-    assert page_text.is_visible(), "Текст виден"
-    assert example_1.count() == 1, "Чекбокс"
-    assert example_2.count() == 1, "Кнопка удалить"
+    # 4. Клик по ссылке и ожидание редиректа
+    with page.expect_navigation(timeout=10000):
+        page.click(elms.REDIRECT_LINK)
 
-    # Вывод результатов в консоль
-    print(f"\n✅ Страница успешно загружена")
-    print(f"📍 Текущий URL: {page.url}")
-    print(f"📄 Виден заголовок страницы: {page_header.inner_text()}")
-    print("⏳ Ожидание 1,5 секунд...")
+    # 5. Проверка URL после редиректа
+    # Ожидается, что редирект приведёт на страницу статусов
+    expected_url_pattern = "status_codes"
+    assert expected_url_pattern in page.url, \
+        f"Ожидается URL с '{expected_url_pattern}', но получен: {page.url}"
 
-    # Скриншот
-    page.screenshot(path="D:/Projects/the_internet/prtscr/open_dyna_cont_page_screenshot.png")
-    print("📸 Скриншот сохранен как 'open_dropdown_page_screenshot.png'")
+    # 6. Фиксация результата
+    allure.attach(
+        f"Исходный URL: {page.url}\n"
+        f"Редирект выполнен успешно",
+        name="Детали проверки Redirection",
+        attachment_type=allure.attachment_type.TEXT
+    )
+
+    page.screenshot(path="./screenshots/redirection_page.png")
+    allure.attach.file(
+        "./screenshots/redirection_page.png",
+        name="Redirection Page Screenshot",
+        attachment_type=allure.attachment_type.PNG
+    )

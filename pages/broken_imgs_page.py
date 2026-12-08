@@ -1,7 +1,7 @@
 # pages/broken_imgs_page.py
 class BrokenImgsPageElms:
-    PAGE_HEADER = "xpath=//h3[contains(text(), 'Broken Images')]"
-    PAGE_IMAGES = "xpath=//img[contains(@src, '.jpg')]"
+    HEADER = "xpath=//h3[contains(text(), 'Broken Images')]"
+    IMAGES = "xpath=//img[contains(@src, '.jpg')]"
 
 
 class BrokenImgsPage:

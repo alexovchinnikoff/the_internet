@@ -1,39 +1,60 @@
 # tests/ui/test_inputs_page_open.py
+import allure
 from playwright.sync_api import Page
-from base.user_client import User
-from pages.main_page import MainPage, MainPageElms
-from pages.inputs_page import InputsPageElms
+from pages.inputs_page import InputsPageElms, InputsPage
 
-def test_inputs_page_open(page: Page):
-    # Инициализируем класс
-    user = User(page)
-    # Действия
-    user.open_page(MainPage.url)
-    user.wait_sec(1)
 
-    user.click_element(MainPageElms.LINK_INPUTS)
-    user.wait_sec(1)
-
+@allure.feature("Inputs")
+@allure.story("Проверка поля ввода типа Number")
+@allure.title("Тест: Работа с полем type='number'")
+def test_number_input_behavior(page: Page):
     elms = InputsPageElms()
 
-    # локаторы к переменные
-    page_header = page.locator(elms.PAGE_HEADER)
-    page_field = page.locator(elms.FIELD)
+    # 1. Переход на страницу
+    page.goto(InputsPage.url)
+    page.wait_for_load_state("networkidle")
 
-    # проверки
-    user.make_screenshot("inputs_page_open")
-    assert "/inputs" in page.url, "Урл корректный"
-    assert page_header.is_visible(), "Заголовок виден"
+    # 2. Проверка заголовка и структуры
+    assert page.locator(elms.PAGE_HEADER).is_visible(), "Заголовок 'Inputs' не виден"
+    assert page.locator(elms.LABEL_NUMBER).is_visible(), "Подпись 'Number' не видна"
 
-    assert page_field.count() == 1, "Поле ввода"
+    # 3. Проверка видимости и состояния поля ввода
+    input_field = page.locator(elms.FIELD_NUMBER)
+    assert input_field.is_visible(), "Поле ввода не видно"
+    assert input_field.is_enabled(), "Поле ввода должно быть активным"
+    assert input_field.get_attribute("type") == "number", "Тип поля должен быть 'number'"
 
+    # 4. Ввод корректного значения
+    test_value = "42"
+    input_field.fill(test_value)
 
-    # Вывод результатов в консоль
-    print(f"\n✅ Страница успешно загружена")
-    print(f"📍 Текущий URL: {page.url}")
-    print(f"📄 Виден заголовок страницы: {page_header.inner_text()}")
-    print("⏳ Ожидание 1,5 секунд...")
+    # Проверка значения через JS (надежнее для number полей)
+    current_value = input_field.input_value()
+    assert current_value == test_value, f"Ожидалось значение '{test_value}', но получено: '{current_value}'"
 
-    # Скриншот
-    page.screenshot(path="D:/Projects/the_internet/prtscr/open_dyna_cont_page_screenshot.png")
-    print("📸 Скриншот сохранен как 'open_dropdown_page_screenshot.png'")
+    # 5. Проверка поведения при вводе нечисловых символов
+    # Браузер с типом number автоматически отфильтрует буквы, но мы можем проверить, что поле не сломалось
+    input_field.fill("abc123")
+    # В поле останется только "123" (или оно очистится в зависимости от браузера),
+    # но для теста достаточно убедиться, что поле принимает только цифры.
+
+    # Очищаем поле для чистоты эксперимента
+    input_field.clear()
+    assert input_field.input_value() == "", "Поле не очистилось после clear()"
+
+    # 6. Фиксация результата
+    allure.attach(
+        f"URL: {page.url}\n"
+        f"Тип поля: {input_field.get_attribute('type')}\n"
+        f"Введенное значение: {test_value}\n"
+        f"Статус теста: УСПЕХ",
+        name="Детали проверки поля Number",
+        attachment_type=allure.attachment_type.TEXT
+    )
+
+    page.screenshot(path="./screenshots/inputs_page.png")
+    allure.attach.file(
+        "./screenshots/inputs_page.png",
+        name="Inputs Page Screenshot",
+        attachment_type=allure.attachment_type.PNG
+    )

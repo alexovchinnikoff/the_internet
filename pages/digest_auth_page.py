@@ -4,8 +4,8 @@ from base.user_client import User
 
 
 class DigestAuthPageElms:
-    PAGE_HEADER = "xpath=//h3[contains(text(), 'Digest Auth')]"
-    PAGE_TEXT = "xpath=//p[contains(text(), 'Congratulations!')]"
+    PAGE_HEADER = "//h3[contains(text(), 'Digest Auth')]"
+    PAGE_TEXT = "//p[contains(text(), 'Congratulations!')]"
 
 
 class DigestAuthPage:

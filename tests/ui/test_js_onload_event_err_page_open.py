@@ -1,41 +1,51 @@
 # tests/ui/test_js_onload_event_err_page_open.py
+import allure
 from playwright.sync_api import Page
-from base.user_client import User
-from pages.main_page import MainPage, MainPageElms
-from pages.js_onload_event_err_page import JsOnloadEventErrPageElms
+from pages.js_onload_event_err_page import JsOnloadEventErrPageElms, JsOnloadEventErrPage
 
-def test_js_onload_event_err_page_open(page: Page):
-    # Инициализируем класс
-    user = User(page)
-    # Действия
-    user.open_page(MainPage.url)
-    user.wait_sec(1)
-
-    user.click_element(MainPageElms.LINK_EXITINT)
-    user.wait_sec(1)
-
+@allure.feature("JavaScript onload Error")
+@allure.story("Проверка страницы с JS‑ошибкой при загрузке")
+@allure.title("Тест: Обработка JS‑ошибки в onload")
+def test_js_onload_error(page: Page):
     elms = JsOnloadEventErrPageElms()
 
-    # локаторы к переменные
-    page_header = page.locator(elms.PAGE_HEADER)
-    page_text = page.locator(elms.PAGE_TEXT)
-    example_1 = page.locator(elms.EXAMPLE_1)
-    example_2 = page.locator(elms.EXAMPLE_2)
+    # 1. Переход на страницу
+    page.goto(JsOnloadEventErrPage.url)
+    page.wait_for_load_state("networkidle")
 
-    # проверки
-    user.make_screenshot("dyna_load_page_open")
-    assert "/dynamic_loading" in page.url, "Урл корректный"
-    assert page_header.is_visible(), "Заголовок виден"
-    assert page_text.is_visible(), "Текст виден"
-    assert example_1.count() == 1, "Чекбокс"
-    assert example_2.count() == 1, "Кнопка удалить"
+    # 2. Проверка наличия описания ошибки
+    content_locator = page.locator(elms.PAGE_CONTENT)
+    assert content_locator.is_visible(), "Описание ошибки не видно"
+    content_text = content_locator.inner_text()
+    assert "JavaScript error in the onload event" in content_text, f"Ожидаемый текст не найден: {content_text}"
 
-    # Вывод результатов в консоль
-    print(f"\n✅ Страница успешно загружена")
-    print(f"📍 Текущий URL: {page.url}")
-    print(f"📄 Виден заголовок страницы: {page_header.inner_text()}")
-    print("⏳ Ожидание 1,5 секунд...")
+    # 3. Проверка возникновения JS‑ошибки
+    # Подписываемся на событие page.on('console') для перехвата ошибок
+    errors = []
+    page.on("console", lambda msg: errors.append(msg) if msg.type == "error" else None)
 
-    # Скриншот
-    page.screenshot(path="D:/Projects/the_internet/prtscr/open_dyna_cont_page_screenshot.png")
-    print("📸 Скриншот сохранен как 'open_dropdown_page_screenshot.png'")
+    # Перезагружаем страницу, чтобы сгенерировать ошибку
+    page.reload()
+    page.wait_for_timeout(1000)  # Даём время для появления ошибки в консоли
+
+    # Проверяем, что ошибка была зафиксирована
+    assert len(errors) > 0, "JS‑ошибка в onload не была зафиксирована"
+    error_text = errors[0].text
+    assert "propertyThatDoesNotExist" in error_text, f"Ожидаемая ошибка не найдена: {error_text}"
+
+    # 4. Фиксация результата
+    allure.attach(
+        f"URL: {page.url}\n"
+        f"Описание ошибки: {content_text}\n"
+        f"Текст JS‑ошибки: {error_text}\n"
+        f"Статус теста: УСПЕХ (ошибка обнаружена)",
+        name="Детали проверки JS onload error",
+        attachment_type=allure.attachment_type.TEXT
+    )
+
+    page.screenshot(path="./screenshots/js_onload_error_page.png")
+    allure.attach.file(
+        "./screenshots/js_onload_error_page.png",
+        name="JS onload Error Page Screenshot",
+        attachment_type=allure.attachment_type.PNG
+    )

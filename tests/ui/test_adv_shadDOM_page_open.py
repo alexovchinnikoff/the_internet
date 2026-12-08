@@ -1,66 +1,71 @@
 # tests/ui/test_adv_shadDOM_page_open.py
 import allure
 from playwright.sync_api import Page
-from base.user_client import User
-from pages.main_page import MainPage, MainPageElms
-from pages.adv_shad_DOM_page import AdvShadDOMPageElms
+from pages.shad_dom_page import ShadDomPageElms
 
+@allure.feature("Shadow DOM")
+@allure.story("Проверка Web Components и Shadow DOM")
+@allure.title("Тест: Работа с Shadow DOM и кастомными элементами")
+def test_shadow_dom_interaction(page: Page):
+    elms = ShadDomPageElms()
 
-@allure.feature("Добавление и удаление элементов")
-@allure.story("Проверка функционала добавления и удаления кнопок")
-@allure.title("Тест: Добавление и удаление элементов на странице Add/Remove")
-@allure.description("Проверяет переход на страницу, наличие элементов, добавление кнопки и её последующее удаление.")
-@allure.severity(allure.severity_level.CRITICAL)
-def test_adv_shad_DOM_page_open(page: Page):
-    # Инициализация объекта User
-    user = User(page)
+    # 1. Переход на страницу
+    page.goto("https://the-internet.herokuapp.com/simple_template")
+    page.wait_for_load_state("networkidle")
 
-    with allure.step("1. Переход на главную страницу и навигация"):
-        user.open_page(MainPage.url)
-        user.wait_sec(1)
-        user.click_element(MainPageElms.LINK_ADVSHADDOM)
-        user.wait_sec(1)
+    # 2. Проверка заголовка
+    assert page.locator(elms.HEADER).is_visible(), "Заголовок не виден"
 
-    with allure.step("2. Инициализация локаторов страницы Add/Remove"):
-        elms = AdvShadDOMPageElms()
-        header_locator = page.locator(elms.PAGE_HEADER)
-        add_button_locator = page.locator(elms.ADD_BUTTON)
-        delete_buttons_locator = page.locator(elms.DELETE_BUTTONS)
+    # 3. Проверка наличия шаблона (он не рендерится в DOM, но существует в коде)
+    assert page.locator(elms.TEMPLATE).is_visible(), "Шаблон не найден"
 
-    with allure.step("3. Проверка начального состояния страницы"):
-        assert "/add_remove_elements" in page.url, "Неверный URL страницы"
-        assert header_locator.is_visible(), "Заголовок страницы не виден"
-        assert add_button_locator.is_visible(), "Кнопка 'Add Element' не видна"
-        assert add_button_locator.count() == 1, "Количество кнопок 'Add Element' не соответствует ожидаемому (должно быть 1)"
-        # На старте кнопок удаления обычно нет
-        assert delete_buttons_locator.count() == 0, "На странице не должно быть кнопок удаления до клика на Add"
+    # 4. Проверка количества кастомных элементов
+    count = page.locator(elms.CUSTOM_ELEMENT).count()
+    assert count == 2, f"Ожидается 2 кастомных элемента, найдено: {count}"
 
-    with allure.step("4. Добавление элемента (кнопка Delete)"):
-        user.click_element(elms.ADD_BUTTON)
-        user.wait_sec(1)
+    # 5. Сценарий: Проверка содержимого слотов (Light DOM)
+    first_span_text = page.text_content(elms.FIRST_SLOT_CONTENT)
+    assert first_span_text == "Let's have some different text!", f"Текст первого слота некорректен: {first_span_text}"
 
-        # После добавления должна появиться 1 кнопка удаления
-        assert delete_buttons_locator.count() == 1, "После клика на Add должна появиться 1 кнопка удаления"
+    second_ul_items = page.locator(elms.SECOND_SLOT_CONTENT).locator("li").all_text_contents()
+    assert second_ul_items == ["Let's have some different text!", "In a list!"], f"Список второго слота некорректен: {second_ul_items}"
 
-    with allure.step("5. Удаление элемента"):
-        # Кликаем по появившейся кнопке удаления
-        user.click_element(elms.DELETE_BUTTONS)
-        user.wait_sec(1)
+    # 6. Сценарий: Доступ к элементам внутри Shadow DOM
+    # Получаем текст параграфа внутри Shadow DOM первого элемента
+    first_shadow_text = page.evaluate(
+        """(element) => {
+            const shadow = element.shadowRoot;
+            return shadow.querySelector('p').innerText;
+        }""",
+        page.locator(elms.FIRST_CUSTOM_ELEMENT).first
+    )
+    assert first_shadow_text == "Let's have some different text!", f"Текст в Shadow DOM некорректен: {first_shadow_text}"
 
-        # После удаления кнопок удаления снова не должно быть
-        assert delete_buttons_locator.count() == 0, "После клика на Delete кнопок удаления не должно остаться"
+    # Получаем текст параграфа внутри Shadow DOM второго элемента
+    second_shadow_text = page.evaluate(
+        """(element) => {
+            const shadow = element.shadowRoot;
+            return shadow.querySelector('p').innerText;
+        }""",
+        page.locator(elms.SECOND_CUSTOM_ELEMENT).first
+    )
+    # Здесь будет текст списка, так как в слот передан <ul>, а не текст
+    assert "In a list!" in second_shadow_text, f"Некорректное содержимое Shadow DOM для второго элемента: {second_shadow_text}"
 
-    with allure.step("6. Фиксация результата (Скриншот)"):
-        screenshot_path = "D:/Projects/the_internet/prtscr/delete_elm_screenshot.png"
-        page.screenshot(path=screenshot_path)
-        allure.attach.file(screenshot_path, name="delete_elm_screenshot", attachment_type=allure.attachment_type.PNG)
+    # 7. Фиксация результата
+    allure.attach(
+        f"Количество кастомных элементов: {count}\n"
+        f"Текст первого слота: {first_span_text}\n"
+        f"Элементы второго слота: {second_ul_items}\n"
+        f"Текст в Shadow DOM (первый элемент): {first_shadow_text}\n"
+        f"Текст в Shadow DOM (второй элемент): {second_shadow_text}",
+        name="Детали проверки Shadow DOM",
+        attachment_type=allure.attachment_type.TEXT
+    )
 
-        # Добавляем текстовую информацию в отчет вместо print
-        allure.attach(
-            f"URL: {page.url}\n"
-            f"Заголовок: {header_locator.inner_text()}\n"
-            f"Кнопок Add: {add_button_locator.count()}\n"
-            f"Кнопок Delete: {delete_buttons_locator.count()}",
-            name="Детали состояния",
-            attachment_type=allure.attachment_type.TEXT
-        )
+    page.screenshot(path="./screenshots/shad_dom_page.png")
+    allure.attach.file(
+        "./screenshots/shad_dom_page.png",
+        name="Shadow DOM Page Screenshot",
+        attachment_type=allure.attachment_type.PNG
+    )

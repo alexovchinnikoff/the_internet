@@ -1,41 +1,47 @@
 # tests/ui/test_slow_res_page_open.py
+import allure
 from playwright.sync_api import Page
-from base.user_client import User
-from pages.main_page import MainPage, MainPageElms
 from pages.slow_res_page import SlowResPageElms
 
-def test_slow_res_page_open(page: Page):
-    # Инициализируем класс
-    user = User(page)
-    # Действия
-    user.open_page(MainPage.url)
-    user.wait_sec(1)
 
-    user.click_element(MainPageElms.LINK_SLOWREST)
-    user.wait_sec(1)
-
+@allure.feature("Slow Resources")
+@allure.story("Проверка загрузки страницы с медленным внешним ресурсом")
+@allure.title("Тест: Загрузка страницы при наличии медленного запроса")
+def test_slow_resources_load(page: Page):
     elms = SlowResPageElms()
 
-    # локаторы к переменные
-    page_header = page.locator(elms.PAGE_HEADER)
-    page_text = page.locator(elms.PAGE_TEXT)
-    example_1 = page.locator(elms.EXAMPLE_1)
-    example_2 = page.locator(elms.EXAMPLE_2)
+    # 1. Переход на страницу
+    # Важно: устанавливаем разумный таймаут, так как страница содержит медленный запрос.
+    # Playwright не должен падать из-за того, что какой-то JS-запрос выполняется долго.
+    page.goto("https://the-internet.herokuapp.com/slow_resources", timeout=60000)
 
-    # проверки
-    user.make_screenshot("dyna_load_page_open")
-    assert "/dynamic_loading" in page.url, "Урл корректный"
-    assert page_header.is_visible(), "Заголовок виден"
-    assert page_text.is_visible(), "Текст виден"
-    assert example_1.count() == 1, "Чекбокс"
-    assert example_2.count() == 1, "Кнопка удалить"
+    # Ждем полной загрузки основного контента (не ждем завершения медленного запроса)
+    page.wait_for_load_state("domcontentloaded")
 
-    # Вывод результатов в консоль
-    print(f"\n✅ Страница успешно загружена")
-    print(f"📍 Текущий URL: {page.url}")
-    print(f"📄 Виден заголовок страницы: {page_header.inner_text()}")
-    print("⏳ Ожидание 1,5 секунд...")
+    # 2. Проверка заголовка и описания
+    assert page.locator(elms.PAGE_HEADER).is_visible(), "Заголовок не виден"
+    assert page.locator(elms.PAGE_DESCRIPTION).is_visible(), "Описание не видно"
 
-    # Скриншот
-    page.screenshot(path="D:/Projects/the_internet/prtscr/open_dyna_cont_page_screenshot.png")
-    print("📸 Скриншот сохранен как 'open_dropdown_page_screenshot.png'")
+    # 3. Проверка наличия основного блока контента
+    assert page.locator(elms.EXAMPLE_BLOCK).is_visible(), "Блок примера не найден"
+
+    # 4. Проверка вспомогательных элементов
+    assert page.locator(elms.SKIP_LINK).is_visible(), "Ссылка 'Skip to content' не видна"
+    assert page.locator(elms.HOME_LINK).is_visible(), "Домашняя ссылка не видна"
+    assert page.locator(elms.PAGE_FOOTER).is_visible(), "Подвал страницы не виден"
+
+    # 5. Фиксация результата
+    allure.attach(
+        f"Страница успешно загружена.\n"
+        f"Заголовок: {page.text_content(elms.PAGE_HEADER)}\n"
+        f"Статус загрузки: domcontentloaded",
+        name="Детали проверки Slow Resources",
+        attachment_type=allure.attachment_type.TEXT
+    )
+
+    page.screenshot(path="./screenshots/slow_res_page.png")
+    allure.attach.file(
+        "./screenshots/slow_res_page.png",
+        name="Slow Resources Page Screenshot",
+        attachment_type=allure.attachment_type.PNG
+    )

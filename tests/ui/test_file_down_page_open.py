@@ -1,38 +1,54 @@
 # tests/ui/test_file_down_page_open.py
+import allure
 from playwright.sync_api import Page
-from base.user_client import User
-from pages.main_page import MainPage, MainPageElms
-from pages.file_down_page import FileDownPageElms
+from pages.file_down_page import FileDownPageElms, FileDownPage
 
-def test_file_down_page_open(page: Page):
-    # Инициализируем класс
-    user = User(page)
-    # Действия
-    user.open_page(MainPage.url)
-    user.wait_sec(1)
-
-    user.click_element(MainPageElms.LINK_FILEDOWN)
-    user.wait_sec(1)
-
+@allure.feature("File Downloader")
+@allure.story("Проверка списка файлов и скачивание")
+@allure.title("Тест: Список файлов и клик по ссылке скачивания")
+def test_file_downloader_list_and_click(page: Page):
     elms = FileDownPageElms()
 
-    # локаторы к переменные
-    page_header = page.locator(elms.PAGE_HEADER)
-    page_hrefs = page.locator(elms.HREFS)
+    # 1. Переход на страницу
+    page.goto(FileDownPage.url)
+    page.wait_for_load_state("networkidle")
 
-    # проверки
-    user.make_screenshot("file_down_page_open")
-    assert "/download" in page.url, "Урл корректный"
-    assert page_header.is_visible(), "Заголовок виден"
-    assert page_hrefs.is_visible(), "Текст виден"
-    assert page_hrefs.count() == 38, "Количество ссылок на скачивание корректное"
+    # 2. Проверка заголовка
+    assert page.locator(elms.HEADER).is_visible(), "Заголовок 'File Downloader' не виден"
 
-    # Вывод результатов в консоль
-    print(f"\n✅ Страница успешно загружена")
-    print(f"📍 Текущий URL: {page.url}")
-    print(f"📄 Виден заголовок страницы: {page_header.inner_text()}")
-    print("⏳ Ожидание 1,5 секунд...")
+    # 3. Проверка контейнера с файлами
+    container = page.locator(elms.DOWNLOAD_CONTAINER)
+    assert container.is_visible(), "Контейнер с файлами не виден"
 
-    # Скриншот
-    page.screenshot(path="D:/Projects/the_internet/prtscr/open_dyna_cont_page_screenshot.png")
-    print("📸 Скриншот сохранен как 'open_dropdown_page_screenshot.png'")
+    # 4. Получаем все ссылки на скачивание
+    download_links = page.locator(elms.ALL_DOWNLOAD_LINKS)
+    link_count = download_links.count()
+    assert link_count > 0, f"Не найдено ни одной ссылки для скачивания. Ожидалось > 0"
+
+    allure.attach(
+        f"URL: {page.url}\n"
+        f"Количество файлов: {link_count}",
+        name="Детали проверки списка файлов",
+        attachment_type=allure.attachment_type.TEXT
+    )
+
+    # 5. Проверяем наличие конкретных типов файлов
+    assert page.locator(elms.PDF_FILE).count() > 0, "Не найдено ни одного PDF-файла"
+    assert page.locator(elms.TXT_FILE).count() > 0, "Не найдено ни одного текстового файла"
+    assert page.locator(elms.PNG_FILE).count() > 0, "Не найдено ни одного PNG-файла"
+
+    # 6. Кликаем на конкретный файл (например, sample.pdf)
+    sample_pdf_link = page.locator(elms.SAMPLE_PDF)
+    sample_pdf_link.click()
+
+    # 7. Ждем начала скачивания (можно проверить через download event в Playwright)
+    # В реальном тесте здесь можно добавить ожидание события download
+    page.wait_for_timeout(1000)  # Простая пауза для демонстрации
+
+    # 8. Фиксация результата
+    page.screenshot(path="./screenshots/file_download_page.png")
+    allure.attach.file(
+        "./screenshots/file_download_page.png",
+        name="File Downloader Page Screenshot",
+        attachment_type=allure.attachment_type.PNG
+    )

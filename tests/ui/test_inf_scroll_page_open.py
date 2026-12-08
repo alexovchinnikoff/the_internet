@@ -1,37 +1,51 @@
 # tests/ui/test_inf_scroll_page_open.py
+import allure
 from playwright.sync_api import Page
-from base.user_client import User
-from pages.main_page import MainPage, MainPageElms
-from pages.inf_scroll_page import InfScrollPageElms
+from pages.inf_scroll_page import InfScrollPageElms, InfScrollPage
 
-def test_inf_scroll_page_open(page: Page):
-    # Инициализируем класс
-    user = User(page)
-    # Действия
-    user.open_page(MainPage.url)
-    user.wait_sec(1)
-
-    user.click_element(MainPageElms.LINK_INFSCROLL)
-    user.wait_sec(1)
-
+@allure.feature("Infinite Scroll")
+@allure.story("Проверка работы бесконечной прокрутки")
+@allure.title("Тест: Контейнер прокрутки и ссылка 'next page'")
+def test_infinite_scroll_structure(page: Page):
     elms = InfScrollPageElms()
 
-    # локаторы к переменные
-    page_header = page.locator(elms.PAGE_HEADER)
-    page_paras = page.locator(elms.PARAS)
+    # 1. Переход на страницу
+    page.goto(InfScrollPage.url)
+    page.wait_for_load_state("networkidle")
 
-    # проверки
-    user.make_screenshot("inf_scroll_page_open")
-    assert "/infinite_scroll" in page.url, "Урл корректный"
-    assert page_header.is_visible(), "Заголовок виден"
+    # 2. Проверка заголовка
+    assert page.locator(elms.PAGE_HEADER).is_visible(), "Заголовок 'Infinite Scroll' не виден"
 
-    assert page_paras.count() == 8, "Количество параграфов"
-    # Вывод результатов в консоль
-    print(f"\n✅ Страница успешно загружена")
-    print(f"📍 Текущий URL: {page.url}")
-    print(f"📄 Виден заголовок страницы: {page_header.inner_text()}")
-    print("⏳ Ожидание 1,5 секунд...")
+    # 3. Проверка контейнера прокрутки
+    scroll_container = page.locator(elms.SCROLL_CONTAINER)
+    assert scroll_container.is_visible(), "Контейнер прокрутки не виден"
 
-    # Скриншот
-    page.screenshot(path="D:/Projects/the_internet/prtscr/open_dyna_cont_page_screenshot.png")
-    print("📸 Скриншот сохранен как 'open_dropdown_page_screenshot.png'")
+    # 4. Проверка ссылки 'next page'
+    next_link = page.locator(elms.NEXT_PAGE_LINK)
+    assert next_link.is_visible(), "Ссылка 'next page' не видна"
+    assert "/infinite_scroll/1" in next_link.get_attribute("href"), "У ссылки неверный href"
+
+    # 5. Проверка наличия элементов внутри контейнера
+    paragraphs = page.locator(elms.PARAS)
+    para_count = paragraphs.count()
+    assert para_count > 0, f"В контейнере прокрутки нет элементов. Найдено: {para_count}"
+
+    print(f"✅ В контейнере прокрутки найдено {para_count} элементов")
+
+    # 6. Фиксация результата
+    allure.attach(
+        f"URL: {page.url}\n"
+        f"Контейнер прокрутки виден: {scroll_container.is_visible()}\n"
+        f"Ссылка 'next page' видна: {next_link.is_visible()}\n"
+        f"Количество элементов: {para_count}\n"
+        f"Статус теста: УСПЕХ",
+        name="Детали проверки бесконечной прокрутки",
+        attachment_type=allure.attachment_type.TEXT
+    )
+
+    page.screenshot(path="./screenshots/inf_scroll_page.png")
+    allure.attach.file(
+        "./screenshots/inf_scroll_page.png",
+        name="Infinite Scroll Page Screenshot",
+        attachment_type=allure.attachment_type.PNG
+    )

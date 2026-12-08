@@ -1,5 +1,22 @@
 # pages/inf_scroll_page.py
 class InfScrollPageElms:
-    PAGE_HEADER = "//h3[contains(text(), 'Infinite Scroll')]"
-    PAGE_TEXT = "//p[contains(text(), 'Numquam dolor quia et sit exercitationem soluta ducimus sunt qui')]"
-    PARAS = "//div[@class='jscroll-inner']/div[@class='div[@class='jscroll-inner']"
+    # --- Заголовок страницы ---
+    HEADER = "//h3[contains(text(), 'Infinite Scroll')]"
+
+    # --- Контейнер прокрутки ---
+    SCROLL_CONTAINER = "//div[@class='scroll']"
+
+    # --- Ссылка на следующую страницу ---
+    NEXT_PAGE_LINK = "//a[contains(@href, '/infinite_scroll/1')]"
+
+    # --- Элементы внутри контейнера прокрутки (параграфы и т. п.) ---
+    PARAS = "//div[@class='scroll']//div"
+
+    # --- Вспомогательные элементы страницы ---
+    SKIP_LINK = "//a[@class='skip-link']"
+    HOME_LINK = "//a[@class='home-link']"
+    PAGE_FOOTER = "//div[@id='page-footer']"
+
+
+class InfScrollPage:
+    url = "https://the-internet.herokuapp.com/infinite_scroll"

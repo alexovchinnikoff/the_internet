@@ -27,11 +27,11 @@ def test_drag_drop_move_a(page: Page):
 
         user.click_element(MainPageElms.LINK_DRAGNDROP)
         page.wait_for_load_state("networkidle")
-        page.wait_for_selector(DragNDropPageElms.PAGE_HEADER)
+        page.wait_for_selector(DragNDropPageElms.HEADER)
 
     with allure.step("2. Локализация элементов и проверка начального состояния"):
         elms = DragNDropPageElms()
-        page_header = page.locator(elms.PAGE_HEADER)
+        page_header = page.locator(elms.HEADER)
         obj_a = page.locator(elms.OBJECT_LEFT)
         obj_b = page.locator(elms.OBJECT_RIGHT)
         objs = page.locator(elms.OBJECTS)

@@ -1,41 +1,70 @@
 # tests/ui/test_resp_lay_page_open.py
+import allure
 from playwright.sync_api import Page
-from base.user_client import User
-from pages.main_page import MainPage, MainPageElms
 from pages.resp_lay_page import RespLayPageElms
 
-def test_resp_lay_page_open(page: Page):
-    # Инициализируем класс
-    user = User(page)
-    # Действия
-    user.open_page(MainPage.url)
-    user.wait_sec(1)
-
-    user.click_element(MainPageElms.LINK_RESPLAY)
-    user.wait_sec(1)
-
+@allure.feature("Responsive Layout")
+@allure.story("Проверка адаптивного макета и навигации")
+@allure.title("Тест: Адаптивная навигация и расположение карточек")
+def test_responsive_layout(page: Page):
     elms = RespLayPageElms()
 
-    # локаторы к переменные
-    page_header = page.locator(elms.PAGE_HEADER)
-    page_text = page.locator(elms.PAGE_TEXT)
-    example_1 = page.locator(elms.EXAMPLE_1)
-    example_2 = page.locator(elms.EXAMPLE_2)
+    # 1. Переход на страницу
+    page.goto("https://the-internet.herokuapp.com/responsive_layout")
+    page.wait_for_load_state("networkidle")
 
-    # проверки
-    user.make_screenshot("dyna_load_page_open")
-    assert "/dynamic_loading" in page.url, "Урл корректный"
-    assert page_header.is_visible(), "Заголовок виден"
-    assert page_text.is_visible(), "Текст виден"
-    assert example_1.count() == 1, "Чекбокс"
-    assert example_2.count() == 1, "Кнопка удалить"
+    # 2. Проверка заголовка и описания
+    assert page.locator(elms.PAGE_HEADER).is_visible(), "Заголовок не виден"
+    assert page.locator(elms.PAGE_DESCRIPTION).is_visible(), "Описание не видно"
 
-    # Вывод результатов в консоль
-    print(f"\n✅ Страница успешно загружена")
-    print(f"📍 Текущий URL: {page.url}")
-    print(f"📄 Виден заголовок страницы: {page_header.inner_text()}")
-    print("⏳ Ожидание 1,5 секунд...")
+    # 3. Проверка начального состояния
+    assert page.locator(elms.BRAND_NAME).is_visible(), "Название бренда не видно"
+    assert not page.locator(elms.SITE_NAV).is_visible(), "Навигация видна в десктоп‑режиме"
+    assert page.locator(elms.MENU_TOGGLE).is_visible(), "Кнопка меню не видна"
+    assert page.locator(elms.LAYOUT_NAME).text_content() == "desktop", "Индикатор макета некорректен"
 
-    # Скриншот
-    page.screenshot(path="D:/Projects/the_internet/prtscr/open_dyna_cont_page_screenshot.png")
-    print("📸 Скриншот сохранен как 'open_dropdown_page_screenshot.png'")
+    # 4. Сценарий: Переключение меню в мобильном режиме
+    # Уменьшаем размер окна (имитируем мобильный режим)
+    page.set_viewport_size({"width": 600, "height": 800})
+
+    # Проверяем, что меню стало кнопкой
+    assert page.locator(elms.MENU_TOGGLE).is_visible()
+    assert page.locator(elms.SITE_NAV).is_hidden()
+
+    # Кликаем по кнопке меню
+    page.click(elms.MENU_TOGGLE)
+    assert page.locator(elms.SITE_NAV).is_visible(), "Меню не открылось после клика"
+
+    # Кликаем по пункту навигации
+    page.click(elms.PRODUCTS_LINK)
+    page.wait_for_timeout(500)  # Ждём обновления результата
+    nav_result = page.text_content(elms.NAV_RESULT)
+    assert "Products" in nav_result, f"Результат клика некорректен: {nav_result}"
+
+    # 5. Сценарий: Проверка расположения карточек
+    # В десктоп‑режиме — 3 колонки
+    page.set_viewport_size({"width": 1200, "height": 800})  # Возвращаем десктоп
+    card_1_style = page.locator(elms.CARD_1).get_attribute("style")
+    assert "grid-column" in card_1_style, "Карточки не расположены в сетке (десктоп)"
+
+    # В мобильном режиме — одна колонка
+    page.set_viewport_size({"width": 400, "height": 800})
+    assert page.locator(elms.LAYOUT_NAME).text_content() == "mobile", "Индикатор макета не обновился"
+
+    # 6. Фиксация результата
+    allure.attach(
+        f"Начальный макет: desktop\n"
+        f"Мобильный макет: mobile\n"
+        f"Меню открывается по клику: ✅\n"
+        f"Карточки перестраиваются: ✅\n"
+        f"Результат клика по меню: {nav_result}",
+        name="Детали проверки Responsive Layout",
+        attachment_type=allure.attachment_type.TEXT
+    )
+
+    page.screenshot(path="./screenshots/resp_lay_page.png")
+    allure.attach.file(
+        "./screenshots/resp_lay_page.png",
+        name="Responsive Layout Page Screenshot",
+        attachment_type=allure.attachment_type.PNG
+    )

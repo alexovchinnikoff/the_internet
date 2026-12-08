@@ -1,29 +1,31 @@
 # pages/dropdown_page.py
 class DropDownPageElms:
-    PAGE_HEADER = "//h3[contains(text(), 'Dropdown List') or contains(text(), 'Custom Dropdown')]"
-    DROPLIST = "//*[@id='fruit-combo']"
-    VALUES = "//*[@id='fruit-listbox']//div[@role='option']"
+    # Заголовок страницы
+    HEADER = "//h3[contains(text(), 'Dropdown List')]"
 
-    VALUES_SELECTED = "//select[@id='dropdown']/option[@selected]"
+    # Нативный выпадающий список (select)
+    DROPDOWN_SELECT = "//select[@id='dropdown']"
 
-    VALUES_DISABLED = "//select[@id='dropdown']/option[@disabled]"
+    # Все опции внутри списка
+    DROPDOWN_OPTIONS = "//select[@id='dropdown']/option"
 
-    VALUE_1 = "//div[@class='option' and @id='fruit-apple']"
-    VALUE_1_SELECTED = "//div[@class='option' and @id='fruit-apple' and @aria-selected='true']"
-    VALUE_1_ONSTOCK = "//div[@class='option' and @id='fruit-apple' and @aria-disabled='false']"
+    # Конкретные опции (по значению value)
+    OPTION_DEFAULT = "//select[@id='dropdown']/option[@value='']"
+    OPTION_1 = "//select[@id='dropdown']/option[@value='1']"
+    OPTION_2 = "//select[@id='dropdown']/option[@value='2']"
 
-    VALUE_2 = "//div[@class='option' and @id='fruit-banana']"
-    VALUE_2_SELECTED = "//div[@class='option' and @id='fruit-banana' and @aria-selected='true']"
-    VALUE_2_ONSTOCK = "//div[@class='option' and @id='fruit-banana' and @aria-disabled='false']"
+    # Тексты опций (для проверок через текст)
+    OPTION_TEXT_1 = "//select[@id='dropdown']/option[contains(text(), 'Option 1')]"
+    OPTION_TEXT_2 = "//select[@id='dropdown']/option[contains(text(), 'Option 2')]"
 
-    VALUE_3 = "//div[@class='option' and @id='fruit-cherry']"
-    VALUE_3_SELECTED = "//div[@class='option' and @id='fruit-cherry' and @aria-selected='true']"
-    VALUE_3_ONSTOCK = "//div[@class='option' and @id='fruit-cherry' and @aria-disabled='false']"
+    # Опция по умолчанию (заглушка)
+    OPTION_DEFAULT_TEXT = "//select[@id='dropdown']/option[contains(text(), 'Please select an option')]"
 
-    VALUE_4 = "//div[@class='option' and @id='fruit-mango']"
-    VALUE_4_SELECTED = "//div[@class='option' and @id='fruit-mango' and @aria-selected='true']"
-    VALUE_4_ONSTOCK = "//div[@class='option' and @id='fruit-mango' and @aria-disabled='false']"
+    # --- Вспомогательные элементы страницы ---
+    SKIP_LINK = "//a[@class='skip-link']"
+    HOME_LINK = "//a[@class='home-link']"
+    PAGE_FOOTER = "//div[@id='page-footer']"
 
-    VALUE_5 = "//div[@class='option' and @id='fruit-orange']"
-    VALUE_5_SELECTED = "//div[@class='option' and @id='fruit-orange' and @aria-selected='true']"
-    VALUE_5_ONSTOCK = "//div[@class='option' and @id='fruit-orange' and @aria-disabled='false']"
+
+class DropDownPage:
+    url = "https://the-internet.herokuapp.com/dropdown"

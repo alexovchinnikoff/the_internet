@@ -1,41 +1,64 @@
 # tests/ui/test_nested_frames_page_open.py
+import allure
 from playwright.sync_api import Page
-from base.user_client import User
-from pages.main_page import MainPage, MainPageElms
 from pages.nested_frames_page import NestedFramesPageElms
 
-def test_nested_frames_page_open(page: Page):
-    # Инициализируем класс
-    user = User(page)
-    # Действия
-    user.open_page(MainPage.url)
-    user.wait_sec(1)
-
-    user.click_element(MainPageElms.LINK_NESTEDFRAMES)
-    user.wait_sec(1)
-
+@allure.feature("Nested Frames")
+@allure.story("Работа с фреймами (<frameset>)")
+@allure.title("Тест: Переключение между фреймами и доступ к их содержимому")
+def test_nested_frames(page: Page):
     elms = NestedFramesPageElms()
 
-    # локаторы к переменные
-    page_header = page.locator(elms.PAGE_HEADER)
-    page_text = page.locator(elms.PAGE_TEXT)
-    example_1 = page.locator(elms.EXAMPLE_1)
-    example_2 = page.locator(elms.EXAMPLE_2)
+    # 1. Переход на страницу с фреймами
+    page.goto("https://the-internet.herokuapp.com/frames")
+    page.wait_for_load_state("networkidle")
 
-    # проверки
-    user.make_screenshot("dyna_load_page_open")
-    assert "/dynamic_loading" in page.url, "Урл корректный"
-    assert page_header.is_visible(), "Заголовок виден"
-    assert page_text.is_visible(), "Текст виден"
-    assert example_1.count() == 1, "Чекбокс"
-    assert example_2.count() == 1, "Кнопка удалить"
+    # 2. Проверка наличия frameset
+    assert page.locator(elms.FRAMESET).is_visible(), "Frameset не отображается"
 
-    # Вывод результатов в консоль
-    print(f"\n✅ Страница успешно загружена")
-    print(f"📍 Текущий URL: {page.url}")
-    print(f"📄 Виден заголовок страницы: {page_header.inner_text()}")
-    print("⏳ Ожидание 1,5 секунд...")
+    # 3. Работа с верхним фреймом (frame-top)
+    page.frame("frame-top").wait_for_load_state("networkidle")  # Ждём загрузки верхнего фрейма
 
-    # Скриншот
-    page.screenshot(path="D:/Projects/the_internet/prtscr/open_dyna_cont_page_screenshot.png")
-    print("📸 Скриншот сохранен как 'open_dropdown_page_screenshot.png'")
+    # Проверяем элементы внутри верхнего фрейма
+    assert page.frame("frame-top").locator(elms.TOP_FRAME_CONTENT).is_visible(), \
+        "Содержимое верхнего фрейма не видно"
+    assert page.frame("frame-top").locator(elms.TOP_FRAME_PARAGRAPH).is_visible(), \
+        "Параграф в верхнем фрейме не виден"
+
+    # Кликаем по ссылке внутри верхнего фрейма
+    page.frame("frame-top").click(elms.TOP_FRAME_LINK)
+    page.frame("frame-top").wait_for_load_state("networkidle")  # Ждём перезагрузки фрейма после клика
+
+    # 4. Работа с нижним фреймом (frame-bottom)
+    page.frame("frame-bottom").wait_for_load_state("networkidle")  # Ждём загрузки нижнего фрейма
+
+    # Проверяем элементы внутри нижнего фрейма
+    assert page.frame("frame-bottom").locator(elms.BOTTOM_FRAME_CONTENT).is_visible(), \
+        "Содержимое нижнего фрейма не видно"
+    assert page.frame("frame-bottom").locator(elms.BOTTOM_FRAME_PARAGRAPH).is_visible(), \
+        "Параграф в нижнем фрейме не виден"
+
+    # Кликаем по ссылке внутри нижнего фрейма
+    page.frame("frame-bottom").click(elms.BOTTOM_FRAME_LINK)
+    page.frame("frame-bottom").wait_for_load_state("networkidle")  # Ждём перезагрузки фрейма после клика
+
+    # 5. Проверка содержимого вне фреймов (noframes)
+    assert page.locator(elms.NOFRAMES_CONTENT).is_visible(), \
+        "Элемент <noframes> не отображается"
+
+    # 6. Фиксация результата
+    allure.attach(
+        f"Фреймы загружены: верхний и нижний\n"
+        f"Элементы внутри фреймов доступны\n"
+        f"Ссылки внутри фреймов кликабельны\n"
+        f"Элемент <noframes> виден",
+        name="Детали проверки Nested Frames",
+        attachment_type=allure.attachment_type.TEXT
+    )
+
+    page.screenshot(path="./screenshots/nested_frames_page.png")
+    allure.attach.file(
+        "./screenshots/nested_frames_page.png",
+        name="Nested Frames Page Screenshot",
+        attachment_type=allure.attachment_type.PNG
+    )

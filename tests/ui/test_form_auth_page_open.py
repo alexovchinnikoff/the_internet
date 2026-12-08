@@ -1,41 +1,75 @@
 # tests/ui/test_form_auth_page_open.py
+import allure
 from playwright.sync_api import Page
-from base.user_client import User
-from pages.main_page import MainPage, MainPageElms
-from pages.form_auth_page import FormAuthPageElms
+from pages.form_auth_page import FormAuthPageElms, FormAuthPage
 
-def test_form_auth_page_open(page: Page):
-    # Инициализируем класс
-    user = User(page)
-    # Действия
-    user.open_page(MainPage.url)
-    user.wait_sec(1)
 
-    user.click_element(MainPageElms.LINK_FORMAUTH)
-    user.wait_sec(1)
-
+@allure.feature("Form Authentication")
+@allure.story("Проверка авторизации и обработки ошибок")
+@allure.title("Тест: Авторизация и сообщения об ошибках")
+def test_form_auth_scenarios(page: Page):
     elms = FormAuthPageElms()
 
-    # локаторы к переменные
-    page_header = page.locator(elms.PAGE_HEADER)
-    page_text = page.locator(elms.PAGE_TEXT)
-    page_name = page.locator(elms.FIELD_NAME)
-    page_pass = page.locator(elms.FIELD_PASS)
+    # 1. Переход на страницу
+    page.goto(FormAuthPage.url)
+    page.wait_for_load_state("networkidle")
 
-    # проверки
-    user.make_screenshot("login_page_open")
-    assert "/login" in page.url, "Урл корректный"
-    assert page_header.is_visible(), "Заголовок виден"
-    assert page_text.is_visible(), "Текст виден"
-    assert page_name.count() == 1, "Поле Имя"
-    assert page_pass.count() == 1, "Поле Пароль"
+    # 2. Проверка видимости основных элементов
+    assert page.locator(elms.PAGE_HEADER).is_visible(), "Заголовок не виден"
+    assert page.locator(elms.PAGE_SUBHEADER).is_visible(), "Описание не видно"
+    assert page.locator(elms.LOGIN_FORM).is_visible(), "Форма не видна"
 
-    # Вывод результатов в консоль
-    print(f"\n✅ Страница успешно загружена")
-    print(f"📍 Текущий URL: {page.url}")
-    print(f"📄 Виден заголовок страницы: {page_header.inner_text()}")
-    print("⏳ Ожидание 1,5 секунд...")
+    # Данные для входа (из описания страницы)
+    valid_user = "tomsmith"
+    valid_pass = "SuperSecretPassword!"
 
-    # Скриншот
-    page.screenshot(path="D:/Projects/the_internet/prtscr/open_dyna_cont_page_screenshot.png")
-    print("📸 Скриншот сохранен как 'open_dropdown_page_screenshot.png'")
+    # --- СЦЕНАРИЙ 1: Успешный вход ---
+    with allure.step("Сценарий 1: Успешный вход"):
+        page.locator(elms.FIELD_USERNAME).fill(valid_user)
+        page.locator(elms.FIELD_PASSWORD).fill(valid_pass)
+        page.locator(elms.LOGIN_BUTTON).click()
+
+        # Ждем сообщения об успехе
+        success_msg = page.locator(elms.SUCCESS_MESSAGE)
+        success_msg.wait_for(state="visible", timeout=5000)
+
+        assert success_msg.is_visible(), "Сообщение об успехе не появилось"
+        assert "You logged into a secure area!" in success_msg.inner_text(), \
+            f"Текст сообщения не совпадает: {success_msg.inner_text()}"
+
+    # Возвращаемся на страницу логина (обычно там есть кнопка Logout или редирект)
+    # Для простоты теста просто перезагружаем страницу
+    page.goto(FormAuthPage.url)
+    page.wait_for_load_state("networkidle")
+
+    # --- СЦЕНАРИЙ 2: Ошибка входа (неверный пароль) ---
+    with allure.step("Сценарий 2: Ошибка входа (неверный пароль)"):
+        invalid_pass = "WrongPassword123"
+
+        page.locator(elms.FIELD_USERNAME).fill(valid_user)
+        page.locator(elms.FIELD_PASSWORD).fill(invalid_pass)
+        page.locator(elms.LOGIN_BUTTON).click()
+
+        # Ждем сообщения об ошибке
+        error_msg = page.locator(elms.ERROR_MESSAGE)
+        error_msg.wait_for(state="visible", timeout=5000)
+
+        assert error_msg.is_visible(), "Сообщение об ошибке не появилось"
+        assert "Your username is incorrect!" in error_msg.inner_text() or \
+               "Your password is incorrect!" in error_msg.inner_text(), \
+            f"Ожидалось сообщение об ошибке, но получено: {error_msg.inner_text()}"
+
+    # 3. Фиксация результата
+    allure.attach(
+        f"URL: {page.url}\n"
+        f"Статус теста: УСПЕХ (оба сценария пройдены)",
+        name="Детали проверки авторизации",
+        attachment_type=allure.attachment_type.TEXT
+    )
+
+    page.screenshot(path="./screenshots/form_auth_page.png")
+    allure.attach.file(
+        "./screenshots/form_auth_page.png",
+        name="Form Auth Page Screenshot",
+        attachment_type=allure.attachment_type.PNG
+    )

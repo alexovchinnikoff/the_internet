@@ -32,7 +32,7 @@ def test_acc_iss_show_fixed(page: Page):
     with allure.step("4. Локализация элементов на странице FIXED Accessibility Issues"):
         elms = AccIssPageElms()
         header_locator = page.locator(elms.HEADER)
-        text_locator = page.locator(elms.TEXT_FIXED)
+        text_locator = page.locator(elms.DESCRIPTION_FIXED)
         fp_link_locator = page.locator(elms.HREF_FIXED)
         table_locator = page.locator(elms.TABLE)
         img_locator = page.locator(elms.IMAGE_FIXED)

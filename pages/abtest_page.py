@@ -1,7 +1,7 @@
 # pages/abtest_page.py
 class ABTestPageElms:
     HEADER = "//h3[contains(text(), 'A/B Test')]"
-    TEXT = "//p[contains(text(), 'Also known as split testing.')]"
+    DESCRIPTION = "//p[contains(text(), 'Also known as split testing.')]"
 
 
 class ABTestPage:

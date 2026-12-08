@@ -1,14 +1,25 @@
-# pages/adv_ifr_page.py
 class AdvIfrPageElms:
-    PAGE_HEADER = "xpath=//h3[contains(text(), 'Advanced Iframes')]"
-    PAGE_TEXT = "//p[contains(text(), 'Three kinds of iframes that need more than a plain frame switch.')]"
-    IFRAME = "iframe#sandboxed-frame"
-    SB_BUTTON_OFF = "//button[@id='send-message'][@type='button'][contains(text(), 'Send a message to the page')]"
-    SB_BUTTON_ON = "//button[@id='send-message'][@type='button'][contains(text(), 'Message sent')]"
-    FIELD = "//iframe[@id='srcdoc-frame']/input[@id='srcdoc-input'][@placeholder='Type here']"
-    IS_BUTTON_OFF = "//h4[@id='frame-title']/button[@id='send-message'][@type='button'][contains(text(), 'Send a message to the page')]"
-    IS_BUTTON_ON = "//h4[@id='frame-title']/button[@id='send-message'][@type='button'][contains(text(), 'Message sent')]"
+    # Элементы страницы (вне iframe)
+    HEADER = "//h3[contains(text(), 'Advanced Iframes')]"
+    DESCRIPTION = "//p[contains(text(), 'Three kinds of iframes that need more than a plain frame switch.')]"
+    MESSAGE_LOG = "//p[@id='message-log']"
+    PARENT_ACCESS = "//p[@id='parent-access']"
+    GITHUB_LINK = "//nav//a[img/@src='/img/forkme_right_sauce.svg']"
+    SKIP_LINK = "//a[@class='skip-link']"
 
+    # Контейнеры iframe (используем CSS‑селекторы — они быстрее и стабильнее)
+    FRAME_SANDBOXED = "#sandboxed-frame"
+    FRAME_SRCDOC = "#srcdoc-frame"
+    SHADOW_HOST = "//frame-host[@id='frame-host']"
+    SHADOW_FRAME = "#shadow-frame"
+
+    # универсальные локаторы для кнопок
+    BUTTON_OFF = "//button[@id='send-message' and contains(text(), 'Send a message to the page')]"
+    BUTTON_ON = "//button[@id='send-message' and contains(text(), 'Message sent')]"
+
+    # Элементы внутри srcdoc iframe
+    SRCDOC_TEXT = "//p[@id='srcdoc-text']"
+    SRCDOC_INPUT = "//input[@id='srcdoc-input' and @placeholder='Type here']"
 
 class AdvIfrPage:
     url = "https://the-internet.herokuapp.com/iframes_advanced/"

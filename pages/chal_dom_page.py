@@ -1,7 +1,7 @@
 # pages/chal_dom_page.py
 class ChalDomPageElms:
-    PAGE_HEADER = "xpath=//div[@class='example']/h3[contains(text(), 'Challenging DOM')]"
-    PAGE_TEXT = "xpath=//div[@class='example']/p[contains(text(), 'The hardest part in automated web testing')]"
+    HEADER = "xpath=//div[@class='example']/h3[contains(text(), 'Challenging DOM')]"
+    DESCRIPTION = "xpath=//div[@class='example']/p[contains(text(), 'The hardest part in automated web testing')]"
     BUTTONS = "xpath=//div[@class='large-2 columns']/a"
     BUTTON_UPPER = "xpath=//a[@class='button'][1]"
     BUTTON_MIDDLE = "xpath=//a[@class='button alert']"

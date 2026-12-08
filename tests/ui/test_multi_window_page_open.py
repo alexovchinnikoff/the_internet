@@ -1,41 +1,62 @@
 # tests/ui/test_multi_window_page_open.py
+import allure
 from playwright.sync_api import Page
-from base.user_client import User
-from pages.main_page import MainPage, MainPageElms
-from pages.multi_window_page import MultiWindowPageElms
+from pages.multi_window_page import NewWindowPageElms
 
-def test_multi_window_page_open(page: Page):
-    # Инициализируем класс
-    user = User(page)
-    # Действия
-    user.open_page(MainPage.url)
-    user.wait_sec(1)
+@allure.feature("Opening a new window")
+@allure.story("Открытие нового окна по ссылке")
+@allure.title("Тест: Открытие нового окна через ссылку с target='_blank'")
+def test_open_new_window(page: Page):
+    elms = NewWindowPageElms()
 
-    user.click_element(MainPageElms.LINK_MULTIWINDOW)
-    user.wait_sec(1)
+    # 1. Переход на страницу
+    page.goto("https://the-internet.herokuapp.com/windows")
+    page.wait_for_load_state("networkidle")
 
-    elms = MultiWindowPageElms()
+    # 2. Проверка заголовка
+    assert page.locator(elms.PAGE_HEADER).is_visible(), "Заголовок не виден"
 
-    # локаторы к переменные
-    page_header = page.locator(elms.PAGE_HEADER)
-    page_text = page.locator(elms.PAGE_TEXT)
-    example_1 = page.locator(elms.EXAMPLE_1)
-    example_2 = page.locator(elms.EXAMPLE_2)
+    # 3. Проверка наличия ссылки для открытия нового окна
+    assert page.locator(elms.NEW_WINDOW_LINK).is_visible(), "Ссылка для открытия нового окна не видна"
 
-    # проверки
-    user.make_screenshot("dyna_load_page_open")
-    assert "/dynamic_loading" in page.url, "Урл корректный"
-    assert page_header.is_visible(), "Заголовок виден"
-    assert page_text.is_visible(), "Текст виден"
-    assert example_1.count() == 1, "Чекбокс"
-    assert example_2.count() == 1, "Кнопка удалить"
+    # 4. Получение текущей страницы (родительской)
+    parent_page = page
 
-    # Вывод результатов в консоль
-    print(f"\n✅ Страница успешно загружена")
-    print(f"📍 Текущий URL: {page.url}")
-    print(f"📄 Виден заголовок страницы: {page_header.inner_text()}")
-    print("⏳ Ожидание 1,5 секунд...")
+    # 5. Клик по ссылке — открывается новое окно
+    with page.expect_popup() as popup_info:  # Ожидаем появление нового окна
+        page.click(elms.NEW_WINDOW_LINK)
 
-    # Скриншот
-    page.screenshot(path="D:/Projects/the_internet/prtscr/open_dyna_cont_page_screenshot.png")
-    print("📸 Скриншот сохранен как 'open_dropdown_page_screenshot.png'")
+    # 6. Получение ссылки на новое окно
+    new_page = popup_info.value
+    new_page.wait_for_load_state("networkidle")  # Ждём полной загрузки нового окна
+
+    # 7. Проверка URL нового окна
+    new_url = new_page.url
+    expected_url = "https://the-internet.herokuapp.com/windows/new"
+    assert new_url == expected_url, f"Ожидался URL: {expected_url}, но получен: {new_url}"
+
+    # 8. Проверка заголовка в новом окне
+    new_page_title = new_page.title()
+    assert "New Window" in new_page_title, f"Заголовок нового окна некорректен: {new_page_title}"
+
+    # 9. Закрытие нового окна
+    new_page.close()
+
+    # 10. Возврат на родительскую страницу
+    parent_page.bring_to_front()  # Переводим родительскую страницу на передний план
+
+    # 11. Фиксация результата
+    allure.attach(
+        f"Родительская страница: {parent_page.url}\n"
+        f"Новое окно: URL = {new_url}, Заголовок = {new_page_title}\n"
+        f"Сценарий выполнен успешно: ссылка открыла новое окно",
+        name="Детали проверки Opening a new window",
+        attachment_type=allure.attachment_type.TEXT
+    )
+
+    parent_page.screenshot(path="./screenshots/new_window_page.png")
+    allure.attach.file(
+        "./screenshots/new_window_page.png",
+        name="New Window Page Screenshot",
+        attachment_type=allure.attachment_type.PNG
+    )

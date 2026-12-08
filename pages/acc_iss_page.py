@@ -1,8 +1,8 @@
 # pages/acc_iss_page.py
 class AccIssPageElms:
     HEADER = "//h3[contains(text(), 'Accessibility Issues')]"
-    TEXT = "//p[contains(text(), 'This page has accessibility issues on purpose, for testing scanners such as axe.')]"
-    TEXT_FIXED = "//p[contains(text(), 'All issues on this page are fixed.')]"
+    DESCRIPTION = "//p[contains(text(), 'This page has accessibility issues on purpose, for testing scanners such as axe.')]"
+    DESCRIPTION_FIXED = "//p[contains(text(), 'All issues on this page are fixed.')]"
     HREF = "//a[contains(text(), 'Show the fixed page')]"
     HREF_FIXED = "//a[contains(text(), 'Show the page with issues')]"
 

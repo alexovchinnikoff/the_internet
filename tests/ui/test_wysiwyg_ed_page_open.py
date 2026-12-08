@@ -1,41 +1,71 @@
 # tests/ui/test_wysiwyg_ed_page_open.py
+import allure
 from playwright.sync_api import Page
-from base.user_client import User
-from pages.main_page import MainPage, MainPageElms
 from pages.wysiwyg_ed_page import WysiwygEdPageElms
 
-def test_wysiwyg_ed_page_open(page: Page):
-    # Инициализируем класс
-    user = User(page)
-    # Действия
-    user.open_page(MainPage.url)
-    user.wait_sec(1)
-
-    user.click_element(MainPageElms.LINK_WYSIWYG)
-    user.wait_sec(1)
-
+@allure.feature("WYSIWYG Editor")
+@allure.story("Проверка работы TinyMCE WYSIWYG редактора")
+@allure.title("Тест: Ввод и форматирование текста в WYSIWYG редакторе")
+def test_wysiwyg_editor(page: Page):
     elms = WysiwygEdPageElms()
 
-    # локаторы к переменные
-    page_header = page.locator(elms.PAGE_HEADER)
-    page_text = page.locator(elms.PAGE_TEXT)
-    example_1 = page.locator(elms.EXAMPLE_1)
-    example_2 = page.locator(elms.EXAMPLE_2)
+    # 1. Переход на страницу
+    page.goto("https://the-internet.herokuapp.com/tinymce")
+    page.wait_for_load_state("networkidle")
 
-    # проверки
-    user.make_screenshot("dyna_load_page_open")
-    assert "/dynamic_loading" in page.url, "Урл корректный"
-    assert page_header.is_visible(), "Заголовок виден"
-    assert page_text.is_visible(), "Текст виден"
-    assert example_1.count() == 1, "Чекбокс"
-    assert example_2.count() == 1, "Кнопка удалить"
+    # 2. Проверка заголовка
+    assert page.locator(elms.PAGE_HEADER).is_visible(), "Заголовок не виден"
 
-    # Вывод результатов в консоль
-    print(f"\n✅ Страница успешно загружена")
-    print(f"📍 Текущий URL: {page.url}")
-    print(f"📄 Виден заголовок страницы: {page_header.inner_text()}")
-    print("⏳ Ожидание 1,5 секунд...")
+    # 3. Проверка наличия текстового поля (основы редактора)
+    assert page.locator(elms.EDITOR_TEXTAREA).is_visible(), "Текстовое поле не видно"
 
-    # Скриншот
-    page.screenshot(path="D:/Projects/the_internet/prtscr/open_dyna_cont_page_screenshot.png")
-    print("📸 Скриншот сохранен как 'open_dropdown_page_screenshot.png'")
+    # 4. Сценарий: Работа с редактором
+    # Примечание: TinyMCE рендерит контент в iframe. Для корректной работы
+    # используем JS API редактора, так как прямое взаимодействие с iframe
+    # может быть нестабильным из-за политики безопасности браузера.
+
+    # Вставляем HTML‑контент через API редактора
+    page.evaluate("""() => {
+        tinymce.activeEditor.setContent('<h1>Hello TinyMCE!</h1><p>This is a <strong>formatted</strong> paragraph with <em>emphasis</em>.</p>');
+    }""")
+
+    # Ждём появления контента в редакторе
+    page.wait_for_timeout(1000)
+
+    # 5. Проверка содержимого редактора
+    content = page.evaluate("""() => {
+        return tinymce.activeEditor.getContent();
+    }""")
+
+    assert "<h1>Hello TinyMCE!</h1>" in content, "Заголовок не добавлен в редактор"
+    assert "<strong>formatted</strong>" in content, "Жирный текст не добавлен"
+    assert "<em>emphasis</em>" in content, "Курсив не добавлен"
+
+    # 6. Сценарий: Очистка редактора
+    page.evaluate("""() => {
+        tinymce.activeEditor.setContent('');
+    }""")
+
+    page.wait_for_timeout(500)
+
+    empty_content = page.evaluate("""() => {
+        return tinymce.activeEditor.getContent();
+    }""")
+
+    assert empty_content == "", "Редактор не очищен"
+
+    # 7. Фиксация результата
+    allure.attach(
+        f"Заголовок: {page.text_content(elms.PAGE_HEADER)}\n"
+        f"Содержимое редактора:\n{content}\n"
+        f"Редактор успешно очищен: {empty_content == ''}",
+        name="Детали проверки WYSIWYG Editor",
+        attachment_type=allure.attachment_type.TEXT
+    )
+
+    page.screenshot(path="./screenshots/wysiwyg_ed_page.png")
+    allure.attach.file(
+        "./screenshots/wysiwyg_ed_page.png",
+        name="WYSIWYG Editor Page Screenshot",
+        attachment_type=allure.attachment_type.PNG
+    )

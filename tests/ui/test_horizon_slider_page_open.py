@@ -1,39 +1,73 @@
 # tests/ui/test_horizon_slider_page_open.py
+import allure
 from playwright.sync_api import Page
-from base.user_client import User
-from pages.main_page import MainPage, MainPageElms
-from pages.horizon_slider_page import HorizonSliderPageElms
+from pages.horizon_slider_page import HorizonSliderPageElms, HorizonSliderPage
 
-def test_horizon_slider_page_open(page: Page):
-    # Инициализируем класс
-    user = User(page)
-    # Действия
-    user.open_page(MainPage.url)
-    user.wait_sec(1)
 
-    user.click_element(MainPageElms.LINK_HORIZONSLIDER)
-    user.wait_sec(1)
-
+@allure.feature("Horizontal Slider")
+@allure.story("Проверка работы слайдера")
+@allure.title("Тест: Перемещение слайдера и проверка значения")
+def test_horizontal_slider_interaction(page: Page):
     elms = HorizonSliderPageElms()
 
-    # локаторы к переменные
-    page_header = page.locator(elms.PAGE_HEADER)
-    page_text = page.locator(elms.PAGE_TEXT)
-    page_slider = page.locator(elms.SLIDER)
+    # 1. Переход на страницу
+    page.goto(HorizonSliderPage.url)
+    page.wait_for_load_state("networkidle")
 
-    # проверки
-    user.make_screenshot("horizon_slider_page_open")
-    assert "/horizontal_slider" in page.url, "Урл корректный"
-    assert page_header.is_visible(), "Заголовок виден"
-    assert page_text.is_visible(), "Текст виден"
-    assert page_slider.count() == 1, "Слайдер один"
+    # 2. Проверка заголовка и описания
+    assert page.locator(elms.PAGE_HEADER).is_visible(), "Заголовок не виден"
+    assert page.locator(elms.PAGE_TEXT).is_visible(), "Описание не видно"
 
-    # Вывод результатов в консоль
-    print(f"\n✅ Страница успешно загружена")
-    print(f"📍 Текущий URL: {page.url}")
-    print(f"📄 Виден заголовок страницы: {page_header.inner_text()}")
-    print("⏳ Ожидание 1,5 секунд...")
+    # 3. Проверка начального состояния
+    slider = page.locator(elms.SLIDER)
+    slider_value = page.locator(elms.SLIDER_VALUE)
 
-    # Скриншот
-    page.screenshot(path="D:/Projects/the_internet/prtscr/open_dyna_cont_page_screenshot.png")
-    print("📸 Скриншот сохранен как 'open_dropdown_page_screenshot.png'")
+    assert slider.is_visible(), "Слайдер не виден"
+    assert slider_value.is_visible(), "Поле значения не видно"
+    assert slider_value.inner_text() == "0", "Начальное значение должно быть 0"
+
+    # 4. Взаимодействие со слайдером
+    # Вариант А: Использование drag_to (самый надежный для UI тестов)
+    # Находим конечную точку слайдера (правый край контейнера)
+    container = page.locator(elms.SLIDER_CONTAINER)
+    container_box = container.bounding_box()
+    slider_box = slider.bounding_box()
+
+    # Вычисляем координаты для перетаскивания в крайнее правое положение
+    # Примечание: drag_to работает с относительными координатами внутри элемента
+    # Но проще использовать метод press для стрелок, если drag_to ведет себя странно на разных ОС
+
+    # Попробуем метод press (стрелки) - это нативно для range input
+    slider.press("ArrowRight")
+    slider.press("ArrowRight")
+    slider.press("ArrowRight")
+    slider.press("ArrowRight")
+    slider.press("ArrowRight")  # 5 шагов * 0.5 = 2.5
+
+    # Ждем обновления значения (JS обрабатывает onchange)
+    page.wait_for_timeout(500)
+
+    # 5. Проверка результата
+    current_val_text = slider_value.inner_text()
+    assert current_val_text != "0", "Значение не должно оставаться 0 после нажатия стрелок"
+
+    # Можно проверить конкретное значение, если логика предсказуема
+    # В данном случае мы просто проверяем, что оно изменилось
+    print(f"✅ Значение слайдера изменилось на: {current_val_text}")
+
+    # 6. Фиксация результата
+    allure.attach(
+        f"URL: {page.url}\n"
+        f"Начальное значение: 0\n"
+        f"Конечное значение: {current_val_text}\n"
+        f"Статус: УСПЕХ",
+        name="Детали проверки слайдера",
+        attachment_type=allure.attachment_type.TEXT
+    )
+
+    page.screenshot(path="./screenshots/horizon_slider_page.png")
+    allure.attach.file(
+        "./screenshots/horizon_slider_page.png",
+        name="Horizontal Slider Page Screenshot",
+        attachment_type=allure.attachment_type.PNG
+    )

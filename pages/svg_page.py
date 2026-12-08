@@ -1,3 +1,34 @@
 # pages/svg_page.py
 class SvgPageElms:
-    PAGE_HEADER = "//h3[contains(text(), 'SVG')]"
+    # --- Заголовок страницы ---
+    HEADER = "//h3[contains(text(), 'SVG')]"
+    DESCRIPTION = "//p[contains(text(), 'An inline SVG chart')]"
+
+    # --- SVG‑контейнер ---
+    SVG_CONTAINER = "//svg[@id='chart']"
+    SVG_TITLE = "//title[@id='chart-title']"
+
+    # --- Группы элементов SVG ---
+    BARS_GROUP = "//g[@id='bars']"
+
+    # --- Прямоугольные бары (бары продаж фруктов) ---
+    BAR_APPLES = "//*[local-name()='rect' and @id='bar-apples']"
+    BAR_BANANAS = "//*[local-name()='rect' and @id='bar-bananas']"
+    BAR_CHERRIES = "//*[local-name()='rect' and @id='bar-cherries']"
+
+    # --- Круг для переключения цвета ---
+    TOGGLE_CIRCLE = "//*[local-name()='circle' and @id='toggle-circle']"
+    CIRCLE_LABEL = "//*[local-name()='text' and @id='circle-label']"
+
+    # --- Текстовые метки под барами ---
+    APPLES_LABEL = "//*[local-name()='text' and text()='Apples']"
+    BANANAS_LABEL = "//*[local-name()='text' and text()='Bananas']"
+    CHERRIES_LABEL = "//*[local-name()='text' and text()='Cherries']"
+
+    # --- Результат действий ---
+    RESULT_TEXT = "//p[@id='result']"
+
+    # --- Вспомогательные элементы страницы ---
+    SKIP_LINK = "//a[@class='skip-link']"
+    HOME_LINK = "//a[@class='home-link']"
+    PAGE_FOOTER = "//div[@id='page-footer']"

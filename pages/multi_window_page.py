@@ -1,3 +1,12 @@
-# pages/multi_window_page.py
-class MultiWindowPageElms:
-    PAGE_HEADER = "//h3[contains(text(), 'Multiple Windows')]"
+# pages/new_window_page.py
+class NewWindowPageElms:
+    # --- Заголовок страницы ---
+    HEADER = "//h3[contains(text(), 'Opening a new window')]"
+
+    # --- Ссылка для открытия нового окна ---
+    NEW_WINDOW_LINK = "//a[@href='/windows/new' and @target='_blank']"
+
+    # --- Вспомогательные элементы страницы ---
+    SKIP_LINK = "//a[@class='skip-link']"
+    HOME_LINK = "//a[@class='home-link']"
+    PAGE_FOOTER = "//div[@id='page-footer']"

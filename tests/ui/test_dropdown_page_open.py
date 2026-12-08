@@ -1,70 +1,61 @@
 # tests/ui/test_dropdown_page_open.py
 import allure
 from playwright.sync_api import Page
-from base.user_client import User
-from pages.main_page import MainPage, MainPageElms
-from pages.dropdown_page import DropDownPageElms
+from pages.dropdown_page import DropDownPageElms, DropDownPage
 
-@allure.feature("Работа с выпадающим списком (Dropdown)")
-@allure.story("Открытие страницы Dropdown")
-@allure.title("Тест: Открытие страницы Dropdown и базовая валидация элементов")
-@allure.description(
-    "Тест проверяет: "
-    "1) переход на страницу Dropdown; "
-    "2) корректность URL; "
-    "3) видимость заголовка и выпадающего списка; "
-    "4) количество элементов в списке; "
-    "5) отсутствие предварительно выбранных элементов."
-)
-@allure.severity(allure.severity_level.CRITICAL)
-def test_dropdown_page_open(page: Page):
-    # Инициализация объекта User
-    user = User(page)
 
-    with allure.step("1. Открытие главной страницы и подготовка к переходу"):
-        user.open_page(MainPage.url)
-        page.wait_for_load_state("networkidle")
-        page.wait_for_selector(MainPageElms.LINK_DROPDOWN)
+@allure.feature("Dropdown")
+@allure.story("Проверка работы нативного выпадающего списка")
+@allure.title("Тест: Выбор опции в нативном Dropdown")
+def test_native_dropdown_selection(page: Page):
+    elms = DropDownPageElms()
 
-    with allure.step("2. Переход на страницу Dropdown"):
-        user.click_element(MainPageElms.LINK_DROPDOWN)
-        page.wait_for_load_state("networkidle")
-        page.wait_for_selector(DropDownPageElms.PAGE_HEADER)
+    # 1. Переход на страницу
+    page.goto(DropDownPage.url)
+    page.wait_for_load_state("networkidle")
 
-    with allure.step("3. Локализация элементов страницы"):
-        elms = DropDownPageElms()
-        page_header = page.locator(elms.PAGE_HEADER)
-        droplist = page.locator(elms.DROPLIST)
-        values = page.locator(elms.VALUES)
-        values_selected = page.locator(elms.VALUES_SELECTED)
+    # 2. Проверка заголовка
+    assert page.locator(elms.HEADER).is_visible(), "Заголовок не виден"
 
-    with allure.step("4. Проверка URL страницы"):
-        assert "/dropdown" in page.url or "/custom_dropdown" in page.url, "URL не содержит ожидаемый путь ('/dropdown' или '/custom_dropdown')"
+    # 3. Получаем сам элемент select
+    dropdown = page.locator(elms.DROPDOWN_SELECT)
 
-    with allure.step("5. Проверка видимости ключевых элементов"):
-        assert page_header.is_visible(), "Заголовок страницы не виден — пользователь не понимает, куда попал"
-        assert droplist.is_visible(), "Выпадающий список не виден — функционал выбора недоступен"
+    # 4. Проверяем, что он виден и включен
+    assert dropdown.is_visible(), "Выпадающий список не виден"
+    assert dropdown.is_enabled(), "Выпадающий список должен быть активен"
 
-    with allure.step("6. Проверка количества элементов в списке"):
-        assert values.count() == 5, f"Количество элементов в выпадающем списке не соответствует ожидаемому. Ожидалось 5, найдено: {values.count()}"
-        assert values_selected.count() == 0, "На странице присутствуют предварительно выбранные элементы, которых быть не должно"
+    # 5. Проверяем начальное состояние (по умолчанию выбрана заглушка)
+    # В DOM это выглядит как: <option value="" disabled="disabled" selected="selected">
+    assert dropdown.input_value() == "", "По умолчанию должно быть пустое значение"
 
-    with allure.step("7. Фиксация результата (скриншот)"):
-        # Используем относительный путь для переносимости теста
-        screenshot_path = "./screenshots/dropdown_page_open_screenshot.png"
-        page.screenshot(path=screenshot_path)
-        allure.attach.file(
-            screenshot_path,
-            name="dropdown_page_open_screenshot",
-            attachment_type=allure.attachment_type.PNG
-        )
+    # 6. Выбираем опцию 1 (по значению '1')
+    # Это самый надежный способ для нативных селектов
+    dropdown.select_option(value="1")
 
-    # Добавляем детали страницы в отчёт Allure для удобства анализа
+    # 7. Проверяем, что значение изменилось
+    assert dropdown.input_value() == "1", "Значение не изменилось на '1'"
+
+    # 8. Проверяем, что текст опции соответствует
+    # input_value() возвращает value, а не текст. Для текста нужно искать option
+    option_text = page.locator(elms.OPTION_TEXT_1).inner_text()
+    assert "Option 1" in option_text, "Текст опции не соответствует"
+
+    # 9. Выбираем опцию 2 (можно по тексту)
+    dropdown.select_option(label="Option 2")
+    assert dropdown.input_value() == "2", "Значение не изменилось на '2'"
+
+    # 10. Отчет
     allure.attach(
         f"URL: {page.url}\n"
-        f"Заголовок: {page_header.inner_text()}\n"
-        f"Количество элементов в списке: {values.count()}\n"
-        f"Количество предварительно выбранных элементов: {values_selected.count()}",
-        name="Детали страницы",
+        f"Выбрано значение: {dropdown.input_value()}\n"
+        f"Текст опции: {page.locator(elms.OPTION_TEXT_2).inner_text()}",
+        name="Детали проверки Dropdown",
         attachment_type=allure.attachment_type.TEXT
+    )
+
+    page.screenshot(path="./screenshots/dropdown_page.png")
+    allure.attach.file(
+        "./screenshots/dropdown_page.png",
+        name="Dropdown Page Screenshot",
+        attachment_type=allure.attachment_type.PNG
     )

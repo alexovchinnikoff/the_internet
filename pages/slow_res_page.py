@@ -1,3 +1,16 @@
 # pages/slow_res_page.py
 class SlowResPageElms:
-    PAGE_HEADER = "//h3[contains(text(), 'Slow Resources')]"
+    # --- Заголовок страницы ---
+    HEADER = "//h3[contains(text(), 'Slow Resources')]"
+    DESCRIPTION = "//p[contains(text(), 'At times it can take a while for third-party site resources to load')]"
+
+    # --- Вспомогательные элементы страницы ---
+    SKIP_LINK = "//a[@class='skip-link']"
+    HOME_LINK = "//a[@class='home-link']"
+    PAGE_FOOTER = "//div[@id='page-footer']"
+
+    # --- Элементы, связанные с медленным ресурсом ---
+    # Примечание: На этой странице нет интерактивных элементов для проверки самого запроса.
+    # Запрос инициируется автоматически через jQuery при загрузке страницы.
+    # Локатор ниже можно использовать для проверки, что блок примера существует.
+    EXAMPLE_BLOCK = "//div[@class='example']"

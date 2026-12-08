@@ -1,41 +1,56 @@
 # tests/ui/test_entry_ad_page_open.py
+import allure
 from playwright.sync_api import Page
-from base.user_client import User
-from pages.main_page import MainPage, MainPageElms
-from pages.entry_ad_page import EntryAdPageElms
+from pages.entry_ad_page import EntryAdPageElms, EntryAdPage
 
-def test_entry_ad_page_open(page: Page):
-    # Инициализируем класс
-    user = User(page)
-    # Действия
-    user.open_page(MainPage.url)
-    user.wait_sec(1)
-
-    user.click_element(MainPageElms.LINK_ENTRYAD)
-    user.wait_sec(1)
-
+@allure.feature("Entry Ad")
+@allure.story("Проверка модального окна при загрузке страницы")
+@allure.title("Тест: Повторный запуск и закрытие рекламы")
+def test_entry_ad_re_enable_and_close(page: Page):
     elms = EntryAdPageElms()
 
-    # локаторы к переменные
-    page_header = page.locator(elms.PAGE_HEADER)
-    page_text = page.locator(elms.PAGE_TEXT)
-    example_1 = page.locator(elms.EXAMPLE_1)
-    example_2 = page.locator(elms.EXAMPLE_2)
+    # 1. Переход на страницу
+    page.goto(EntryAdPage.url)
+    page.wait_for_load_state("networkidle")
 
-    # проверки
-    user.make_screenshot("dyna_load_page_open")
-    assert "/dynamic_loading" in page.url, "Урл корректный"
-    assert page_header.is_visible(), "Заголовок виден"
-    assert page_text.is_visible(), "Текст виден"
-    assert example_1.count() == 1, "Чекбокс"
-    assert example_2.count() == 1, "Кнопка удалить"
+    # 2. Проверка начального состояния
+    assert page.locator(elms.HEADER).is_visible(), "Заголовок не виден"
+    assert page.locator(elms.DESCRIPTION).is_visible(), "Описание не видно"
 
-    # Вывод результатов в консоль
-    print(f"\n✅ Страница успешно загружена")
-    print(f"📍 Текущий URL: {page.url}")
-    print(f"📄 Виден заголовок страницы: {page_header.inner_text()}")
-    print("⏳ Ожидание 1,5 секунд...")
+    # Проверяем, что модалка изначально скрыта
+    modal_container = page.locator(elms.MODAL_CONTAINER)
+    assert modal_container.is_visible() is False, "Модалка должна быть скрыта при загрузке"
+    assert "none" in modal_container.get_attribute("style"), "Стиль модалки должен содержать 'none'"
 
-    # Скриншот
-    page.screenshot(path="D:/Projects/the_internet/prtscr/open_dyna_cont_page_screenshot.png")
-    print("📸 Скриншот сохранен как 'open_dropdown_page_screenshot.png'")
+    # 3. Повторный запуск рекламы
+    page.locator(elms.RE_ENABLE_LINK).click()
+    page.wait_for_timeout(1000)  # Ждём появления модалки
+
+    # 4. Проверка появления модалки
+    assert modal_container.is_visible(), "Модалка не появилась после клика по ссылке повторного запуска"
+    assert page.locator(elms.MODAL_TITLE).is_visible(), "Заголовок модалки не виден"
+    assert page.locator(elms.MODAL_BODY).is_visible(), "Тело модалки не видно"
+
+    # 5. Закрытие модалки (клик по кнопке "Close")
+    page.locator(elms.MODAL_CLOSE_BTN).click()
+    page.wait_for_timeout(500)
+
+    # 6. Проверка, что модалка снова скрыта
+    assert modal_container.is_visible() is False, "Модалка не закрылась после клика по кнопке 'Close'"
+    assert "none" in modal_container.get_attribute("style"), "Стиль модалки должен снова содержать 'none'"
+
+    # 7. Фиксация результата
+    allure.attach(
+        f"URL: {page.url}\n"
+        f"Статус модалки: {'Видима' if modal_container.is_visible() else 'Скрыта'}\n"
+        f"Стиль модалки: {modal_container.get_attribute('style')}",
+        name="Детали проверки Entry Ad",
+        attachment_type=allure.attachment_type.TEXT
+    )
+
+    page.screenshot(path="./screenshots/entry_ad_page.png")
+    allure.attach.file(
+        "./screenshots/entry_ad_page.png",
+        name="Entry Ad Page Screenshot",
+        attachment_type=allure.attachment_type.PNG
+    )
