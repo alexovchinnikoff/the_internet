@@ -1,6 +1,8 @@
 # tests/ui/test_notif_messages_page_open.py
 import allure
 from playwright.sync_api import Page
+from base.user_client import User
+from pages.main_page import MainPage, MainPageElms
 from pages.pointer_events_page import PointerEventsPageElms
 
 
@@ -8,11 +10,17 @@ from pages.pointer_events_page import PointerEventsPageElms
 @allure.story("Проверка виджетов на основе pointer events")
 @allure.title("Тест: Сортировка, свайп и долгое нажатие")
 def test_pointer_events(page: Page):
-    elms = PointerEventsPageElms()
+    user = User(page)
 
-    # 1. Переход на страницу
-    page.goto("https://the-internet.herokuapp.com/pointer_events")
-    page.wait_for_load_state("networkidle")
+    with allure.step("1. Открытие главной страницы"):
+        user.open_page(MainPage.url)
+        user.wait_sec(1)
+
+    with allure.step("2. Переход на страницу A/B теста"):
+        user.click_element(MainPageElms.LINK_POINTEVS)
+        user.wait_sec(1)
+
+    with allure.step("3. Локализация элементов на странице A/B теста"):lms = PointerEventsPageElms()
 
     # 2. Проверка заголовка и описания
     assert page.locator(elms.PAGE_HEADER).is_visible(), "Заголовок не виден"
@@ -58,6 +66,12 @@ def test_pointer_events(page: Page):
     press_result = page.text_content(elms.LONG_PRESS_RESULT_TEXT)
     assert "Long press" in press_result or "Short press" in press_result, \
         f"Некорректный результат долгого нажатия: {press_result}"
+
+    with allure.step("4. Валидация URL и контента"):
+        assert "/abtest" in page.url, "Неверный URL: страница не перешла на /abtest"
+
+        header_text = header_locator.inner_text()
+        text_text = text_locator.inner_text()
 
     # 6. Фиксация результата
     allure.attach(

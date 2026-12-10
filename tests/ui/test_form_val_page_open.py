@@ -1,13 +1,26 @@
 # tests/ui/test_form_vaid_page_open.py
 import allure
 from playwright.sync_api import Page
+from base.user_client import User
+from pages.main_page import MainPage, MainPageElms
 from pages.form_val_page import FormValPageElms, FormValPage
 
 @allure.feature("Form Validation")
 @allure.story("Проверка валидации формы регистрации")
 @allure.title("Тест: Валидация полей и обработка ошибок")
 def test_form_validation_scenarios(page: Page):
-    elms = FormValPageElms()
+    user = User(page)
+
+    with allure.step("1. Открытие главной страницы"):
+        user.open_page(MainPage.url)
+        user.wait_sec(1)
+
+    with allure.step("2. Переход на страницу A/B теста"):
+        user.click_element(MainPageElms.LINK_FORMVALID)
+        user.wait_sec(1)
+
+    with allure.step("3. Локализация элементов на странице A/B теста"):
+        elms = FormValPageElms()
 
     # 1. Переход на страницу
     page.goto(FormValPage.url)
@@ -71,6 +84,12 @@ def test_form_validation_scenarios(page: Page):
         page.wait_for_selector(elms.FORM_RESULT, state="visible", timeout=5000)
         result_text = page.locator(elms.FORM_RESULT).inner_text()
         assert "Account created!" in result_text, f"Ожидалось сообщение 'Account created!', но получено: {result_text}"
+
+    with allure.step("4. Валидация URL и контента"):
+        assert "/abtest" in page.url, "Неверный URL: страница не перешла на /abtest"
+
+        header_text = header_locator.inner_text()
+        text_text = text_locator.inner_text()
 
     # 4. Фиксация результата
     allure.attach(

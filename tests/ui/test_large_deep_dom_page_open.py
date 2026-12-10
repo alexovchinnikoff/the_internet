@@ -1,6 +1,8 @@
 # tests/ui/test_large_deep_dom_page_open.py
 import allure
 from playwright.sync_api import Page
+from base.user_client import User
+from pages.main_page import MainPage, MainPageElms
 from pages.large_deep_dom_page import LargeDeepDomPageElms, LargeDeepDomPage
 
 
@@ -8,7 +10,18 @@ from pages.large_deep_dom_page import LargeDeepDomPageElms, LargeDeepDomPage
 @allure.story("Проверка работы с большими и глубоко вложенными DOM-структурами")
 @allure.title("Тест: Навигация и поиск в сложных структурах")
 def test_large_deep_dom_scenarios(page: Page):
-    elms = LargeDeepDomPageElms()
+    user = User(page)
+
+    with allure.step("1. Открытие главной страницы"):
+        user.open_page(MainPage.url)
+        user.wait_sec(1)
+
+    with allure.step("2. Переход на страницу A/B теста"):
+        user.click_element(MainPageElms.LINK_LARGEDEEPDOM)
+        user.wait_sec(1)
+
+    with allure.step("3. Локализация элементов на странице A/B теста"):
+        elms = LargeDeepDomPageElms()
 
     # 1. Переход на страницу
     page.goto(LargeDeepDomPage.url)
@@ -55,6 +68,12 @@ def test_large_deep_dom_scenarios(page: Page):
     cell_coords = page.locator(cell_coords_locator)
     assert cell_coords.is_visible(), "Ячейка по координатам (1,1) не найдена"
     assert cell_coords.inner_text() == "1.1", "Неверный текст в ячейке (1,1)"
+
+    with allure.step("4. Валидация URL и контента"):
+        assert "/abtest" in page.url, "Неверный URL: страница не перешла на /abtest"
+
+        header_text = header_locator.inner_text()
+        text_text = text_locator.inner_text()
 
     # 6. Фиксация результата
     allure.attach(

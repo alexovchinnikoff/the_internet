@@ -75,7 +75,7 @@ class MainPageElms:
     LINK_TYPOS = "//a[contains(text(), 'Typos')]"
     LINK_VIRTLIST = "//a[contains(text(), 'Virtualized List')]"
     LINK_VISDIFF = "//a[contains(text(), 'Visual Differences')]"
-    LINK_WEBSOC = "//a[contains(text(), 'ExiWebSocket')]"
+    LINK_WEBSOC = "//a[contains(text(), 'WebSocket')]"
     LINK_WYSIWYG = "//a[contains(text(), 'WYSIWYG Editor')]"
 
 class MainPage:

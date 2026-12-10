@@ -1,17 +1,27 @@
 # tests/ui/test_redirect_link_page_open.py
 import allure
 from playwright.sync_api import Page
+from base.user_client import User
+from pages.main_page import MainPage, MainPageElms
 from pages.radio_buttons_page import RadioButtonsPageElms
 
 @allure.feature("Radio Buttons")
 @allure.story("Работа с группами радио‑кнопок")
 @allure.title("Тест: Выбор и обновление результата")
 def test_radio_buttons(page: Page):
-    elms = RadioButtonsPageElms()
+    user = User(page)
 
-    # 1. Переход на страницу
-    page.goto("https://the-internet.herokuapp.com/radio_buttons")
-    page.wait_for_load_state("networkidle")
+    with allure.step("1. Открытие главной страницы"):
+        user.open_page(MainPage.url)
+        user.wait_sec(1)
+
+    with allure.step("2. Переход на страницу A/B теста"):
+        user.click_element(MainPageElms.LINK_RADBUT)
+        user.wait_sec(1)
+
+    with allure.step("3. Локализация элементов на странице A/B теста"):
+        elms = RadioButtonsPageElms()
+
 
     # 2. Проверка заголовка
     assert page.locator(elms.PAGE_HEADER).is_visible(), "Заголовок не виден"
@@ -50,6 +60,12 @@ def test_radio_buttons(page: Page):
     page.wait_for_timeout(500)
     final_result = page.text_content(elms.RESULT_TEXT)
     assert "Sport: tennis" in final_result, "Выбор отключённой кнопки изменил результат"
+
+    with allure.step("4. Валидация URL и контента"):
+        assert "/abtest" in page.url, "Неверный URL: страница не перешла на /abtest"
+
+        header_text = header_locator.inner_text()
+        text_text = text_locator.inner_text()
 
     # 7. Фиксация результата
     allure.attach(

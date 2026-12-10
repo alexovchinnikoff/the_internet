@@ -5,6 +5,7 @@ from base.user_client import User
 from pages.main_page import MainPage, MainPageElms
 from pages.add_remove_page import AddRemovePageElms
 
+
 @allure.feature("Управление элементами интерфейса")
 @allure.story("Проверка функционала добавления элемента")
 @allure.title("Тест: Добавление элемента на странице Add/Remove")

@@ -1,17 +1,27 @@
 # tests/ui/test_notif_messages_page_open.py
 import allure
 from playwright.sync_api import Page
+from base.user_client import User
+from pages.main_page import MainPage, MainPageElms
 from pages.notif_messages_page import NotifMessagesPageElms
 
 @allure.feature("Notification Message")
 @allure.story("Проверка уведомлений (flash messages)")
 @allure.title("Тест: Работа с уведомлением и его перезагрузка")
 def test_notification_message(page: Page):
-    elms = NotifMessagesPageElms()
+    user = User(page)
 
-    # 1. Переход на страницу
-    page.goto("https://the-internet.herokuapp.com/notification_message")
-    page.wait_for_load_state("networkidle")
+    with allure.step("1. Открытие главной страницы"):
+        user.open_page(MainPage.url)
+        user.wait_sec(1)
+
+    with allure.step("2. Переход на страницу A/B теста"):
+        user.click_element(MainPageElms.LINK_NOTIFMESSAGES)
+        user.wait_sec(1)
+
+    with allure.step("3. Локализация элементов на странице A/B теста"):
+        elms = NotifMessagesPageElms()
+
 
     # 2. Проверка заголовка и описания
     assert page.locator(elms.PAGE_HEADER).is_visible(), "Заголовок не виден"
@@ -34,6 +44,12 @@ def test_notification_message(page: Page):
     # Уведомление должно появиться снова
     page.wait_for_selector(elms.NOTIFICATION_MSG, state="visible")
     assert page.locator(elms.NOTIFICATION_MSG).is_visible(), "Уведомление не появилось после перезагрузки"
+
+    with allure.step("4. Валидация URL и контента"):
+        assert "/abtest" in page.url, "Неверный URL: страница не перешла на /abtest"
+
+        header_text = header_locator.inner_text()
+        text_text = text_locator.inner_text()
 
     # 6. Фиксация результата
     allure.attach(

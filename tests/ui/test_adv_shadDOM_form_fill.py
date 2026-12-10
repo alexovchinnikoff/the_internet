@@ -5,6 +5,7 @@ from base.user_client import User
 from pages.main_page import MainPage, MainPageElms
 from pages.adv_shad_DOM_page import AdvShadDOMPageElms
 
+
 @allure.feature("Работа с формой в Shadow DOM")
 @allure.story("Заполнение формы и проверка результата")
 @allure.title("Тест: Отправка формы на странице Advanced Shadow DOM")
@@ -12,15 +13,18 @@ from pages.adv_shad_DOM_page import AdvShadDOMPageElms
 @allure.severity(allure.severity_level.CRITICAL)
 def test_adv_shadDOM_form_submit(page: Page):
     user = User(page)
-    elms = AdvShadDOMPageElms()
 
-    with allure.step("1. Переход на страницу"):
+    with allure.step("1. Открытие главной страницы"):
         user.open_page(MainPage.url)
-        page.wait_for_load_state("networkidle")
+        user.wait_sec(1)
+
+    with allure.step("2. Переход на страницу A/B теста"):
         user.click_element(MainPageElms.LINK_ADVSHADDOM)
-        # Даём время на инициализацию Web Components
-        page.wait_for_timeout(3000)
-        page.wait_for_load_state("networkidle")
+        user.wait_sec(1)
+
+    with allure.step("3. Локализация элементов на странице A/B теста"):
+        elms = AdvShadDOMPageElms()
+
 
     with allure.step("2. Инициализация локаторов"):
         header_locator = page.locator(elms.HEADER)

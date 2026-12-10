@@ -1,75 +1,108 @@
 # tests/ui/test_add_remove_elms_page_open.py
+
 import allure
 from playwright.sync_api import Page
 from base.user_client import User
 from pages.main_page import MainPage, MainPageElms
 from pages.add_remove_page import AddRemovePageElms
 
-
 @allure.feature("Управление элементами интерфейса")
-@allure.story("Проверка открытия страницы Add/Remove Elements")
-@allure.title("Тест: Открытие страницы Add/Remove Elements и валидация начального состояния")
+@allure.story("Навигация на страницу Add/Remove Elements и проверка начального состояния")
+@allure.title("Тест: Открытие страницы Add/Remove Elements и валидация базового состояния")
 @allure.description(
-    "Тест проверяет: "
-    "1. навигацию до страницы Add/Remove Elements; "
-    "2. корректность URL; "
-    "3. видимость заголовка страницы; "
-    "4. наличие кнопки 'Add Element'; "
-    "5. отсутствие кнопок 'Delete' на старте (так как элементы еще не добавлены)."
+    "Проверяет полный сценарий открытия страницы Add/Remove Elements:\n"
+    "1. Переход с главной страницы.\n"
+    "2. Корректность URL.\n"
+    "3. Видимость заголовка.\n"
+    "4. Наличие кнопки 'Add Element'.\n"
+    "5. Отсутствие кнопок 'Delete' на старте.\n"
+    "6. Фиксация состояния в отчёте Allure."
 )
 @allure.severity(allure.severity_level.CRITICAL)
 def test_add_remove_elms_page_open(page: Page):
-    # Инициализируем класс User
+    """
+    Проверяет открытие страницы Add/Remove Elements:
+    - навигацию с главной страницы;
+    - загрузку контента;
+    - валидацию URL и ключевых элементов;
+    - фиксацию результатов в отчёте Allure.
+    """
+
     user = User(page)
 
-    with allure.step("1. Переход на главную страницу и навигация к Add/Remove Elements"):
+    # --- Шаг 1: Переход на главную страницу ---
+    with allure.step("Переход на главную страницу приложения"):
         user.open_page(MainPage.url)
-        user.wait_sec(1)
-        user.click_element(MainPageElms.LINK_ADDREMOVEELMS)
-        user.wait_sec(1)
+        user.wait_sec(1)  # Минимальное ожидание для стабилизации страницы
 
-    with allure.step("2. Инициализация локаторов страницы"):
+    # --- Шаг 2: Переход на страницу Add/Remove Elements ---
+    with allure.step("Клик по ссылке для перехода на страницу Add/Remove Elements"):
+        user.click_element(MainPageElms.LINK_ADDREMOVEELMS)
+        user.wait_sec(2)  # Увеличенное время для загрузки страницы
+
+    # --- Шаг 3: Инициализация локаторов элементов страницы ---
+    with allure.step("Локализация ключевых элементов страницы Add/Remove Elements"):
         elms = AddRemovePageElms()
         page_header = page.locator(elms.HEADER)
         add_button = page.locator(elms.ADD_BUTTON)
         delete_buttons = page.locator(elms.DELETE_BUTTONS)
 
-    with allure.step("3. Проверка начального состояния интерфейса"):
-        # Проверяем URL (с учетом возможного слэша в конце)
-        assert "/add_remove_elements" in page.url, "Неверный URL страницы"
-
-        # Проверяем видимость и количество элементов
-        assert page_header.is_visible(), "Заголовок страницы не виден"
+        # Проверяем видимость основных элементов
+        assert page_header.is_visible(), "Заголовок страницы не отображается"
         assert add_button.is_visible(), "Кнопка 'Add Element' не видна"
-        assert add_button.count() == 1, "Количество кнопок 'Add Element' не соответствует ожидаемому (должно быть 1)"
 
-        # На старте кнопок удаления быть не должно
-        assert delete_buttons.count() == 0, "На странице не должно быть кнопок удаления до клика на Add"
+    # --- Шаг 4: Валидация URL и начального состояния ---
+    with allure.step("Проверка корректности URL и начального состояния страницы"):
+        # Убеждаемся, что перешли на нужную страницу
+        assert "/add_remove_elements" in page.url, f"Ожидался URL с '/add_remove_elements', но получен: {page.url}"
 
-    with allure.step("4. Фиксация результата (Скриншот и детали состояния)"):
-        screenshot_path = "D:/Projects/the_internet/prtscr/open_add_remove_elms_page_screenshot.png"
-        page.screenshot(path=screenshot_path)
+        # Проверяем количество элементов
+        add_count = add_button.count()
+        delete_count = delete_buttons.count()
 
-        # Прикрепляем скриншот к отчету Allure
-        allure.attach.file(screenshot_path, name="open_add_remove_elms_page_screenshot",
-                           attachment_type=allure.attachment_type.PNG)
+        assert add_count == 1, f"Количество кнопок 'Add Element' не соответствует ожидаемому (1), найдено: {add_count}"
+        assert delete_count == 0, f"На старте не должно быть кнопок удаления, найдено: {delete_count}"
 
-        # Формируем текстовый отчет вместо print
-        report_text = (
-            f"URL: {page.url}\n"
-            f"Заголовок: {page_header.inner_text()}\n"
-            f"Кнопок Add: {add_button.count()}\n"
-            f"Кнопок Delete: {delete_buttons.count()}"
+        header_text = page_header.inner_text().strip()
+
+        allure.attach(
+            f"Текущий URL: {page.url}\n"
+            f"Заголовок: '{header_text}'\n"
+            f"Кнопок Add: {add_count}\n"
+            f"Кнопок Delete: {delete_count}\n"
+            f"Состояние: начальный экран без добавленных элементов",
+            name="Начальное состояние страницы Add/Remove Elements",
+            attachment_type=allure.attachment_type.TEXT
         )
 
-        # Прикрепляем текст к отчету Allure
-        allure.attach(report_text, name="Детали состояния страницы", attachment_type=allure.attachment_type.TEXT)
+    # --- Шаг 5: Фиксация визуального состояния страницы ---
+    with allure.step("Создание скриншота и прикрепление к отчёту"):
+        screenshot_path = "./screenshots/add_remove_elms_page_screenshot.png"  # Относительный путь — безопаснее
+        page.screenshot(path=screenshot_path)
+        allure.attach.file(
+            screenshot_path,
+            name="Скриншот страницы Add/Remove Elements (начальное состояние)",
+            attachment_type=allure.attachment_type.PNG
+        )
 
-        # Примечание: print оставлен для локального запуска, чтобы видеть логи в терминале
-        print(f"\n✅ Страница успешно загружена")
-        print(f"📍 Текущий URL: {page.url}")
-        print(f"📄 Виден заголовок страницы: {page_header.inner_text()}")
-        print(f"📄 Видна кнопка Add Button в количестве: {add_button.count()}")
-        print(f"📄 Видна кнопка Delete в количестве: {delete_buttons.count()}")
-        print("⏳ Ожидание 1,5 секунды...")
-        print("📸 Скриншот сохранен как 'open_add_remove_elms_page_screenshot.png'")
+    # --- Финальная фиксация успешного прохождения теста ---
+    with allure.step("Тест завершён успешно: начальное состояние страницы корректно"):
+        allure.attach(
+            "✓ Страница Add/Remove Elements загружена корректно\n"
+            "✓ URL соответствует ожидаемому\n"
+            "✓ Заголовок виден\n"
+            "✓ Кнопка 'Add Element' присутствует (1 шт.)\n"
+            "✓ Кнопок удаления нет (0 шт.) — как и ожидается на старте",
+            name="Итог проверки начального состояния",
+            attachment_type=allure.attachment_type.TEXT
+        )
+
+    # --- Отладочные принты (только для локального запуска) ---
+    # Примечание: print оставлен для локального запуска, чтобы видеть логи в терминале
+    print(f"\n✅ Страница успешно загружена")
+    print(f"📍 Текущий URL: {page.url}")
+    print(f"📄 Виден заголовок страницы: {header_text}")
+    print(f"📄 Количество кнопок Add: {add_count}")
+    print(f"📄 Количество кнопок Delete: {delete_count}")
+    print("⏳ Ожидание завершено, все проверки пройдены")
+    print(f"📸 Скриншот сохранён как '{screenshot_path}'")

@@ -5,8 +5,8 @@ class SvgPageElms:
     DESCRIPTION = "//p[contains(text(), 'An inline SVG chart')]"
 
     # --- SVG‑контейнер ---
-    SVG_CONTAINER = "//svg[@id='chart']"
-    SVG_TITLE = "//title[@id='chart-title']"
+    SVG_CONTAINER = "//*[local-name()='svg' and @id='chart']"
+    SVG_TITLE = "//*[local-name()='title' and @id='chart-title']"
 
     # --- Группы элементов SVG ---
     BARS_GROUP = "//g[@id='bars']"

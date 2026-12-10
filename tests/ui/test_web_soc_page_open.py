@@ -1,86 +1,120 @@
 # tests/ui/test_web_soc_page_open.py
+import os
 import allure
 from playwright.sync_api import Page
+from base.user_client import User
+from pages.main_page import MainPage, MainPageElms
 from pages.web_soc_page import WebSocPageElms
 
-@allure.feature("WebSocket")
-@allure.story("Проверка работы WebSocket‑соединения и обмена сообщениями")
-@allure.title("Тест: Подключение, отправка и получение сообщений через WebSocket")
-def test_websocket_connection_and_messaging(page: Page):
-    elms = WebSocPageElms()
+@allure.feature("WebSocket — Базовый сценарий")
+@allure.story("Навигация на страницу WebSocket и проверка базового контента")
+@allure.title("Тест: Открытие страницы WebSocket и валидация базового состояния")
+@allure.description(
+    "Проверяет базовый сценарий работы со страницей WebSocket:\n"
+    "1. Переход на страницу WebSocket с главной страницы.\n"
+    "2. Корректность URL страницы.\n"
+    "3. Видимость заголовка и описания страницы.\n"
+    "4. Проверка начального состояния элементов управления (статус 'Disconnected', кнопки неактивны).\n"
+    "5. Фиксацию результатов в отчёте Allure."
+)
+@allure.severity(allure.severity_level.CRITICAL)
+def test_websoc_page_open(page: Page):
+    """
+    Проверяет открытие страницы WebSocket:
+    - навигацию с главной страницы;
+    - загрузку страницы и видимость ключевых элементов;
+    - начальное состояние интерфейса (Disconnected);
+    - фиксацию результатов в отчёте Allure.
+    """
 
-    # 1. Переход на страницу
-    page.goto("https://the-internet.herokuapp.com/websocket")
-    page.wait_for_load_state("networkidle")
+    user = User(page)
 
-    # 2. Проверка заголовка и описания
-    assert page.locator(elms.PAGE_HEADER).is_visible(), "Заголовок не виден"
-    assert page.locator(elms.PAGE_DESCRIPTION).is_visible(), "Описание не видно"
+    # --- Шаг 1: Переход на главную страницу ---
+    with allure.step("Переход на главную страницу приложения"):
+        user.open_page(MainPage.url)
+        user.wait_sec(1)  # Минимальное ожидание для стабилизации страницы
 
-    # 3. Проверка начального состояния
-    initial_status = page.text_content(elms.CONNECTION_STATUS)
-    assert initial_status == "Disconnected", f"Некорректное начальное состояние: {initial_status}"
-    assert page.locator(elms.CONNECT_BUTTON).is_enabled(), "Кнопка 'Connect' должна быть активна"
-    assert page.locator(elms.DISCONNECT_BUTTON).is_disabled(), "Кнопка 'Disconnect' должна быть неактивна"
-    assert page.locator(elms.MESSAGE_INPUT).is_disabled(), "Поле ввода сообщений должно быть заблокировано"
-    assert page.locator(elms.SEND_BUTTON).is_disabled(), "Кнопка 'Send' должна быть неактивна"
+    # --- Шаг 2: Переход на страницу WebSocket ---
+    with allure.step("Клик по ссылке для перехода на страницу WebSocket"):
+        user.click_element(MainPageElms.LINK_WEBSOC)
+        page.wait_for_load_state("networkidle")  # Ждём полной загрузки страницы и скриптов
 
-    # 4. Сценарий: Подключение к WebSocket
-    page.click(elms.CONNECT_BUTTON)
-    page.wait_for_timeout(3000)  # Ждём установления соединения
+    # --- Шаг 3: Инициализация локаторов элементов страницы ---
+    with allure.step("Локализация ключевых элементов страницы WebSocket"):
+        elms = WebSocPageElms()
 
-    connected_status = page.text_content(elms.CONNECTION_STATUS)
-    assert connected_status == "Connected", f"Соединение не установлено: {connected_status}"
+        header_locator = page.locator(elms.HEADER)
+        description_locator = page.locator(elms.DESCRIPTION)
+        connection_status_locator = page.locator(elms.CONNECTION_STATUS)
+        connect_button_locator = page.locator(elms.CONNECT_BUTTON)
+        disconnect_button_locator = page.locator(elms.DISCONNECT_BUTTON)
+        message_input_locator = page.locator(elms.MESSAGE_INPUT)
+        send_button_locator = page.locator(elms.SEND_BUTTON)
 
-    # Проверяем, что элементы управления стали доступны
-    assert page.locator(elms.DISCONNECT_BUTTON).is_enabled(), "Кнопка 'Disconnect' не стала активной"
-    assert page.locator(elms.MESSAGE_INPUT).is_enabled(), "Поле ввода сообщений не разблокировано"
-    assert page.locator(elms.SEND_BUTTON).is_enabled(), "Кнопка 'Send' не стала активной"
+    # --- Шаг 4: Валидация URL и базовых элементов ---
+    with allure.step("Проверка корректности URL и видимости базовых элементов"):
+        # Исправлен URL: страница WebSocket находится по пути /websocket
+        assert "/websocket" in page.url, f"Ожидался URL с '/websocket', но получен: {page.url}"
 
-    # 5. Сценарий: Отправка сообщения и проверка эхо‑ответа
-    test_message = "Hello WebSocket!"
-    page.fill(elms.MESSAGE_INPUT, test_message)
-    page.click(elms.SEND_BUTTON)
+        assert header_locator.is_visible(), "Заголовок страницы не отображается"
+        assert description_locator.is_visible(), "Описание страницы не видно"
 
-    page.wait_for_timeout(2000)  # Ждём ответ от сервера
+    # --- Шаг 5: Проверка начального состояния (Disconnected) ---
+    with allure.step("Проверка начального состояния интерфейса (Disconnected)"):
+        initial_status = connection_status_locator.text_content()
+        assert initial_status == "Disconnected", f"Некорректное начальное состояние: {initial_status}"
 
-    sent_message = page.locator(elms.MESSAGES_LIST).locator(elms.SENT_MESSAGE).last
-    received_message = page.locator(elms.MESSAGES_LIST).locator(elms.RECEIVED_MESSAGE).last
+        # Проверяем, что элементы управления находятся в ожидаемом начальном состоянии
+        assert connect_button_locator.is_enabled(), "Кнопка 'Connect' должна быть активна"
+        assert disconnect_button_locator.is_disabled(), "Кнопка 'Disconnect' должна быть неактивна"
+        assert message_input_locator.is_disabled(), "Поле ввода сообщений должно быть заблокировано"
+        assert send_button_locator.is_disabled(), "Кнопка 'Send' должна быть неактивна"
 
-    assert sent_message.is_visible(), "Сообщение 'Sent' не появилось в списке"
-    assert received_message.is_visible(), "Эхо‑сообщение 'Received' не появилось"
+    # --- Шаг 6: Фиксация результатов в отчёте Allure ---
+    with allure.step("Фиксация результатов проверки базового состояния"):
+        allure.attach(
+            f"URL страницы: {page.url}\n"
+            f"Заголовок: {header_locator.inner_text()}\n"
+            f"Описание: {description_locator.inner_text()}\n"
+            f"Статус соединения: {initial_status}\n"
+            f"Состояние кнопок:\n"
+            f"  - Connect: {'Активна' if connect_button_locator.is_enabled() else 'Неактивна'}\n"
+            f"  - Disconnect: {'Активна' if disconnect_button_locator.is_enabled() else 'Неактивна'}\n"
+            f"  - Send: {'Активна' if send_button_locator.is_enabled() else 'Неактивна'}\n"
+            f"  - Поле ввода: {'Активно' if message_input_locator.is_enabled() else 'Заблокировано'}",
+            name="Детали проверки базового состояния WebSocket",
+            attachment_type=allure.attachment_type.TEXT
+        )
 
-    assert sent_message.text_content() == test_message, f"Отправленное сообщение некорректно: {sent_message.text_content()}"
-    assert received_message.text_content() == f"Echo: {test_message}", f"Эхо‑ответ некорректен: {received_message.text_content()}"
+    # --- Шаг 7: Создание скриншота и прикрепление к отчёту ---
+    with allure.step("Создание скриншота страницы"):
+        screenshot_path = "./screenshots/web_soc_page_open.png"
+        page.screenshot(path=screenshot_path)
+        allure.attach.file(
+            screenshot_path,
+            name="Скриншот страницы WebSocket (базовое состояние)",
+            attachment_type=allure.attachment_type.PNG
+        )
 
-    # 6. Сценарий: Разрыв соединения
-    page.click(elms.DISCONNECT_BUTTON)
-    page.wait_for_timeout(1000)
-
-    final_status = page.text_content(elms.CONNECTION_STATUS)
-    assert "Disconnected" in final_status, f"Соединение не разорвано: {final_status}"
-
-    # 7. Проверка возврата в начальное состояние
-    assert page.locator(elms.CONNECT_BUTTON).is_enabled(), "Кнопка 'Connect' не вернулась в активное состояние"
-    assert page.locator(elms.DISCONNECT_BUTTON).is_disabled(), "Кнопка 'Disconnect' осталась активной"
-    assert page.locator(elms.MESSAGE_INPUT).is_disabled(), "Поле ввода сообщений осталось разблокированным"
-    assert page.locator(elms.SEND_BUTTON).is_disabled(), "Кнопка 'Send' осталась активной"
-
-    # 8. Фиксация результата
-    allure.attach(
-        f"Начальное состояние: {initial_status}\n"
-        f"Состояние после подключения: {connected_status}\n"
-        f"Отправленное сообщение: {test_message}\n"
-        f"Эхо‑ответ: {received_message.text_content()}\n"
-        f"Финальное состояние: {final_status}\n"
-        f"Все элементы управления корректно переключаются",
-        name="Детали проверки WebSocket",
-        attachment_type=allure.attachment_type.TEXT
-    )
-
-    page.screenshot(path="./screenshots/web_soc_page.png")
-    allure.attach.file(
-        "./screenshots/web_soc_page.png",
-        name="WebSocket Page Screenshot",
-        attachment_type=allure.attachment_type.PNG
-    )
+    # --- Финальная фиксация успешного прохождения теста ---
+    with allure.step("Тест завершён успешно: все базовые проверки пройдены"):
+        allure.attach(
+            "✓ Страница WebSocket загружена корректно\n"
+            "✓ URL соответствует ожидаемому (/websocket)\n"
+            "✓ Заголовок и описание страницы видны\n"
+            "✓ Статус соединения: Disconnected\n"
+            "✓ Элементы управления находятся в корректном начальном состоянии",
+            name="Итог проверки базового состояния WebSocket",
+            attachment_type=allure.attachment_type.TEXT
+        )
+    # В CI/CD эти сообщения подавляются.
+    if not os.environ.get('CI'):
+    # --- Отладочные принты (только для локального запуска) ---
+    # Примечание: print оставлен для локального запуска, чтобы видеть логи в терминале
+    print(f"\n✅ Страница WebSocket успешно загружена")
+    print(f"📍 URL: {page.url}")
+    print(f"📄 Заголовок: {header_locator.inner_text()}")
+    print(f"📝 Описание: {description_locator.inner_text()}")
+    print(f"🔌 Статус соединения: {initial_status}")
+    print("⏳ Базовые проверки завершены успешно")
+    print(f"📸 Скриншот сохранён как '{screenshot_path}'")

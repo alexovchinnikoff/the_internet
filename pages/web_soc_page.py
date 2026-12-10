@@ -1,4 +1,4 @@
-# pages/web_soc_page.py
+# pages/seb_soc_page.py
 class WebSocPageElms:
     # --- Заголовок и описание страницы ---
     HEADER = "//h3[contains(text(), 'WebSocket')]"
@@ -18,8 +18,7 @@ class WebSocPageElms:
 
     # --- Список сообщений ---
     MESSAGES_LIST = "//ul[@id='messages' and @aria-live='polite']"
-    SENT_MESSAGE = ".//li[@class='message sent']"  # Сообщение, отправленное пользователем
-    RECEIVED_MESSAGE = ".//li[@class='message received']"  # Эхо‑сообщение от сервера
+    SENT_MESSAGE = ".//li[@class='message sent']" # Сообщение, отправленное пользователем RECEIVED_MESSAGE = ".//li[@class='message received']" # Эхо‑сообщение от сервера
 
     # --- Вспомогательные элементы страницы ---
     SKIP_LINK = "//a[@class='skip-link']"

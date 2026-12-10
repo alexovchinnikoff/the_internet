@@ -1,13 +1,26 @@
 # tests/ui/test_stale_elm_page_open.py
 import allure
 from playwright.sync_api import Page
+from base.user_client import User
+from pages.main_page import MainPage, MainPageElms
 from pages.stale_elm_page import StaleElmPageElms
 
 @allure.feature("Stale Element")
 @allure.story("Проверка поведения при перерисовке DOM и работе со stale элементами")
 @allure.title("Тест: Перерисовка списка и обработка stale element")
 def test_stale_element_behavior(page: Page):
-    elms = StaleElmPageElms()
+    user = User(page)
+
+    with allure.step("1. Открытие главной страницы"):
+        user.open_page(MainPage.url)
+        user.wait_sec(1)
+
+    with allure.step("2. Переход на страницу A/B теста"):
+        user.click_element(MainPageElms.LINK_STALEELM)
+        user.wait_sec(1)
+
+    with allure.step("3. Локализация элементов на странице A/B теста"):
+        elms = StaleElmPageElms()
 
     # 1. Переход на страницу
     page.goto("https://the-internet.herokuapp.com/stale_element")
@@ -61,6 +74,12 @@ def test_stale_element_behavior(page: Page):
 
     assert "Timer: every 2000 ms" in timer_status, f"Статус таймера некорректен: {timer_status}"
     assert int(final_count.split()[1]) > 1, f"Таймер не сработал: {final_count}"
+
+    with allure.step("4. Валидация URL и контента"):
+        assert "/abtest" in page.url, "Неверный URL: страница не перешла на /abtest"
+
+        header_text = header_locator.inner_text()
+        text_text = text_locator.inner_text()
 
     # 8. Фиксация результата
     allure.attach(

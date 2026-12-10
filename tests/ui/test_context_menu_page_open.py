@@ -1,6 +1,6 @@
 # tests/ui/test_checkboxes_page_open.py
-
-import pytest, time
+import pytest
+import allure
 from playwright.sync_api import Page
 from base.user_client import User
 from pages.main_page import MainPage, MainPageElms
@@ -8,16 +8,18 @@ from pages.context_menu_page import ContextMenuPage, ContextMenuPageElms
 
 # Открывает страницу
 def test_context_menu_page_open(page: Page):
-    # класс
     user = User(page)
-    # Действия
-    user.open_page(MainPage.url)
-    user.wait_sec(1)
 
-    user.click_element(MainPageElms.LINK_CONTEXTMENU)
-    user.wait_sec(1)
+    with allure.step("1. Открытие главной страницы"):
+        user.open_page(MainPage.url)
+        user.wait_sec(1)
 
-    elms = ContextMenuPageElms()
+    with allure.step("2. Переход на страницу A/B теста"):
+        user.click_element(MainPageElms.LINK_CONTEXTMENU)
+        user.wait_sec(1)
+
+    with allure.step("3. Локализация элементов на странице A/B теста"):
+        elms = ContextMenuPageElms()
 
     # локаторы к переменные
     page_header = page.locator(elms.PAGE_HEADER)

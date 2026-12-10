@@ -1,13 +1,26 @@
 # tests/ui/test_multi_window_page_open.py
 import allure
 from playwright.sync_api import Page
+from base.user_client import User
+from pages.main_page import MainPage, MainPageElms
 from pages.modern_file_download_page import ModernFileDownloadPageElms
 
 @allure.feature("Modern File Download")
 @allure.story("Проверка различных способов скачивания файлов")
 @allure.title("Тест: Скачивание файлов разными методами")
 def test_modern_file_download(page: Page):
-    elms = ModernFileDownloadPageElms()
+    user = User(page)
+
+    with allure.step("1. Открытие главной страницы"):
+        user.open_page(MainPage.url)
+        user.wait_sec(1)
+
+    with allure.step("2. Переход на страницу A/B теста"):
+        user.click_element(MainPageElms.LINK_MODFILEDOWN)
+        user.wait_sec(1)
+
+    with allure.step("3. Локализация элементов на странице A/B теста"):
+        elms = ModernFileDownloadPageElms()
 
     # 1. Переход на страницу
     page.goto("https://the-internet.herokuapp.com/download_modern")
@@ -49,6 +62,12 @@ def test_modern_file_download(page: Page):
 
     for link in server_links:
         assert page.locator(link).is_visible(), f"Серверная ссылка не видна: {link}"
+
+    with allure.step("4. Валидация URL и контента"):
+        assert "/abtest" in page.url, "Неверный URL: страница не перешла на /abtest"
+
+        header_text = header_locator.inner_text()
+        text_text = text_locator.inner_text()
 
     # 8. Фиксация результата
     allure.attach(

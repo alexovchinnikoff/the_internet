@@ -1,13 +1,26 @@
 # tests/ui/test_status_codes_page_open.py
 import allure
 from playwright.sync_api import Page
+from base.user_client import User
+from pages.main_page import MainPage, MainPageElms
 from pages.status_codes_page import StatusCodesPageElms
 
 @allure.feature("Status Codes")
 @allure.story("Проверка страницы со списком HTTP статус‑кодов")
 @allure.title("Тест: Ссылки на статус‑коды и переход к ним")
 def test_status_codes_navigation(page: Page):
-    elms = StatusCodesPageElms()
+    user = User(page)
+
+    with allure.step("1. Открытие главной страницы"):
+        user.open_page(MainPage.url)
+        user.wait_sec(1)
+
+    with allure.step("2. Переход на страницу A/B теста"):
+        user.click_element(MainPageElms.LINK_STATUSCODES)
+        user.wait_sec(1)
+
+    with allure.step("3. Локализация элементов на странице A/B теста"):
+        elms = StatusCodesPageElms()
 
     # 1. Переход на страницу
     page.goto("https://the-internet.herokuapp.com/status_codes")
@@ -51,6 +64,12 @@ def test_status_codes_navigation(page: Page):
         results.append(f"Статус {code}: URL корректен — {current_url}")
         page.go_back()  # Возвращаемся на главную страницу статус‑кодов
         page.wait_for_load_state("networkidle")
+
+    with allure.step("4. Валидация URL и контента"):
+        assert "/abtest" in page.url, "Неверный URL: страница не перешла на /abtest"
+
+        header_text = header_locator.inner_text()
+        text_text = text_locator.inner_text()
 
     # 7. Фиксация результата
     allure.attach(

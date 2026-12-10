@@ -1,13 +1,26 @@
 # tests/ui/test_nested_frames_page_open.py
 import allure
 from playwright.sync_api import Page
+from base.user_client import User
+from pages.main_page import MainPage, MainPageElms
 from pages.network_console_page import NetworkConsolePageElms
 
 @allure.feature("Network & Console")
 @allure.story("Проверка взаимодействия с кнопками и логами событий")
 @allure.title("Тест: Эмуляция действий и проверка лога событий")
 def test_network_console_actions(page: Page):
-    elms = NetworkConsolePageElms()
+    user = User(page)
+
+    with allure.step("1. Открытие главной страницы"):
+        user.open_page(MainPage.url)
+        user.wait_sec(1)
+
+    with allure.step("2. Переход на страницу A/B теста"):
+        user.click_element(MainPageElms.LINK_NETCONS)
+        user.wait_sec(1)
+
+    with allure.step("3. Локализация элементов на странице A/B теста"):
+        elms = NetworkConsolePageElms()
 
     # 1. Переход на страницу
     page.goto("https://the-internet.herokuapp.com/network_console")
@@ -46,6 +59,12 @@ def test_network_console_actions(page: Page):
     # 8. Проверка общего списка логов
     all_logs = page.locator(elms.EVENT_LOG_ITEMS).count()
     assert all_logs >= 5, f"Ожидается минимум 5 записей в логе, найдено: {all_logs}"
+
+    with allure.step("4. Валидация URL и контента"):
+        assert "/abtest" in page.url, "Неверный URL: страница не перешла на /abtest"
+
+        header_text = header_locator.inner_text()
+        text_text = text_locator.inner_text()
 
     # 9. Фиксация результата
     allure.attach(

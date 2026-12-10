@@ -1,76 +1,110 @@
 # tests/ui/test_typos_page_open.py
+import os
 import allure
 from playwright.sync_api import Page
+from base.user_client import User
+from pages.main_page import MainPage, MainPageElms
 from pages.typos_page import TyposPageElms
 
-@allure.feature("Typos")
-@allure.story("Проверка случайного появления опечаток")
-@allure.title("Тест: Обнаружение опечаток при многократных загрузках страницы")
-def test_typos_random_appearance(page: Page):
-    elms = TyposPageElms()
 
-    # Параметры теста
-    TOTAL_LOADS = 10  # Общее количество загрузок для статистики
-    TYPED_PATTERNS = [
-        "demonstrates a typo being introdused",  # частая опечатка — «introdused» вместо «introduced»
-        "demostrates a typo",                   # ещё один возможный вариант
-        "demonstartes a typo"                   # альтернативный вариант опечатки
-    ]
+@allure.feature("Typos Page")
+@allure.story("Проверка базовой навигации и отображения контента страницы Typos")
+@allure.title("Тест: Открытие страницы Typos и валидация базовых элементов")
+@allure.description(
+    "Проверяет базовый сценарий открытия страницы Typos:\n"
+    "1. Переход на страницу Typos с главной страницы.\n"
+    "2. Корректность URL страницы.\n"
+    "3. Видимость заголовка и описания страницы.\n"
+    "4. Наличие вспомогательных элементов (skip-link, home-link, footer).\n"
+    "5. Фиксацию результатов в отчёте Allure и скриншот.\n\n"
+    "Примечание: проверка случайного появления опечаток вынесена в отдельный тест."
+)
+@allure.severity(allure.severity_level.CRITICAL)
+def test_typos_page_open(page: Page):
+    """
+    Проверяет открытие страницы Typos:
+    - навигацию с главной страницы;
+    - загрузку страницы и видимость ключевых элементов;
+    - корректность URL.
 
-    typo_count = 0  # счётчик страниц с опечатками
-    load_results = []  # список результатов каждой загрузки
+    Проверка случайного появления опечаток (A/B‑логика) вынесена в отдельный тест.
+    """
+    user = User(page)
 
-    # 1. Цикл многократных загрузок страницы
-    for load_num in range(1, TOTAL_LOADS + 1):
-        # Переходим на страницу
-        page.goto("https://the-internet.herokuapp.com/typos")
+    # --- Шаг 1: Переход на главную страницу ---
+    with allure.step("Переход на главную страницу приложения"):
+        user.open_page(MainPage.url)
+        user.wait_sec(1)
+
+    # --- Шаг 2: Переход на страницу Typos ---
+    with allure.step("Клик по ссылке для перехода на страницу Typos"):
+        user.click_element(MainPageElms.LINK_TYPOS)
         page.wait_for_load_state("networkidle")
 
-        # 2. Проверка заголовка и описания на каждой загрузке
-        assert page.locator(elms.PAGE_HEADER).is_visible(), f"Заголовок не виден на загрузке {load_num}"
-        assert page.locator(elms.PAGE_DESCRIPTION).is_visible(), f"Описание не видно на загрузке {load_num}"
+    # --- Шаг 3: Инициализация локаторов элементов страницы ---
+    with allure.step("Локализация ключевых элементов страницы Typos"):
+        elms = TyposPageElms()
 
-        # Получаем полный текст описания для анализа
-        description_text = page.text_content(elms.PAGE_DESCRIPTION)
+        header_locator = page.locator(elms.HEADER)
+        description_locator = page.locator(elms.DESCRIPTION)
+        skip_link_locator = page.locator(elms.SKIP_LINK)
+        home_link_locator = page.locator(elms.HOME_LINK)
+        footer_locator = page.locator(elms.PAGE_FOOTER)
 
-        # 3. Проверяем наличие опечаток в текущем описании
-        has_typo = any(pattern in description_text for pattern in TYPED_PATTERNS)
-        if has_typo:
-            typo_count += 1
+    # --- Шаг 4: Валидация URL и базовых элементов ---
+    with allure.step("Проверка корректности URL и видимости базовых элементов"):
+        assert "/typos" in page.url, f"Ожидался URL с '/typos', но получен: {page.url}"
 
-        # Сохраняем результат этой загрузки
-        load_results.append({
-            "load_number": load_num,
-            "has_typo": has_typo,
-            "description_text": description_text
-        })
+        assert header_locator.is_visible(), "Заголовок страницы не отображается"
+        assert description_locator.is_visible(), "Описание страницы не видно"
+        assert skip_link_locator.is_visible(), "Элемент skip-link не найден"
+        assert home_link_locator.is_visible(), "Элемент home-link не найден"
+        assert footer_locator.is_visible(), "Футер страницы не найден"
 
-        # Небольшая пауза между загрузками для стабильности
-        page.wait_for_timeout(100)
+    # --- Шаг 5: Фиксация результатов в отчёте Allure ---
+    with allure.step("Фиксация результатов проверки базовых элементов"):
+        allure.attach(
+            f"URL страницы: {page.url}\n"
+            f"Заголовок: {header_locator.inner_text()}\n"
+            f"Описание: {description_locator.inner_text()}\n"
+            f"Статус skip-link: {'найден' if skip_link_locator.is_visible() else 'не найден'}\n"
+            f"Статус home-link: {'найден' if home_link_locator.is_visible() else 'не найден'}\n"
+            f"Статус футера: {'найден' if footer_locator.is_visible() else 'не найден'}",
+            name="Детали проверки базовых элементов Typos Page",
+            attachment_type=allure.attachment_type.TEXT
+        )
 
-    # 4. Анализ результатов серии загрузок
-    typo_percentage = (typo_count / TOTAL_LOADS) * 100
+    # --- Шаг 6: Создание скриншота и прикрепление к отчёту ---
+    with allure.step("Создание скриншота страницы"):
+        screenshot_path = "./screenshots/typos_page_open.png"
+        page.screenshot(path=screenshot_path)
+        allure.attach.file(
+            screenshot_path,
+            name="Typos Page Open Screenshot",
+            attachment_type=allure.attachment_type.PNG
+        )
 
-    # Проверяем, что опечатки действительно появляются (хотя бы в 10 % случаев)
-    assert typo_percentage >= 10, f"Опечатки появляются слишком редко: {typo_percentage:.1f}% (ожидалось ≥10%)"
+    # --- Шаг 7: Финальная фиксация успешного прохождения теста ---
+    with allure.step("Тест завершён успешно: все базовые проверки пройдены"):
+        allure.attach(
+            "✓ Страница Typos загружена корректно\n"
+            "✓ URL соответствует ожидаемому (/typos)\n"
+            "✓ Заголовок и описание страницы видны\n"
+            "✓ Вспомогательные элементы (skip-link, home-link, footer) присутствуют",
+            name="Итог проверки открытия страницы Typos",
+            attachment_type=allure.attachment_type.TEXT
+        )
 
-    # 5. Фиксация результата
-    allure.attach(
-        f"Всего загрузок: {TOTAL_LOADS}\n"
-        f"Страниц с опечатками: {typo_count}\n"
-        f"Процент появления опечаток: {typo_percentage:.1f}%\n"
-        f"Результаты по загрузкам:\n" +
-        "\n".join([
-            f"  Загрузка {r['load_number']}: {'Опечатка ЕСТЬ' if r['has_typo'] else 'Опечатки НЕТ'}"
-            for r in load_results
-        ]),
-        name="Детали проверки Typos",
-        attachment_type=allure.attachment_type.TEXT
-    )
-
-    page.screenshot(path="./screenshots/typos_page.png")
-    allure.attach.file(
-        "./screenshots/typos_page.png",
-        name="Typos Page Screenshot",
-        attachment_type=allure.attachment_type.PNG
-    )
+    # --- Отладочные принты (только для локального запуска) ---
+    # Примечание: print оставлен для локального запуска, чтобы видеть логи в терминале.
+    # В CI/CD эти сообщения подавляются.
+    if not os.environ.get('CI'):
+        print(f"\n✅ Страница Typos успешно загружена")
+        print(f"📍 URL: {page.url}")
+        print(f"📄 Заголовок: {header_locator.inner_text()}")
+        print(f"📝 Описание: {description_locator.inner_text()}")
+        print(f"🔗 Skip-link: {'найден' if skip_link_locator.is_visible() else 'не найден'}")
+        print(f"🏠 Home-link: {'найден' if home_link_locator.is_visible() else 'не найден'}")
+        print(f"⛶ Футер: {'найден' if footer_locator.is_visible() else 'не найден'}")
+        print(f"📸 Скриншот: {screenshot_path}")
+        print("✅ Все базовые проверки пройдены")

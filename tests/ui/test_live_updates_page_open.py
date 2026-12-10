@@ -1,13 +1,26 @@
 # tests/ui/test_large_deep_dom_page_open.py
 import allure
 from playwright.sync_api import Page
+from base.user_client import User
+from pages.main_page import MainPage, MainPageElms
 from pages.live_updates_page import LiveUpdatesPageElms
 
 @allure.feature("Live Updates")
 @allure.story("Работа с серверными событиями (Server-Sent Events)")
 @allure.title("Тест: Запуск, получение и завершение обновлений")
 def test_live_updates_flow(page: Page):
-    elms = LiveUpdatesPageElms()
+    user = User(page)
+
+    with allure.step("1. Открытие главной страницы"):
+        user.open_page(MainPage.url)
+        user.wait_sec(1)
+
+    with allure.step("2. Переход на страницу A/B теста"):
+        user.click_element(MainPageElms.LINK_LIVEUPDATE)
+        user.wait_sec(1)
+
+    with allure.step("3. Локализация элементов на странице A/B теста"):
+        elms = LiveUpdatesPageElms()
 
     # 1. Переход на страницу
     page.goto("https://the-internet.herokuapp.com/live_updates")

@@ -1,6 +1,8 @@
 # tests/ui/test_jquery_ui_menus_page_open.py
 import allure
 from playwright.sync_api import Page
+from base.user_client import User
+from pages.main_page import MainPage, MainPageElms
 from pages.jquery_ui_menus_page import JqueryUiMenusPageElms, JqueryUiMenusPage
 
 
@@ -8,7 +10,18 @@ from pages.jquery_ui_menus_page import JqueryUiMenusPageElms, JqueryUiMenusPage
 @allure.story("Проверка навигации по выпадающему меню")
 @allure.title("Тест: Открытие подменю и клик по ссылке")
 def test_jquery_ui_menu_navigation(page: Page):
-    elms = JqueryUiMenusPageElms()
+    user = User(page)
+
+    with allure.step("1. Открытие главной страницы"):
+        user.open_page(MainPage.url)
+        user.wait_sec(1)
+
+    with allure.step("2. Переход на страницу A/B теста"):
+        user.click_element(MainPageElms.LINK_JQUERYUIMENUS)
+        user.wait_sec(1)
+
+    with allure.step("3. Локализация элементов на странице A/B теста"):
+        elms = JqueryUiMenusPageElms()
 
     # 1. Переход на страницу
     page.goto(JqueryUiMenusPage.url)
@@ -43,6 +56,12 @@ def test_jquery_ui_menu_navigation(page: Page):
     # 5. Проверка пункта "Back to JQuery UI" (опционально)
     back_link = page.locator(elms.ITEM_BACK_TO_JQUERY)
     assert back_link.is_visible(), "Ссылка 'Back to JQuery UI' должна быть видна"
+
+    with allure.step("4. Валидация URL и контента"):
+        assert "/abtest" in page.url, "Неверный URL: страница не перешла на /abtest"
+
+        header_text = header_locator.inner_text()
+        text_text = text_locator.inner_text()
 
     # 6. Фиксация результата
     allure.attach(

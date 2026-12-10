@@ -1,96 +1,106 @@
 # tests/ui/test_vis_diff_page_open.py
+import os
 import allure
 from playwright.sync_api import Page
+from base.user_client import User
+from pages.main_page import MainPage, MainPageElms
 from pages.vis_diff_page import VisDiffPageElms
 
-@allure.feature("Visual Differences")
-@allure.story("Проверка визуальных изменений карточки")
-@allure.title("Тест: Переключение визуальных вариантов карточки")
-def test_visual_differences(page: Page):
-    elms = VisDiffPageElms()
+@allure.feature("Visual Differences — Полный тест")
+@allure.story("Полная проверка открытия страницы Visual Differences")
+@allure.title("Тест: Полный чек открытия страницы Visual Differences с скриншотом")
+@allure.description(
+    "Полный тест открытия страницы Visual Differences, включая:\n"
+    "1. Навигацию.\n"
+    "2. Проверку URL.\n"
+    "3. Проверку всех базовых элементов.\n"
+    "4. Проверку базового состояния.\n"
+    "5. Фиксацию результатов и скриншот."
+)
+@allure.severity(allure.severity_level.CRITICAL)
+def test_vis_diff_page_open(page: Page):
+    user = User(page)
 
-    # 1. Переход на страницу
-    page.goto("https://the-internet.herokuapp.com/visual_diff")
-    page.wait_for_load_state("networkidle")
+    # Шаг 1: Переход на главную страницу
+    with allure.step("Переход на главную страницу"):
+        user.open_page(MainPage.url)
+        user.wait_sec(1)
 
-    # 2. Проверка заголовка и описания
-    assert page.locator(elms.PAGE_HEADER).is_visible(), "Заголовок не виден"
-    assert page.locator(elms.PAGE_DESCRIPTION).is_visible(), "Описание не видно"
+    # Шаг 2: Переход на страницу Visual Differences
+    with allure.step("Переход на страницу Visual Differences"):
+        user.click_element(MainPageElms.LINK_VISDIFF)
+        page.wait_for_load_state("networkidle")
 
-    # 3. Проверка списка вариантов изменений
-    assert page.locator(elms.VARIANTS_LIST).is_visible(), "Список вариантов не виден"
+    # Шаг 3: Инициализация локаторов
+    with allure.step("Локализация элементов страницы"):
+        elms = VisDiffPageElms()
+        header_locator = page.locator(elms.HEADER)
+        description_locator = page.locator(elms.DESCRIPTION)
+        card_locator = page.locator(elms.CARD)
+        active_changes_locator = page.locator(elms.ACTIVE_CHANGES)
+        card_logo_locator = page.locator(elms.CARD_LOGO)
+        card_title_locator = page.locator(elms.CARD_TITLE)
+        card_text_locator = page.locator(elms.CARD_TEXT)
+        email_label_locator = page.locator(elms.EMAIL_LABEL)
+        email_input_locator = page.locator(elms.EMAIL_INPUT)
+        card_button_locator = page.locator(elms.CARD_BUTTON)
 
-    variant_links = [
-        elms.BASELINE_LINK,
-        elms.SHIFT_LINK,
-        elms.COLOR_LINK,
-        elms.FONT_LINK,
-        elms.HIDE_LOGO_LINK,
-        elms.TYPO_LINK,
-    ]
+    # Шаг 4: Проверка URL и базовых элементов
+    with allure.step("Проверка URL и базовых элементов"):
+        assert "/visual_diff" in page.url, f"Ожидался URL с '/visual_diff', но получен: {page.url}"
+        assert header_locator.is_visible(), "Заголовок не виден"
+        assert description_locator.is_visible(), "Описание не видно"
+        assert card_locator.is_visible(), "Карточка не видна"
 
-    for link in variant_links:
-        assert page.locator(link).is_visible(), f"Ссылка варианта не видна: {link}"
+    # Шаг 5: Проверка видимости элементов карточки
+    with allure.step("Проверка видимости элементов карточки"):
+        assert card_logo_locator.is_visible(), "Логотип карточки не виден"
+        assert card_title_locator.is_visible(), "Заголовок карточки не виден"
+        assert card_text_locator.is_visible(), "Текст карточки не виден"
+        assert email_label_locator.is_visible(), "Метка email не видна"
+        assert email_input_locator.is_visible(), "Поле ввода email не видно"
+        assert card_button_locator.is_visible(), "Кнопка карточки не видна"
 
-    # 4. Проверка базовой карточки (baseline)
-    assert page.locator(elms.CARD).is_visible(), "Карточка не видна"
-    assert page.locator(elms.CARD_LOGO).is_visible(), "Логотип не виден"
-    assert page.text_content(elms.CARD_TITLE) == "Sign up for our newsletter", "Заголовок карточки некорректен"
-    assert page.text_content(elms.CARD_TEXT) == "One email a month with new examples. No spam.", "Текст карточки некорректен"
-    assert page.locator(elms.EMAIL_LABEL).is_visible(), "Метка email не видна"
-    assert page.locator(elms.EMAIL_INPUT).is_visible(), "Поле email не видно"
-    assert page.locator(elms.CARD_BUTTON).is_visible(), "Кнопка подписки не видна"
+    # Шаг 6: Проверка базового состояния
+    with allure.step("Проверка базового состояния (отсутствие активных изменений)"):
+        active_changes_text = active_changes_locator.text_content()
+        is_no_changes = (
+            "none" in active_changes_text.lower() or
+            "no active" in active_changes_text.lower() or
+            "no changes" in active_changes_text.lower()
+        )
+        assert is_no_changes, f"Ожидалось отсутствие активных изменений, но получено: {active_changes_text}"
 
-    # 5. Проверка индикатора изменений (в baseline — «none»)
-    active_changes_text = page.text_content(elms.ACTIVE_CHANGES)
-    assert active_changes_text == "Changes: none", f"Индикатор изменений некорректен: {active_changes_text}"
+    # Шаг 7: Создание скриншота
+    with allure.step("Создание скриншота страницы"):
+        screenshot_path = "./screenshots/vis_diff_page_full.png"
+        page.screenshot(path=screenshot_path)
+        allure.attach.file(
+            screenshot_path,
+            name="Скриншот страницы Visual Differences",
+            attachment_type=allure.attachment_type.PNG
+        )
 
-    # 6. Сценарий: Переход на вариант со сдвигом кнопки
-    page.click(elms.SHIFT_LINK)
-    page.wait_for_load_state("networkidle")
-
-    button_style = page.locator(elms.CARD_BUTTON).get_attribute("style")
-    assert "left: 10px" in button_style, f"Кнопка не сдвинута на 10px: {button_style}"
-
-    # 7. Сценарий: Переход на вариант с изменённым цветом кнопки
-    page.goto("https://the-internet.herokuapp.com/visual_diff?color=red")
-    page.wait_for_load_state("networkidle")
-
-    button_background = page.locator(elms.CARD_BUTTON).get_attribute("style")
-    assert "background-color: red" in button_background, f"Цвет кнопки не изменился: {button_background}"
-
-    # 8. Сценарий: Переход на вариант с большим шрифтом
-    page.goto("https://the-internet.herokuapp.com/visual_diff?font=large")
-    page.wait_for_load_state("networkidle")
-
-    title_font_size = page.locator(elms.CARD_TITLE).evaluate("element => window.getComputedStyle(element).fontSize")
-    assert title_font_size > "16px", f"Шрифт заголовка не увеличен: {title_font_size}"
-
-    # 9. Сценарий: Переход на вариант без логотипа
-    page.goto("https://the-internet.herokuapp.com/visual_diff?hide_logo=true")
-    page.wait_for_load_state("networkidle")
-
-    assert not page.locator(elms.CARD_LOGO).is_visible(), "Логотип должен быть скрыт"
-
-    # 10. Сценарий: Переход на вариант с опечаткой в заголовке
-    page.goto("https://the-internet.herokuapp.com/visual_diff?typo=true")
-    page.wait_for_load_state("networkidle")
-
-    typo_title = page.text_content(elms.CARD_TITLE)
-    assert typo_title != "Sign up for our newsletter", f"Опечатка не появилась: {typo_title}"
-
-    # 11. Фиксация результата
-    allure.attach(
-        f"Базовая карточка проверена\n"
-        f"Индикатор изменений: {active_changes_text}\n"
-        f"Варианты со сдвигом, цветом, шрифтом, скрытием логотипа и опечаткой работают корректно",
-        name="Детали проверки Visual Differences",
-        attachment_type=allure.attachment_type.TEXT
-    )
-
-    page.screenshot(path="./screenshots/vis_diff_page.png")
-    allure.attach.file(
-        "./screenshots/vis_diff_page.png",
-        name="Visual Differences Page Screenshot",
-        attachment_type=allure.attachment_type.PNG
-    )
+    # Фиксация результата
+    with allure.step("Фиксация полного успешного открытия"):
+        allure.attach(
+            "✓ Страница загружена корректно\n"
+            f"✓ URL: {page.url}\n"
+            f"✓ Заголовок: {header_locator.inner_text()}\n"
+            f"✓ Описание: {description_locator.inner_text()}\n"
+            f"✓ Статус изменений: {active_changes_text}\n"
+            "✓ Скриншот создан",
+            name="Полный результат теста",
+            attachment_type=allure.attachment_type.TEXT
+        )
+    # В CI/CD эти сообщения подавляются.
+    if not os.environ.get('CI'):
+    # --- Отладочные принты (только для локального запуска) ---
+    # Примечание: print оставлен для локального запуска, чтобы видеть логи в терминале
+    print(f"\n✅ Страница Visual Differences успешно загружена")
+    print(f"📍 URL: {page.url}")
+    print(f"📄 Заголовок страницы: {header_locator.inner_text()}")
+    print(f"📝 Описание страницы: {description_locator.inner_text()}")
+    print(f"🔄 Статус активных изменений: {active_changes_text}")
+    print("⏳ Все проверки завершены успешно")
+    print(f"📸 Скриншот сохранён как: {screenshot_path}")

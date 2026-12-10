@@ -19,24 +19,18 @@ from pages.disapp_elms_page import DisAppElmsPageElms
 )
 @allure.severity(allure.severity_level.CRITICAL)
 def test_disapp_elms_page_open(page: Page):
-    # Инициализация объекта User
     user = User(page)
 
-    with allure.step("1. Открытие главной страницы и подготовка к переходу"):
+    with allure.step("1. Открытие главной страницы"):
         user.open_page(MainPage.url)
-        # Ждём полной загрузки сети перед взаимодействием
-        page.wait_for_load_state("networkidle")
-        # Убеждаемся, что ссылка для перехода доступна
-        page.wait_for_selector(MainPageElms.LINK_DISAPPELMS)
+        user.wait_sec(1)
 
-    with allure.step("2. Переход на страницу DisApp Elms"):
+    with allure.step("2. Переход на страницу A/B теста"):
         user.click_element(MainPageElms.LINK_DISAPPELMS)
-        # Ждём загрузки целевой страницы и появления ключевых элементов
-        page.wait_for_load_state("networkidle")
-        elms = DisAppElmsPageElms()
-        page.wait_for_selector(elms.PAGE_HEADER)
+        user.wait_sec(1)
 
-    with allure.step("3. Локализация элементов страницы"):
+    with allure.step("3. Локализация элементов на странице A/B теста"):
+        elms = DisAppElmsPageElms()
         page_header = page.locator(elms.PAGE_HEADER)
         page_text = page.locator(elms.PAGE_TEXT)
         href_home = page.locator(elms.HREF_HOME)
@@ -61,6 +55,8 @@ def test_disapp_elms_page_open(page: Page):
     with allure.step("7. Проверка количества навигационных ссылок"):
         count = hrefs.count()
         assert count == 4 or count == 5, f"Количество ссылок ({count}) не соответствует ожидаемому диапазону (4 или 5)"
+
+
 
     with allure.step("8. Фиксация результата (скриншот)"):
         # Используем относительный путь для переносимости теста (CI/CD, другие машины)

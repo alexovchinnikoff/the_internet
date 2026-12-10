@@ -1,13 +1,26 @@
 # tests/ui/test_entry_ad_page_open.py
 import allure
 from playwright.sync_api import Page
+from base.user_client import User
+from pages.main_page import MainPage, MainPageElms
 from pages.entry_ad_page import EntryAdPageElms, EntryAdPage
 
 @allure.feature("Entry Ad")
 @allure.story("Проверка модального окна при загрузке страницы")
 @allure.title("Тест: Повторный запуск и закрытие рекламы")
 def test_entry_ad_re_enable_and_close(page: Page):
-    elms = EntryAdPageElms()
+    user = User(page)
+
+    with allure.step("1. Открытие главной страницы"):
+        user.open_page(MainPage.url)
+        user.wait_sec(1)
+
+    with allure.step("2. Переход на страницу A/B теста"):
+        user.click_element(MainPageElms.LINK_ENTRYAD)
+        user.wait_sec(1)
+
+    with allure.step("3. Локализация элементов на странице A/B теста"):
+        elms = EntryAdPageElms()
 
     # 1. Переход на страницу
     page.goto(EntryAdPage.url)
@@ -38,6 +51,12 @@ def test_entry_ad_re_enable_and_close(page: Page):
     # 6. Проверка, что модалка снова скрыта
     assert modal_container.is_visible() is False, "Модалка не закрылась после клика по кнопке 'Close'"
     assert "none" in modal_container.get_attribute("style"), "Стиль модалки должен снова содержать 'none'"
+
+    with allure.step("4. Валидация URL и контента"):
+        assert "/abtest" in page.url, "Неверный URL: страница не перешла на /abtest"
+
+        header_text = header_locator.inner_text()
+        text_text = text_locator.inner_text()
 
     # 7. Фиксация результата
     allure.attach(

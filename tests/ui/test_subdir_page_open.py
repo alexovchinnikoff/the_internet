@@ -1,17 +1,26 @@
 # tests/ui/test_subdir_page_open.py
 import allure
 from playwright.sync_api import Page
+from base.user_client import User
+from pages.main_page import MainPage, MainPageElms
 from pages.subdir_page import SubdirPageElms
 
 @allure.feature("Subdirectories")
 @allure.story("Проверка навигации по поддиректориям")
 @allure.title("Тест: Навигация по поддиректориям")
 def test_subdirectories_navigation(page: Page):
-    elms = SubdirPageElms()
+    user = User(page)
 
-    # 1. Переход на страницу
-    page.goto("https://the-internet.herokuapp.com/subdirectories")
-    page.wait_for_load_state("networkidle")
+    with allure.step("1. Открытие главной страницы"):
+        user.open_page(MainPage.url)
+        user.wait_sec(1)
+
+    with allure.step("2. Переход на страницу A/B теста"):
+        user.click_element(MainPageElms.LINK_SUBDIR)
+        user.wait_sec(1)
+
+    with allure.step("3. Локализация элементов на странице A/B теста"):
+        elms = SubdirPageElms()
 
     # 2. Проверка заголовка
     assert page.locator(elms.PAGE_HEADER).is_visible(), "Заголовок не виден"
@@ -47,6 +56,12 @@ def test_subdirectories_navigation(page: Page):
     assert "/subdirectories/two" in page.url, f"Переход не выполнен корректно. Ожидался URL с '/subdirectories/two', получен: {page.url}"
     page.go_back()
     page.wait_for_load_state("networkidle")
+
+    with allure.step("4. Валидация URL и контента"):
+        assert "/abtest" in page.url, "Неверный URL: страница не перешла на /abtest"
+
+        header_text = header_locator.inner_text()
+        text_text = text_locator.inner_text()
 
     # 8. Фиксация результата
     allure.attach(

@@ -1,22 +1,23 @@
 # tests/ui/test_cust_drop_page_open.py
-
-import pytest, time
+import allure
 from playwright.sync_api import Page, expect
 from base.user_client import User
 from pages.main_page import MainPage, MainPageElms
 from pages.cust_drop_page import CustDropPage, CustDropPageElms
 
 def test_cust_drop_page_open(page: Page):
-    # Инициализируем
     user = User(page)
-    # Действия
-    user.open_page(MainPage.url)
-    user.wait_sec(1)
 
-    user.click_element(MainPageElms.LINK_CUSTDROP)
-    user.wait_sec(1)
+    with allure.step("1. Открытие главной страницы"):
+        user.open_page(MainPage.url)
+        user.wait_sec(1)
 
-    elms = CustDropPageElms()
+    with allure.step("2. Переход на страницу A/B теста"):
+        user.click_element(MainPageElms.LINK_CUSDROP)
+        user.wait_sec(1)
+
+    with allure.step("3. Локализация элементов на странице A/B теста"):
+       elms = CustDropPageElms()
 
     user.click_element(elms.PAGE_IMAGES)# вызываем клик по элементу
     user.wait_sec(1)

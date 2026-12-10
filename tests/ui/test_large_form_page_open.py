@@ -1,13 +1,26 @@
 # tests/ui/test_large_deep_dom_page_open.py
 import allure
 from playwright.sync_api import Page
+from base.user_client import User
+from pages.main_page import MainPage, MainPageElms
 from pages.large_form_page import LargeFormPageElms
 
 @allure.feature("Large Form")
 @allure.story("Заполнение и отправка большой формы")
 @allure.title("Тест: Работа с формой с разными типами полей")
 def test_large_form_submission(page: Page):
-    elms = LargeFormPageElms()
+    user = User(page)
+
+    with allure.step("1. Открытие главной страницы"):
+        user.open_page(MainPage.url)
+        user.wait_sec(1)
+
+    with allure.step("2. Переход на страницу A/B теста"):
+        user.click_element(MainPageElms.LINK_LARGEFORM)
+        user.wait_sec(1)
+
+    with allure.step("3. Локализация элементов на странице A/B теста"):
+        elms = LargeFormPageElms()
 
     # 1. Переход на страницу
     page.goto("https://the-internet.herokuapp.com/large_form")
@@ -58,6 +71,12 @@ def test_large_form_submission(page: Page):
     # 8. Проверка результата (предполагаем, что после отправки — страница успеха)
     success_message = "//div[contains(text(), 'Form submitted successfully')]"
     assert page.locator(success_message).is_visible(), "Сообщение об успехе не появилось"
+
+    with allure.step("4. Валидация URL и контента"):
+        assert "/abtest" in page.url, "Неверный URL: страница не перешла на /abtest"
+
+        header_text = header_locator.inner_text()
+        text_text = text_locator.inner_text()
 
     # 9. Фиксация результата
     allure.attach(

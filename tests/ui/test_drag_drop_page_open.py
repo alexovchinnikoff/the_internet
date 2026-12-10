@@ -19,20 +19,17 @@ from pages.drag_drop_page import DragNDropPageElms
 )
 @allure.severity(allure.severity_level.CRITICAL)
 def test_drag_drop_page_open(page: Page):
-    # Инициализация объекта User
     user = User(page)
 
-    with allure.step("1. Открытие главной страницы и подготовка к переходу"):
+    with allure.step("1. Открытие главной страницы"):
         user.open_page(MainPage.url)
-        page.wait_for_load_state("networkidle")
-        page.wait_for_selector(MainPageElms.LINK_DRAGNDROP)
+        user.wait_sec(1)
 
-    with allure.step("2. Переход на страницу Drag and Drop"):
-        user.click_element(MainPageElms.LINK_DRAGNDROP)
-        page.wait_for_load_state("networkidle")
-        page.wait_for_selector(DragNDropPageElms.HEADER)
+    with allure.step("2. Переход на страницу A/B теста"):
+        user.click_element(MainPageElms.LINK_DROPDOWN)
+        user.wait_sec(1)
 
-    with allure.step("3. Локализация элементов страницы"):
+    with allure.step("3. Локализация элементов на странице A/B теста"):
         elms = DragNDropPageElms()
         page_header = page.locator(elms.HEADER)
         obj_a = page.locator(elms.OBJECT_LEFT)
@@ -47,6 +44,12 @@ def test_drag_drop_page_open(page: Page):
         assert obj_a.is_visible(), "Объект слева (квадрат A) не виден — функционал перетаскивания недоступен"
         assert obj_b.is_visible(), "Объект справа (квадрат B) не виден — функционал перетаскивания недоступен"
         assert objs.count() == 2, f"Количество объектов не соответствует ожидаемому. Ожидалось 2, найдено: {objs.count()}"
+
+    with allure.step("4. Валидация URL и контента"):
+        assert "/abtest" in page.url, "Неверный URL: страница не перешла на /abtest"
+
+        header_text = header_locator.inner_text()
+        text_text = text_locator.inner_text()
 
     with allure.step("6. Фиксация результата (скриншот)"):
         # Относительный путь обеспечивает переносимость теста (работает в CI/CD, на разных машинах)

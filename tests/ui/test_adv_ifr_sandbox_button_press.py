@@ -5,6 +5,7 @@ from base.user_client import User
 from pages.main_page import MainPage, MainPageElms
 from pages.adv_ifr_page import AdvIfrPageElms
 
+
 @allure.feature("Работа с iframe: sandboxed")
 @allure.story("Проверка изменения состояния кнопки в sandboxed iframe")
 @allure.title("Тест: Нажатие кнопки в sandboxed iframe и смена её состояния")

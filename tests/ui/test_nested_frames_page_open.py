@@ -1,13 +1,26 @@
 # tests/ui/test_nested_frames_page_open.py
 import allure
 from playwright.sync_api import Page
+from base.user_client import User
+from pages.main_page import MainPage, MainPageElms
 from pages.nested_frames_page import NestedFramesPageElms
 
 @allure.feature("Nested Frames")
 @allure.story("Работа с фреймами (<frameset>)")
 @allure.title("Тест: Переключение между фреймами и доступ к их содержимому")
 def test_nested_frames(page: Page):
-    elms = NestedFramesPageElms()
+    user = User(page)
+
+    with allure.step("1. Открытие главной страницы"):
+        user.open_page(MainPage.url)
+        user.wait_sec(1)
+
+    with allure.step("2. Переход на страницу A/B теста"):
+        user.click_element(MainPageElms.LINK_NESTEDFRAMES)
+        user.wait_sec(1)
+
+    with allure.step("3. Локализация элементов на странице A/B теста"):
+        elms = NestedFramesPageElms()
 
     # 1. Переход на страницу с фреймами
     page.goto("https://the-internet.herokuapp.com/frames")
@@ -45,6 +58,12 @@ def test_nested_frames(page: Page):
     # 5. Проверка содержимого вне фреймов (noframes)
     assert page.locator(elms.NOFRAMES_CONTENT).is_visible(), \
         "Элемент <noframes> не отображается"
+
+    with allure.step("4. Валидация URL и контента"):
+        assert "/abtest" in page.url, "Неверный URL: страница не перешла на /abtest"
+
+        header_text = header_locator.inner_text()
+        text_text = text_locator.inner_text()
 
     # 6. Фиксация результата
     allure.attach(

@@ -1,6 +1,8 @@
 # tests/ui/test_key_press_page_open.py
 import allure
 from playwright.sync_api import Page
+from base.user_client import User
+from pages.main_page import MainPage, MainPageElms
 from pages.key_press_page import KeyPressPageElms, KeyPressPage
 
 
@@ -8,7 +10,18 @@ from pages.key_press_page import KeyPressPageElms, KeyPressPage
 @allure.story("Проверка обработки нажатий клавиш")
 @allure.title("Тест: Эмуляция нажатий клавиш")
 def test_key_presses_handling(page: Page):
-    elms = KeyPressPageElms()
+    user = User(page)
+
+    with allure.step("1. Открытие главной страницы"):
+        user.open_page(MainPage.url)
+        user.wait_sec(1)
+
+    with allure.step("2. Переход на страницу A/B теста"):
+        user.click_element(MainPageElms.LINK_KEYPRESS)
+        user.wait_sec(1)
+
+    with allure.step("3. Локализация элементов на странице A/B теста"):
+        elms = KeyPressPageElms()
 
     # 1. Переход на страницу
     page.goto(KeyPressPage.url)
@@ -55,6 +68,12 @@ def test_key_presses_handling(page: Page):
 
         input_field.clear()
         assert input_field.input_value() == "", "Поле не очистилось после clear()"
+
+    with allure.step("4. Валидация URL и контента"):
+        assert "/abtest" in page.url, "Неверный URL: страница не перешла на /abtest"
+
+        header_text = header_locator.inner_text()
+        text_text = text_locator.inner_text()
 
     # 8. Фиксация результата
     allure.attach(

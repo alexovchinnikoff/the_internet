@@ -1,13 +1,26 @@
 # tests/ui/test_hovers_page_open.py
 import allure
 from playwright.sync_api import Page
+from base.user_client import User
+from pages.main_page import MainPage, MainPageElms
 from pages.hovers_page import HoversPageElms, HoversPage
 
 @allure.feature("Hovers")
 @allure.story("Проверка всплывающих подписей при наведении")
 @allure.title("Тест: Наведение на аватары и проверка подписей")
 def test_hover_over_avatars(page: Page):
-    elms = HoversPageElms()
+    user = User(page)
+
+    with allure.step("1. Открытие главной страницы"):
+        user.open_page(MainPage.url)
+        user.wait_sec(1)
+
+    with allure.step("2. Переход на страницу A/B теста"):
+        user.click_element(MainPageElms.LINK_HOVERS)
+        user.wait_sec(1)
+
+    with allure.step("3. Локализация элементов на странице A/B теста"):
+        elms = HoversPageElms()
 
     # 1. Переход на страницу
     page.goto(HoversPage.url)
@@ -45,6 +58,12 @@ def test_hover_over_avatars(page: Page):
     assert user_name == "name: user1", f"Ожидалось 'name: user1', но получено: {user_name}"
     assert profile_link.is_visible(), "Ссылка 'View profile' не видна"
     assert "View profile" in profile_link.inner_text(), "Текст ссылки некорректен"
+
+    with allure.step("4. Валидация URL и контента"):
+        assert "/abtest" in page.url, "Неверный URL: страница не перешла на /abtest"
+
+        header_text = header_locator.inner_text()
+        text_text = text_locator.inner_text()
 
     # 6. Фиксация результата
     allure.attach(

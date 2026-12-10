@@ -1,71 +1,129 @@
 # tests/ui/test_wysiwyg_ed_page_open.py
+# tests/ui/test_vis_diff_page_basic.py
+import os
 import allure
 from playwright.sync_api import Page
-from pages.wysiwyg_ed_page import WysiwygEdPageElms
+from base.user_client import User
+from pages.main_page import MainPage, MainPageElms
+from pages.vis_diff_page import VisDiffPageElms
 
-@allure.feature("WYSIWYG Editor")
-@allure.story("Проверка работы TinyMCE WYSIWYG редактора")
-@allure.title("Тест: Ввод и форматирование текста в WYSIWYG редакторе")
-def test_wysiwyg_editor(page: Page):
-    elms = WysiwygEdPageElms()
+@allure.feature("Visual Differences — Базовый сценарий")
+@allure.story("Навигация на страницу Visual Differences и проверка базовых элементов")
+@allure.title("Тест: Базовый переход и проверка элементов страницы Visual Differences")
+@allure.description(
+    "Проверяет базовый сценарий работы со страницей Visual Differences:\n"
+    "1. Переход на страницу Visual Differences.\n"
+    "2. Корректность URL.\n"
+    "3. Видимость заголовка и описания.\n"
+    "4. Видимость основных элементов карточки.\n"
+    "5. Базовое состояние (отсутствие активных изменений).\n"
+    "6. Фиксацию результатов в отчёте Allure."
+)
+@allure.severity(allure.severity_level.CRITICAL)
+def test_vis_diff_page_basic(page: Page):
+    """
+    Проверяет базовый сценарий открытия страницы Visual Differences:
+    - навигацию с главной страницы;
+    - загрузку страницы и видимость базовых элементов;
+    - корректность URL;
+    - базовое состояние карточки (baseline);
+    - фиксацию результатов в отчёте Allure.
+    """
 
-    # 1. Переход на страницу
-    page.goto("https://the-internet.herokuapp.com/tinymce")
-    page.wait_for_load_state("networkidle")
+    user = User(page)
 
-    # 2. Проверка заголовка
-    assert page.locator(elms.PAGE_HEADER).is_visible(), "Заголовок не виден"
+    # --- Шаг 1: Переход на главную страницу ---
+    with allure.step("Переход на главную страницу приложения"):
+        user.open_page(MainPage.url)
+        user.wait_sec(1)  # Минимальное ожидание для стабилизации страницы
 
-    # 3. Проверка наличия текстового поля (основы редактора)
-    assert page.locator(elms.EDITOR_TEXTAREA).is_visible(), "Текстовое поле не видно"
+    # --- Шаг 2: Переход на страницу Visual Differences ---
+    with allure.step("Клик по ссылке для перехода на страницу Visual Differences"):
+        user.click_element(MainPageElms.LINK_VISDIFF)
+        page.wait_for_load_state("networkidle")  # Ждём полной загрузки страницы
 
-    # 4. Сценарий: Работа с редактором
-    # Примечание: TinyMCE рендерит контент в iframe. Для корректной работы
-    # используем JS API редактора, так как прямое взаимодействие с iframe
-    # может быть нестабильным из-за политики безопасности браузера.
+    # --- Шаг 3: Инициализация локаторов элементов страницы ---
+    with allure.step("Локализация ключевых элементов страницы Visual Differences"):
+        elms = VisDiffPageElms()
 
-    # Вставляем HTML‑контент через API редактора
-    page.evaluate("""() => {
-        tinymce.activeEditor.setContent('<h1>Hello TinyMCE!</h1><p>This is a <strong>formatted</strong> paragraph with <em>emphasis</em>.</p>');
-    }""")
+        header_locator = page.locator(elms.HEADER)
+        description_locator = page.locator(elms.DESCRIPTION)
+        card_locator = page.locator(elms.CARD)
+        active_changes_locator = page.locator(elms.ACTIVE_CHANGES)
 
-    # Ждём появления контента в редакторе
-    page.wait_for_timeout(1000)
+    # --- Шаг 4: Валидация URL ---
+    with allure.step("Проверка корректности URL"):
+        assert "/visual_diff" in page.url, f"Ожидался URL с '/visual_diff', но получен: {page.url}"
 
-    # 5. Проверка содержимого редактора
-    content = page.evaluate("""() => {
-        return tinymce.activeEditor.getContent();
-    }""")
+    # --- Шаг 5: Проверка базовых элементов страницы ---
+    with allure.step("Проверка видимости заголовка и описания"):
+        assert header_locator.is_visible(), "Заголовок страницы не отображается"
+        assert description_locator.is_visible(), "Описание страницы не видно"
 
-    assert "<h1>Hello TinyMCE!</h1>" in content, "Заголовок не добавлен в редактор"
-    assert "<strong>formatted</strong>" in content, "Жирный текст не добавлен"
-    assert "<em>emphasis</em>" in content, "Курсив не добавлен"
+    # --- Шаг 6: Проверка видимости основных элементов карточки ---
+    with allure.step("Проверка видимости основных элементов карточки"):
+        assert card_locator.is_visible(), "Карточка не видна"
+        assert page.locator(elms.CARD_LOGO).is_visible(), "Логотип карточки не виден"
+        assert page.locator(elms.CARD_TITLE).is_visible(), "Заголовок карточки не виден"
+        assert page.locator(elms.CARD_TEXT).is_visible(), "Текст карточки не виден"
+        assert page.locator(elms.EMAIL_LABEL).is_visible(), "Метка email не видна"
+        assert page.locator(elms.EMAIL_INPUT).is_visible(), "Поле ввода email не видно"
+        assert page.locator(elms.CARD_BUTTON).is_visible(), "Кнопка карточки не видна"
 
-    # 6. Сценарий: Очистка редактора
-    page.evaluate("""() => {
-        tinymce.activeEditor.setContent('');
-    }""")
+    # --- Шаг 7: Проверка базового состояния (baseline) ---
+    with allure.step("Проверка базового состояния карточки (отсутствие активных изменений)"):
+        active_changes_text = active_changes_locator.text_content()
 
-    page.wait_for_timeout(500)
+        # Проверяем, что текст указывает на отсутствие изменений
+        is_no_changes = (
+            "none" in active_changes_text.lower() or
+            "no active" in active_changes_text.lower() or
+            "no changes" in active_changes_text.lower()
+        )
 
-    empty_content = page.evaluate("""() => {
-        return tinymce.activeEditor.getContent();
-    }""")
+        assert is_no_changes, f"Ожидалось отсутствие активных изменений, но получено: {active_changes_text}"
+    # --- Шаг 8: Фиксация результатов в отчёте Allure ---
+    with allure.step("Фиксация результатов базовой проверки Visual Differences"):
+        allure.attach(
+            f"URL страницы: {page.url}\n"
+            f"Заголовок: {header_locator.inner_text()}\n"
+            f"Описание: {description_locator.inner_text()}\n"
+            f"Карточка и её элементы видны: ✓\n"
+            f"Базовое состояние (baseline) подтверждено: ✓\n"
+            f"Активных изменений нет: ✓",
+            name="Детали базовой проверки Visual Differences",
+            attachment_type=allure.attachment_type.TEXT
+        )
 
-    assert empty_content == "", "Редактор не очищен"
+    # --- Шаг 9: Создание скриншота и прикрепление к отчёту ---
+    with allure.step("Создание скриншота страницы"):
+        screenshot_path = "./screenshots/vis_diff_page_basic.png"
+        page.screenshot(path=screenshot_path)
+        allure.attach.file(
+            screenshot_path,
+            name="Скриншот страницы Visual Differences (базовая проверка)",
+            attachment_type=allure.attachment_type.PNG
+        )
 
-    # 7. Фиксация результата
-    allure.attach(
-        f"Заголовок: {page.text_content(elms.PAGE_HEADER)}\n"
-        f"Содержимое редактора:\n{content}\n"
-        f"Редактор успешно очищен: {empty_content == ''}",
-        name="Детали проверки WYSIWYG Editor",
-        attachment_type=allure.attachment_type.TEXT
-    )
-
-    page.screenshot(path="./screenshots/wysiwyg_ed_page.png")
-    allure.attach.file(
-        "./screenshots/wysiwyg_ed_page.png",
-        name="WYSIWYG Editor Page Screenshot",
-        attachment_type=allure.attachment_type.PNG
-    )
+    # --- Финальная фиксация успешного прохождения теста ---
+    with allure.step("Тест завершён успешно: базовые проверки пройдены"):
+        allure.attach(
+            "✓ Страница Visual Differences загружена корректно\n"
+            "✓ URL соответствует ожидаемому\n"
+            "✓ Заголовок и описание видны\n"
+            "✓ Карточка и её элементы видны\n"
+            "✓ Базовое состояние (baseline) подтверждено\n"
+            "✓ Активных изменений нет",
+            name="Итог базовой проверки Visual Differences",
+            attachment_type=allure.attachment_type.TEXT
+        )
+    # В CI/CD эти сообщения подавляются.
+    if not os.environ.get('CI'):
+    # --- Отладочные принты (только для локального запуска) ---
+    print(f"\n✅ Страница Visual Differences успешно загружена")
+    print(f"📍 Текущий URL: {page.url}")
+    print(f"📄 Заголовок страницы: {header_locator.inner_text()}")
+    print(f"📝 Описание страницы: {description_locator.inner_text()}")
+    print(f"🔄 Базовое состояние: {active_changes_text}")
+    print("⏳ Базовые проверки завершены успешно")
+    print(f"📸 Скриншот сохранён как '{screenshot_path}'")

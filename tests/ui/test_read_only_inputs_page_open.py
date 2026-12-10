@@ -1,20 +1,29 @@
 # tests/ui/test_redirect_link_page_open.py
 import allure
 from playwright.sync_api import Page
+from base.user_client import User
+from pages.main_page import MainPage, MainPageElms
 from pages.read_only_inputs_page import ReadOnlyInputsPageElms
 
 @allure.feature("Read-only Inputs")
 @allure.story("Работа с полями ввода разного типа")
 @allure.title("Тест: Проверка read-only, disabled и переключения состояния")
 def test_read_only_inputs(page: Page):
-    elms = ReadOnlyInputsPageElms()
+    user = User(page)
 
-    # 1. Переход на страницу
-    page.goto("https://the-internet.herokuapp.com/read_only_inputs")
-    page.wait_for_load_state("networkidle")
+    with allure.step("1. Открытие главной страницы"):
+        user.open_page(MainPage.url)
+        user.wait_sec(1)
+
+    with allure.step("2. Переход на страницу A/B теста"):
+        user.click_element(MainPageElms.LINK_READONIN)
+        user.wait_sec(1)
+
+    with allure.step("3. Локализация элементов на странице A/B теста"):
+        elms = ReadOnlyInputsPageElms()
 
     # 2. Проверка заголовка
-    assert page.locator(elms.PAGE_HEADER).is_visible(), "Заголовок не виден"
+    assert page.locator(elms.HEADER).is_visible(), "Заголовок не виден"
 
     # 3. Проверка начального состояния
     initial_textfield_value = page.locator(elms.TEXTFIELD).get_attribute("value")
@@ -47,6 +56,12 @@ def test_read_only_inputs(page: Page):
     assert not page.locator(elms.TEXTFIELD).has_attribute("readonly"), "Textfield всё ещё имеет атрибут readonly после снятия галочки"
     final_textfield_value = page.locator(elms.TEXTFIELD).get_attribute("value")
     assert final_textfield_value == "I am editable", f"Значение textfield после снятия галочки некорректно: {final_textfield_value}"
+
+    with allure.step("4. Валидация URL и контента"):
+        assert "/abtest" in page.url, "Неверный URL: страница не перешла на /abtest"
+
+        header_text = header_locator.inner_text()
+        text_text = text_locator.inner_text()
 
     # 6. Фиксация результата
     allure.attach(

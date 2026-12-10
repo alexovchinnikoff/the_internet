@@ -1,6 +1,8 @@
 # tests/ui/test_exit_int_page_open.py
 import allure
 from playwright.sync_api import Page
+from base.user_client import User
+from pages.main_page import MainPage, MainPageElms
 from pages.exit_int_page import ExitIntPageElms, ExitIntPage
 
 
@@ -8,7 +10,18 @@ from pages.exit_int_page import ExitIntPageElms, ExitIntPage
 @allure.story("Проверка модального окна при уходе курсора")
 @allure.title("Тест: Закрытие модального окна Exit Intent")
 def test_exit_intent_modal_close(page: Page):
-    elms = ExitIntPageElms()
+    user = User(page)
+
+    with allure.step("1. Открытие главной страницы"):
+        user.open_page(MainPage.url)
+        user.wait_sec(1)
+
+    with allure.step("2. Переход на страницу A/B теста"):
+        user.click_element(MainPageElms.LINK_EXITINT)
+        user.wait_sec(1)
+
+    with allure.step("3. Локализация элементов на странице A/B теста"):
+        elms = ExitIntPageElms()
 
     # 1. Переход на страницу
     page.goto(ExitIntPage.url)
@@ -45,6 +58,12 @@ def test_exit_intent_modal_close(page: Page):
 
     # В реальном CI/CD такие тесты часто помечают как "smoke" или используют специфические флаги браузера.
     # Но проверка структуры обязательна.
+
+    with allure.step("4. Валидация URL и контента"):
+        assert "/abtest" in page.url, "Неверный URL: страница не перешла на /abtest"
+
+        header_text = header_locator.inner_text()
+        text_text = text_locator.inner_text()
 
     # 4. Фиксация результата
     allure.attach(

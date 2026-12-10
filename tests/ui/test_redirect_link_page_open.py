@@ -1,17 +1,26 @@
 # tests/ui/test_redirect_link_page_open.py
 import allure
 from playwright.sync_api import Page
+from base.user_client import User
+from pages.main_page import MainPage, MainPageElms
 from pages.redirection_page import RedirectionPageElms
 
 @allure.feature("Redirection")
 @allure.story("Проверка редиректа по ссылке")
 @allure.title("Тест: Переход по ссылке с редиректом")
 def test_redirection(page: Page):
-    elms = RedirectionPageElms()
+    user = User(page)
 
-    # 1. Переход на страницу
-    page.goto("https://the-internet.herokuapp.com/redirection")
-    page.wait_for_load_state("networkidle")
+    with allure.step("1. Открытие главной страницы"):
+        user.open_page(MainPage.url)
+        user.wait_sec(1)
+
+    with allure.step("2. Переход на страницу A/B теста"):
+        user.click_element(MainPageElms.LINK_REDIRECTLINK)
+        user.wait_sec(1)
+
+    with allure.step("3. Локализация элементов на странице A/B теста"):
+        elms = RedirectionPageElms()
 
     # 2. Проверка заголовка и описания
     assert page.locator(elms.PAGE_HEADER).is_visible(), "Заголовок не виден"
@@ -29,6 +38,12 @@ def test_redirection(page: Page):
     expected_url_pattern = "status_codes"
     assert expected_url_pattern in page.url, \
         f"Ожидается URL с '{expected_url_pattern}', но получен: {page.url}"
+
+    with allure.step("4. Валидация URL и контента"):
+        assert "/abtest" in page.url, "Неверный URL: страница не перешла на /abtest"
+
+        header_text = header_locator.inner_text()
+        text_text = text_locator.inner_text()
 
     # 6. Фиксация результата
     allure.attach(

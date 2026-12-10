@@ -18,16 +18,17 @@ from pages.checkboxes_page import CheckBoxesPage, CheckBoxesPageElms
 )
 @allure.severity(allure.severity_level.CRITICAL)
 def test_checkboxes_page_open(page: Page):
-    # Инициализируем объект User
     user = User(page)
 
-    with allure.step("1. Переход на главную страницу и навигация к Checkboxes"):
+    with allure.step("1. Открытие главной страницы"):
         user.open_page(MainPage.url)
         user.wait_sec(1)
+
+    with allure.step("2. Переход на страницу A/B теста"):
         user.click_element(MainPageElms.LINK_CHECKBOXES)
         user.wait_sec(1)
 
-    with allure.step("2. Инициализация локаторов элементов страницы"):
+    with allure.step("3. Локализация элементов на странице A/B теста"):
         elms = CheckBoxesPageElms()
         page_header = page.locator(elms.PAGE_HEADER)
         page_checkboxes = page.locator(elms.PAGE_CHECKBOXES)

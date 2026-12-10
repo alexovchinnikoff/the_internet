@@ -1,6 +1,8 @@
 # tests/ui/test_forgot_pass_page_open.py
 import allure
 from playwright.sync_api import Page
+from base.user_client import User
+from pages.main_page import MainPage, MainPageElms
 from pages.forgot_pass_page import ForgotPassPageElms, ForgotPassPage
 
 
@@ -8,7 +10,18 @@ from pages.forgot_pass_page import ForgotPassPageElms, ForgotPassPage
 @allure.story("Проверка формы восстановления пароля")
 @allure.title("Тест: Отправка формы восстановления пароля")
 def test_forgot_password_flow(page: Page):
-    elms = ForgotPassPageElms()
+    user = User(page)
+
+    with allure.step("1. Открытие главной страницы"):
+        user.open_page(MainPage.url)
+        user.wait_sec(1)
+
+    with allure.step("2. Переход на страницу A/B теста"):
+        user.click_element(MainPageElms.LINK_FORGOTPASS)
+        user.wait_sec(1)
+
+    with allure.step("3. Локализация элементов на странице A/B теста"):
+        elms = ForgotPassPageElms()
 
     # 1. Переход на страницу
     page.goto(ForgotPassPage.url)
@@ -58,6 +71,12 @@ def test_forgot_password_flow(page: Page):
         # Фоллбэк: если сообщения нет, проверим, не перезагрузилась ли страница и не осталось ли поле пустым
         assert email_input.input_value() == "", "Поле email должно очиститься после отправки"
         print("⚠️ Сообщение не отображено явно, но форма отправлена (поле очищено).")
+
+    with allure.step("4. Валидация URL и контента"):
+        assert "/abtest" in page.url, "Неверный URL: страница не перешла на /abtest"
+
+        header_text = header_locator.inner_text()
+        text_text = text_locator.inner_text()
 
     # 8. Фиксация результата
     allure.attach(

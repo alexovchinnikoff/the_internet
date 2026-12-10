@@ -1,22 +1,24 @@
 # tests/ui/test_d_t_pick_page_open.py
 
-import pytest, time
+import allure
 from playwright.sync_api import Page, expect
 from base.user_client import User
 from pages.main_page import MainPage, MainPageElms
 from pages.d_t_pickers_page import DTPickPage, DTPickPageElms
 
 def test_d_t_pick_page_open(page: Page):
-    # Инициализируем
     user = User(page)
-    # Действия
-    user.open_page(MainPage.url)
-    user.wait_sec(1)
 
-    user.click_element(MainPageElms.LINK_DTPICK)
-    user.wait_sec(1)
+    with allure.step("1. Открытие главной страницы"):
+        user.open_page(MainPage.url)
+        user.wait_sec(1)
 
-    elms = DTPickPageElms()
+    with allure.step("2. Переход на страницу A/B теста"):
+        user.click_element(MainPageElms.LINK_DTPICK)
+        user.wait_sec(1)
+
+    with allure.step("3. Локализация элементов на странице A/B теста"):
+        elms = DTPickPageElms()
 
     user.click_element(elms.PAGE_IMAGES)# вызываем клик по элементу
     user.wait_sec(1)

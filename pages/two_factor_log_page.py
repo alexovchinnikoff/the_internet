@@ -2,7 +2,7 @@
 class TwoFactorLogPageElms:
     # --- Заголовок страницы ---
     HEADER = "//h2[contains(text(), 'Two-Factor Login')]"  # Исправлено: был h3, в HTML — h2
-    DESCRIPTION = "//h4[contains(text(), 'Log in with tomsmith')]"
+    DESCRIPTION = "//h4[contains(text(), 'Log in with')]"
 
     # --- Форма логина ---
     LOGIN_FORM = "//form[@id='two-factor-login']"

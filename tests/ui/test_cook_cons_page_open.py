@@ -1,22 +1,24 @@
 # tests/ui/test_cook_cons_page_open.py
-
-import pytest, time
+import pytest
+import allure
 from playwright.sync_api import Page, expect
 from base.user_client import User
 from pages.main_page import MainPage, MainPageElms
 from pages.cook_cons_page import CookConsPage, CookConsPageElms
 
 def test_cook_cons_page_open(page: Page):
-    # Инициализируем
     user = User(page)
-    # Действия
-    user.open_page(MainPage.url)
-    user.wait_sec(1)
 
-    user.click_element(MainPageElms.LINK_COOKCONS)
-    user.wait_sec(1)
+    with allure.step("1. Открытие главной страницы"):
+        user.open_page(MainPage.url)
+        user.wait_sec(1)
 
-    elms = CookConsPageElms()
+    with allure.step("2. Переход на страницу A/B теста"):
+        user.click_element(MainPageElms.LINK_COOKCONS)
+        user.wait_sec(1)
+
+    with allure.step("3. Локализация элементов на странице A/B теста"):
+        elms = CookConsPageElms()
 
     user.click_element(elms.PAGE_IMAGES)# вызываем клик по элементу
     user.wait_sec(1)

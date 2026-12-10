@@ -1,13 +1,26 @@
 # tests/ui/test_sort_data_tab_page_open.py
 import allure
 from playwright.sync_api import Page
+from base.user_client import User
+from pages.main_page import MainPage, MainPageElms
 from pages.sort_data_tab_page import SortDataTabPageElms
 
 @allure.feature("Sortable Data Tables")
 @allure.story("Проверка сортировки и структуры таблиц")
 @allure.title("Тест: Сортировка таблиц и работа с данными")
 def test_sortable_data_tables(page: Page):
-    elms = SortDataTabPageElms()
+    user = User(page)
+
+    with allure.step("1. Открытие главной страницы"):
+        user.open_page(MainPage.url)
+        user.wait_sec(1)
+
+    with allure.step("2. Переход на страницу A/B теста"):
+        user.click_element(MainPageElms.LINK_SORTDATA)
+        user.wait_sec(1)
+
+    with allure.step("3. Локализация элементов на странице A/B теста"):
+        elms = SortDataTabPageElms()
 
     # 1. Переход на страницу
     page.goto("https://the-internet.herokuapp.com/data_tables")
@@ -71,6 +84,12 @@ def test_sortable_data_tables(page: Page):
     assert last_name == "Smith", f"Некорректная фамилия: {last_name}"
     assert first_name == "John", f"Некорректное имя: {first_name}"
     assert email == "jsmith@gmail.com", f"Некорректный email: {email}"
+
+    with allure.step("4. Валидация URL и контента"):
+        assert "/abtest" in page.url, "Неверный URL: страница не перешла на /abtest"
+
+        header_text = header_locator.inner_text()
+        text_text = text_locator.inner_text()
 
     # 9. Фиксация результата
     allure.attach(

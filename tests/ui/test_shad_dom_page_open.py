@@ -1,13 +1,26 @@
 # tests/ui/test_shad_dom_page_open.py
 import allure
 from playwright.sync_api import Page
+from base.user_client import User
+from pages.main_page import MainPage, MainPageElms
 from pages.simple_template_page import SimpleTemplatePageElms
 
 @allure.feature("Simple Template with Web Components")
 @allure.story("Работа с кастомными элементами и слотами")
 @allure.title("Тест: Проверка Web Component и слотов")
 def test_simple_template(page: Page):
-    elms = SimpleTemplatePageElms()
+    user = User(page)
+
+    with allure.step("1. Открытие главной страницы"):
+        user.open_page(MainPage.url)
+        user.wait_sec(1)
+
+    with allure.step("2. Переход на страницу A/B теста"):
+        user.click_element(MainPageElms.LINK_SHADDOM)
+        user.wait_sec(1)
+
+    with allure.step("3. Локализация элементов на странице A/B теста"):
+        elms = SimpleTemplatePageElms()
 
     # 1. Переход на страницу
     page.goto("https://the-internet.herokuapp.com/simple_template")
@@ -41,6 +54,12 @@ def test_simple_template(page: Page):
         "element => element.shadowRoot.querySelector('p').textContent"
     )
     assert shadow_paragraph_text == "Let's have some different text!", f"Текст в Shadow DOM некорректен: {shadow_paragraph_text}"
+
+    with allure.step("4. Валидация URL и контента"):
+        assert "/abtest" in page.url, "Неверный URL: страница не перешла на /abtest"
+
+        header_text = header_locator.inner_text()
+        text_text = text_locator.inner_text()
 
     # 8. Фиксация результата
     allure.attach(

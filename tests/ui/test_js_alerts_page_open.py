@@ -1,6 +1,8 @@
 # tests/ui/test_js_alerts_page_open.py
 import allure
 from playwright.sync_api import Page, Dialog
+from base.user_client import User
+from pages.main_page import MainPage, MainPageElms
 from pages.js_alerts_page import JsAlertsPageElms, JsAlertsPage
 
 
@@ -8,7 +10,18 @@ from pages.js_alerts_page import JsAlertsPageElms, JsAlertsPage
 @allure.story("Проверка обработки JS-диалогов")
 @allure.title("Тест: Alert, Confirm и Prompt")
 def test_js_alerts_handling(page: Page):
-    elms = JsAlertsPageElms()
+    user = User(page)
+
+    with allure.step("1. Открытие главной страницы"):
+        user.open_page(MainPage.url)
+        user.wait_sec(1)
+
+    with allure.step("2. Переход на страницу A/B теста"):
+        user.click_element(MainPageElms.LINK_JSALERTS)
+        user.wait_sec(1)
+
+    with allure.step("3. Локализация элементов на странице A/B теста"):
+        elms = JsAlertsPageElms()
 
     # 1. Переход на страницу
     page.goto(JsAlertsPage.url)
@@ -64,6 +77,12 @@ def test_js_alerts_handling(page: Page):
 
         page.locator(elms.RESULT_LOG).wait_for(state="visible", timeout=5000)
         assert "You entered: Test Input" in page.locator(elms.RESULT_LOG).inner_text()
+
+    with allure.step("4. Валидация URL и контента"):
+        assert "/abtest" in page.url, "Неверный URL: страница не перешла на /abtest"
+
+        header_text = header_locator.inner_text()
+        text_text = text_locator.inner_text()
 
     # 3. Фиксация результата
     allure.attach(

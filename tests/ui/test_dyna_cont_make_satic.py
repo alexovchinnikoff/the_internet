@@ -19,20 +19,17 @@ from pages.dyna_cont_page import DynaContPageElms
 )
 @allure.severity(allure.severity_level.CRITICAL)
 def test_dyna_cont_page_open(page: Page):
-    # Инициализация объекта User
     user = User(page)
 
-    with allure.step("1. Открытие главной страницы и подготовка к переходу"):
+    with allure.step("1. Открытие главной страницы"):
         user.open_page(MainPage.url)
-        page.wait_for_load_state("networkidle")
-        page.wait_for_selector(MainPageElms.LINK_DYNACONT)
+        user.wait_sec(1)
 
-    with allure.step("2. Переход на страницу Dynamic Content"):
+    with allure.step("2. Переход на страницу A/B теста"):
         user.click_element(MainPageElms.LINK_DYNACONT)
-        page.wait_for_load_state("networkidle")
-        page.wait_for_selector(DynaContPageElms.PAGE_HEADER)
+        user.wait_sec(1)
 
-    with allure.step("3. Локализация элементов страницы"):
+    with allure.step("3. Локализация элементов на странице A/B теста"):
         elms = DynaContPageElms()
         page_header = page.locator(elms.PAGE_HEADER)
 
@@ -70,6 +67,8 @@ def test_dyna_cont_page_open(page: Page):
 
         # Нижний блок должен обновиться
         assert text_low_before != text_low_after, "Нижний блок не обновился при повторном нажатии — функционал не работает"
+
+
 
     with allure.step("9. Фиксация результата (скриншот)"):
         # Используем относительный путь для переносимости теста

@@ -1,13 +1,26 @@
 # tests/ui/test_spa_rout_page_open.py
 import allure
 from playwright.sync_api import Page
+from base.user_client import User
+from pages.main_page import MainPage, MainPageElms
 from pages.spa_rout_page import SpaRoutPageElms
 
 @allure.feature("SPA Routing")
 @allure.story("Проверка SPA‑навигации без перезагрузки страницы")
 @allure.title("Тест: SPA‑маршрутизация и работа History API")
 def test_spa_routing(page: Page):
-    elms = SpaRoutPageElms()
+    user = User(page)
+
+    with allure.step("1. Открытие главной страницы"):
+        user.open_page(MainPage.url)
+        user.wait_sec(1)
+
+    with allure.step("2. Переход на страницу A/B теста"):
+        user.click_element(MainPageElms.LINK_SPAROUT)
+        user.wait_sec(1)
+
+    with allure.step("3. Локализация элементов на странице A/B теста"):
+        elms = SpaRoutPageElms()
 
     # 1. Переход на страницу
     page.goto("https://the-internet.herokuapp.com/spa_routing")
@@ -53,6 +66,12 @@ def test_spa_routing(page: Page):
     # 7. Проверка счётчика навигаций
     navigations_text = page.text_content(elms.PAGE_LOADS)
     assert "views shown without a reload" in navigations_text, f"Счётчик навигаций некорректен: {navigations_text}"
+
+    with allure.step("4. Валидация URL и контента"):
+        assert "/abtest" in page.url, "Неверный URL: страница не перешла на /abtest"
+
+        header_text = header_locator.inner_text()
+        text_text = text_locator.inner_text()
 
     # 8. Фиксация результата
     allure.attach(

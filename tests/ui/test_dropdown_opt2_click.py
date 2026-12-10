@@ -19,20 +19,17 @@ from pages.dropdown_page import DropDownPageElms
 )
 @allure.severity(allure.severity_level.CRITICAL)
 def test_dropdown_opt2_click(page: Page):
-    # Инициализация объекта User
-    user = User(page)
+    ser = User(page)
 
-    with allure.step("1. Открытие главной страницы и подготовка к переходу"):
+    with allure.step("1. Открытие главной страницы"):
         user.open_page(MainPage.url)
-        page.wait_for_load_state("networkidle")
-        page.wait_for_selector(MainPageElms.LINK_DROPDOWN)
+        user.wait_sec(1)
 
-    with allure.step("2. Переход на страницу Dropdown"):
+    with allure.step("2. Переход на страницу A/B теста"):
         user.click_element(MainPageElms.LINK_DROPDOWN)
-        page.wait_for_load_state("networkidle")
-        page.wait_for_selector(DropDownPageElms.PAGE_HEADER)
+        user.wait_sec(1)
 
-    with allure.step("3. Локализация элементов страницы"):
+    with allure.step("3. Локализация элементов на странице A/B теста"):
         elms = DropDownPageElms()
         page_header = page.locator(elms.PAGE_HEADER)
         droplist = page.locator(elms.DROPLIST)

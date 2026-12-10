@@ -33,8 +33,8 @@ def test_basic_auth_page_open(page: Page):
         user.wait_sec(1)
 
     with allure.step("2. Валидация контента страницы"):
-        page_header = page.locator(elms.PAGE_HEADER)
-        page_text = page.locator(elms.PAGE_TEXT)
+        page_header = page.locator(elms.HEADER)
+        page_text = page.locator(elms.DESCRIPTION)
 
         assert "/basic_auth" in page.url, f"Неверный URL страницы. Ожидался /basic_auth, но получен {page.url}"
         assert page_header.is_visible(), "Заголовок страницы не виден"

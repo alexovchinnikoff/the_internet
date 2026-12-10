@@ -1,6 +1,8 @@
 # tests/ui/test_geoloc_page_open.py
 import allure
 from playwright.sync_api import Page
+from base.user_client import User
+from pages.main_page import MainPage, MainPageElms
 from pages.geoloc_page import GeolocPageElms, GeolocPage
 
 
@@ -8,7 +10,18 @@ from pages.geoloc_page import GeolocPageElms, GeolocPage
 @allure.story("Проверка работы геолокации")
 @allure.title("Тест: Получение координат и ссылка на карту")
 def test_geolocation_flow(page: Page):
-    elms = GeolocPageElms()
+    user = User(page)
+
+    with allure.step("1. Открытие главной страницы"):
+        user.open_page(MainPage.url)
+        user.wait_sec(1)
+
+    with allure.step("2. Переход на страницу A/B теста"):
+        user.click_element(MainPageElms.LINK_GEOLOC)
+        user.wait_sec(1)
+
+    with allure.step("3. Локализация элементов на странице A/B теста"):
+        elms = GeolocPageElms()
 
     # 1. Переход на страницу
     page.goto(GeolocPage.url)
@@ -45,6 +58,12 @@ def test_geolocation_flow(page: Page):
     href = map_link.get_attribute("href")
     assert href is not None, "У ссылки отсутствует атрибут href"
     assert "q=" in href, "Ссылка должна содержать параметр q для координат"
+
+    with allure.step("4. Валидация URL и контента"):
+        assert "/abtest" in page.url, "Неверный URL: страница не перешла на /abtest"
+
+        header_text = header_locator.inner_text()
+        text_text = text_locator.inner_text()
 
     # 7. Формирование отчета
     allure.attach(

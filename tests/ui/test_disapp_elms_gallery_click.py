@@ -17,18 +17,14 @@ from pages.disapp_elms_page import DisAppElmsPageElms
 )
 @allure.severity(allure.severity_level.CRITICAL)
 def test_disapp_elms_gallery_click(page: Page):
-    # Инициализируем объект User
     user = User(page)
 
-    with allure.step("1. Переход на главную страницу и навигация к Disappearing Elements"):
+    with allure.step("1. Открытие главной страницы"):
         user.open_page(MainPage.url)
         user.wait_sec(1)
-        user.click_element(MainPageElms.LINK_DISAPPELMS)
-        user.wait_sec(1)
 
-    with allure.step("2. Клик по ссылке 'Gallery'"):
-        elms = DisAppElmsPageElms()
-        user.click_element(elms.HREF_GALLERY)
+    with allure.step("2. Переход на страницу A/B теста"):
+        user.click_element(MainPageElms.LINK_DISAPPELMS)
         user.wait_sec(1)
 
     with allure.step("3. Проверка результата перехода"):

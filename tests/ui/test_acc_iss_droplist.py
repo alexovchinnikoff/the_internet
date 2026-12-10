@@ -5,6 +5,7 @@ from base.user_client import User
 from pages.main_page import MainPage, MainPageElms
 from pages.acc_iss_page import AccIssPageElms
 
+
 @allure.feature("Работа с фильтрами на странице Accessibility Issues")
 @allure.story("Функциональность выпадающего списка (дропдауна)")
 @allure.title("Тест: Выбор значений в фильтре и проверка реакции интерфейса")

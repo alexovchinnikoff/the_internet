@@ -1,13 +1,26 @@
 # tests/ui/test_file_down_page_open.py
 import allure
 from playwright.sync_api import Page
+from base.user_client import User
+from pages.main_page import MainPage, MainPageElms
 from pages.file_down_page import FileDownPageElms, FileDownPage
 
 @allure.feature("File Downloader")
 @allure.story("Проверка списка файлов и скачивание")
 @allure.title("Тест: Список файлов и клик по ссылке скачивания")
 def test_file_downloader_list_and_click(page: Page):
-    elms = FileDownPageElms()
+    user = User(page)
+
+    with allure.step("1. Открытие главной страницы"):
+        user.open_page(MainPage.url)
+        user.wait_sec(1)
+
+    with allure.step("2. Переход на страницу A/B теста"):
+        user.click_element(MainPageElms.LINK_FILEDOWN)
+        user.wait_sec(1)
+
+    with allure.step("3. Локализация элементов на странице A/B теста"):
+        elms = FileDownPageElms()
 
     # 1. Переход на страницу
     page.goto(FileDownPage.url)
@@ -44,6 +57,12 @@ def test_file_downloader_list_and_click(page: Page):
     # 7. Ждем начала скачивания (можно проверить через download event в Playwright)
     # В реальном тесте здесь можно добавить ожидание события download
     page.wait_for_timeout(1000)  # Простая пауза для демонстрации
+
+    with allure.step("4. Валидация URL и контента"):
+        assert "/abtest" in page.url, "Неверный URL: страница не перешла на /abtest"
+
+        header_text = header_locator.inner_text()
+        text_text = text_locator.inner_text()
 
     # 8. Фиксация результата
     page.screenshot(path="./screenshots/file_download_page.png")

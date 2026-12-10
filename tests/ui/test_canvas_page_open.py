@@ -1,29 +1,30 @@
 # tests/ui/test_canvas_page_open.py
-
-import pytest, time
+import allure
 from playwright.sync_api import Page, expect
 from base.user_client import User
 from pages.main_page import MainPage, MainPageElms
 from pages.canvas_page import CanvasPage, CanvasPageElms
 
 def test_canvas_page_open(page: Page):
-    # Инициализируем
     user = User(page)
-    # Действия
-    user.open_page(MainPage.url)
-    user.wait_sec(1)
 
-    user.click_element(MainPageElms.LINK_CANVAS)
-    user.wait_sec(1)
+    with allure.step("1. Открытие главной страницы"):
+        user.open_page(MainPage.url)
+        user.wait_sec(1)
 
-    elms = CanvasPageElms()
+    with allure.step("2. Переход на страницу A/B теста"):
+        user.click_element(MainPageElms.LINK_CANVAS)
+        user.wait_sec(1)
 
-    user.click_element(elms.PAGE_IMAGES)# вызываем клик по элементу
+    with allure.step("3. Локализация элементов на странице A/B теста"):
+        elms = CanvasPageElms()
+
+    user.click_element(elms.IMAGES)# вызываем клик по элементу
     user.wait_sec(1)
 
     # локаторы к переменные
-    page_header = page.locator(elms.PAGE_HEADER)
-    page_images = page.locator(elms.PAGE_IMAGES)
+    page_header = page.locator(elms.HEADER)
+    page_images = page.locator(elms.IMAGES)
 
     # проверки
     user.make_screenshot("check_broken_images_page_open")

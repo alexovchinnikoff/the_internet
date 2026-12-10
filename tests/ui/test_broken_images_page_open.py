@@ -5,6 +5,7 @@ from base.user_client import User
 from pages.main_page import MainPage, MainPageElms
 from pages.broken_imgs_page import BrokenImgsPage, BrokenImgsPageElms
 
+
 @allure.feature("Работа с изображениями")
 @allure.story("Проверка страницы с битыми изображениями")
 @allure.title("Тест: Открытие страницы с битыми изображениями и валидация контента")
@@ -18,16 +19,17 @@ from pages.broken_imgs_page import BrokenImgsPage, BrokenImgsPageElms
 )
 @allure.severity(allure.severity_level.CRITICAL)
 def test_broken_imgs_page_open(page: Page):
-    # Инициализируем объект User
     user = User(page)
 
-    with allure.step("1. Переход на главную страницу и навигация к Broken Images"):
+    with allure.step("1. Открытие главной страницы"):
         user.open_page(MainPage.url)
         user.wait_sec(1)
+
+    with allure.step("2. Переход на страницу A/B теста"):
         user.click_element(MainPageElms.LINK_BROKENIMGS)
         user.wait_sec(1)
 
-    with allure.step("2. Инициализация локаторов страницы Broken Images"):
+    with allure.step("3. Локализация элементов на странице A/B теста"):
         elms = BrokenImgsPageElms()
         page_header = page.locator(elms.PAGE_HEADER)
         page_images = page.locator(elms.PAGE_IMAGES)

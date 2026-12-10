@@ -1,6 +1,8 @@
 # tests/ui/test_horizon_slider_page_open.py
 import allure
 from playwright.sync_api import Page
+from base.user_client import User
+from pages.main_page import MainPage, MainPageElms
 from pages.horizon_slider_page import HorizonSliderPageElms, HorizonSliderPage
 
 
@@ -8,7 +10,18 @@ from pages.horizon_slider_page import HorizonSliderPageElms, HorizonSliderPage
 @allure.story("Проверка работы слайдера")
 @allure.title("Тест: Перемещение слайдера и проверка значения")
 def test_horizontal_slider_interaction(page: Page):
-    elms = HorizonSliderPageElms()
+    user = User(page)
+
+    with allure.step("1. Открытие главной страницы"):
+        user.open_page(MainPage.url)
+        user.wait_sec(1)
+
+    with allure.step("2. Переход на страницу A/B теста"):
+        user.click_element(MainPageElms.LINK_HORIZONSLIDER)
+        user.wait_sec(1)
+
+    with allure.step("3. Локализация элементов на странице A/B теста"):
+        elms = HorizonSliderPageElms()
 
     # 1. Переход на страницу
     page.goto(HorizonSliderPage.url)
@@ -54,6 +67,12 @@ def test_horizontal_slider_interaction(page: Page):
     # Можно проверить конкретное значение, если логика предсказуема
     # В данном случае мы просто проверяем, что оно изменилось
     print(f"✅ Значение слайдера изменилось на: {current_val_text}")
+
+    with allure.step("4. Валидация URL и контента"):
+        assert "/abtest" in page.url, "Неверный URL: страница не перешла на /abtest"
+
+        header_text = header_locator.inner_text()
+        text_text = text_locator.inner_text()
 
     # 6. Фиксация результата
     allure.attach(

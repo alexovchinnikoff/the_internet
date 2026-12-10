@@ -1,85 +1,149 @@
 # tests/ui/test_toasts_page_open.py
+import os
 import allure
 from playwright.sync_api import Page
+from base.user_client import User
+from pages.main_page import MainPage, MainPageElms
 from pages.toasts_page import ToastsPageElms
 
-@allure.feature("Toasts")
-@allure.story("Проверка работы с тостами")
-@allure.title("Тест: Отображение и поведение тостов")
-def test_toasts_behavior(page: Page):
-    elms = ToastsPageElms()
 
-    # 1. Переход на страницу
-    page.goto("https://the-internet.herokuapp.com/toasts")
-    page.wait_for_load_state("networkidle")
+@allure.feature("Toasts Page")
+@allure.story("Проверка навигации и базовых элементов страницы Toasts")
+@allure.title("Тест: Открытие страницы Toasts и валидация контента")
+@allure.description(
+    "Проверяет базовый сценарий открытия страницы Toasts:\n"
+    "1. Переход на страницу Toasts с главной страницы.\n"
+    "2. Корректность URL страницы.\n"
+    "3. Видимость заголовка, описания и интерактивных элементов.\n"
+    "4. Начальное состояние счётчика и поля длительности.\n"
+    "5. Фиксацию результатов в отчёте Allure и скриншот.\n\n"
+    "Примечание: проверка появления самих тостов (контейнер #toasts) вынесена в отдельный тест поведения, "
+    "так как пустой контейнер может считаться невидимым браузером."
+)
+@allure.severity(allure.severity_level.CRITICAL)
+def test_toasts_page_open(page: Page):
+    """
+    Проверяет открытие страницы Toasts:
+    - навигацию с главной страницы;
+    - загрузку страницы и видимость ключевых элементов;
+    - корректность URL;
+    - начальные значения счётчика и поля ввода.
+    """
+    user = User(page)
 
-    # 2. Проверка заголовка и описания
-    assert page.locator(elms.PAGE_HEADER).is_visible(), "Заголовок не виден"
-    assert page.locator(elms.PAGE_DESCRIPTION).is_visible(), "Описание не видно"
+    # --- Шаг 1: Переход на главную страницу ---
+    with allure.step("Переход на главную страницу приложения"):
+        user.open_page(MainPage.url)
+        user.wait_sec(1)
 
-    # 3. Проверка начального состояния
-    initial_count = page.text_content(elms.TOAST_COUNT)
-    assert initial_count == "Toasts shown: 0", f"Некорректный начальный счётчик: {initial_count}"
+    # --- Шаг 2: Переход на страницу Toasts ---
+    with allure.step("Клик по ссылке для перехода на страницу Toasts"):
+        user.click_element(MainPageElms.LINK_TOASTS)
+        page.wait_for_load_state("networkidle")
 
-    # 4. Проверка поля длительности
-    duration_value = page.locator(elms.DURATION_INPUT).get_attribute("value")
-    assert duration_value == "3000", f"Значение длительности по умолчанию некорректно: {duration_value}"
+    # --- Шаг 3: Инициализация локаторов элементов страницы ---
+    with allure.step("Локализация ключевых элементов страницы Toasts"):
+        elms = ToastsPageElms()
 
-    # 5. Сценарий: Показать тост успеха
-    page.click(elms.SUCCESS_TOAST_BUTTON)
-    page.wait_for_timeout(1000)  # Ждём появления тоста
+        header_locator = page.locator(elms.HEADER)
+        description_locator = page.locator(elms.DESCRIPTION)
+        duration_input_locator = page.locator(elms.DURATION_INPUT)
+        success_toast_button_locator = page.locator(elms.SUCCESS_TOAST_BUTTON)
+        error_toast_button_locator = page.locator(elms.ERROR_TOAST_BUTTON)
+        info_toast_button_locator = page.locator(elms.INFO_TOAST_BUTTON)
+        toast_count_locator = page.locator(elms.TOAST_COUNT)
+        skip_link_locator = page.locator(elms.SKIP_LINK)
+        home_link_locator = page.locator(elms.HOME_LINK)
+        footer_locator = page.locator(elms.PAGE_FOOTER)
 
-    success_toast = page.locator("//div[contains(@class, 'toast-success')]")
-    assert success_toast.is_visible(), "Тост успеха не отображается"
-    success_message = success_toast.locator(elms.TOAST_MESSAGE).text_content()
-    assert success_message == "Saved successfully", f"Сообщение тоста успеха некорректно: {success_message}"
+        # Контейнер #toasts нужен только для диагностики, не для ассертов
+        toasts_container_locator = page.locator(elms.TOASTS_CONTAINER)
 
-    # Обновляем счётчик
-    new_count = page.text_content(elms.TOAST_COUNT)
-    assert new_count == "Toasts shown: 1", f"Счётчик не обновился: {new_count}"
+    # --- Шаг 4: Валидация URL и видимых элементов ---
+    with allure.step("Проверка корректности URL и видимости интерактивных элементов"):
+        assert "/toasts" in page.url, f"Ожидался URL с '/toasts', но получен: {page.url}"
 
-    # 6. Сценарий: Показать тост ошибки
-    page.click(elms.ERROR_TOAST_BUTTON)
-    page.wait_for_timeout(1000)
+        # Проверяем только то, что реально видно пользователю сразу
+        assert header_locator.is_visible(), "Заголовок страницы не отображается"
+        assert description_locator.is_visible(), "Описание страницы не видно"
+        assert duration_input_locator.is_visible(), "Поле ввода длительности не найдено"
+        assert success_toast_button_locator.is_visible(), "Кнопка 'Success Toast' не найдена"
+        assert error_toast_button_locator.is_visible(), "Кнопка 'Error Toast' не найдена"
+        assert info_toast_button_locator.is_visible(), "Кнопка 'Info Toast' не найдена"
+        assert toast_count_locator.is_visible(), "Счётчик тостов не найден"
+        assert skip_link_locator.is_visible(), "Элемент skip-link не найден"
+        assert home_link_locator.is_visible(), "Элемент home-link не найден"
+        assert footer_locator.is_visible(), "Футер страницы не найден"
 
-    error_toast = page.locator("//div[contains(@class, 'toast-error')]")
-    assert error_toast.is_visible(), "Тост ошибки не отображается"
-    error_message = error_toast.locator(elms.TOAST_MESSAGE).text_content()
-    assert error_message == "Something went wrong", f"Сообщение тоста ошибки некорректно: {error_message}"
+        # ДИАГНОСТИКА: Проверяем наличие контейнера в DOM без падения теста
+        count = toasts_container_locator.count()
+        is_visible = toasts_container_locator.is_visible()
 
-    final_count = page.text_content(elms.TOAST_COUNT)
-    assert final_count == "Toasts shown: 2", f"Финальный счётчик некорректен: {final_count}"
+        # Логируем состояние, но НЕ делаем assert is_visible()
+        # Контейнер может быть пустым и скрытым до первого тоста - это нормально
+        print(f"📐 Контейнер #toasts найден в DOM: {count > 0}")
+        print(f"👀 Контейнер #toasts виден: {is_visible}")
+        if not is_visible and count > 0:
+            print("⚠️ Контейнер существует, но не виден (ожидаемое поведение для пустой страницы)")
 
-    # 7. Сценарий: Закрыть тост
-    close_button = error_toast.locator(elms.TOAST_CLOSE_BUTTON)
-    close_button.click()
-    page.wait_for_timeout(500)
-    assert not error_toast.is_visible(), "Тост не закрылся после клика"
+    # --- Шаг 5: Проверка начального состояния элементов ---
+    with allure.step("Проверка начального состояния элементов"):
+        initial_count_text = toast_count_locator.text_content()
+        assert initial_count_text == "Toasts shown: 0", f"Некорректный начальный счётчик: {initial_count_text}"
 
-    # 8. Сценарий: Изменить длительность и показать инфо‑тост
-    page.fill(elms.DURATION_INPUT, "1000")  # Устанавливаем короткую длительность
-    page.click(elms.INFO_TOAST_BUTTON)
-    page.wait_for_timeout(2000)  # Ждём исчезновения тоста
+        duration_value = duration_input_locator.get_attribute("value")
+        assert duration_value == "3000", f"Значение длительности по умолчанию некорректно: {duration_value}"
 
-    info_toast = page.locator("//div[contains(@class, 'toast-info')]")
-    assert info_toast.is_visible(), "Инфо‑тост не отображается"
-    info_message = info_toast.locator(elms.TOAST_MESSAGE).text_content()
-    assert info_message == "Here is some information", f"Сообщение инфо‑тоста некорректно: {info_message}"
+    # --- Шаг 6: Фиксация результатов в отчёте Allure ---
+    with allure.step("Фиксация результатов проверки базовых элементов"):
+        allure.attach(
+            f"URL страницы: {page.url}\n"
+            f"Заголовок: {header_locator.inner_text()}\n"
+            f"Описание: {description_locator.inner_text()}\n"
+            f"Счётчик тостов: {initial_count_text}\n"
+            f"Значение длительности: {duration_value}\n"
+            f"Поле длительности: {'найдено' if duration_input_locator.is_visible() else 'не найдено'}\n"
+            f"Кнопка Success: {'найдена' if success_toast_button_locator.is_visible() else 'не найдена'}\n"
+            f"Кнопка Error: {'найдена' if error_toast_button_locator.is_visible() else 'не найдена'}\n"
+            f"Кнопка Info: {'найдена' if info_toast_button_locator.is_visible() else 'не найдена'}\n"
+            f"Контейнер #toasts в DOM: {'ДА' if count > 0 else 'НЕТ'}\n"
+            f"Skip-link: {'найден' if skip_link_locator.is_visible() else 'не найден'}\n"
+            f"Home-link: {'найден' if home_link_locator.is_visible() else 'не найден'}\n"
+            f"Футер: {'найден' if footer_locator.is_visible() else 'не найден'}",
+            name="Детали проверки базовых элементов Toasts Page",
+            attachment_type=allure.attachment_type.TEXT
+        )
 
-    # 9. Фиксация результата
-    allure.attach(
-        f"Начальный счётчик: {initial_count}\n"
-        f"После тоста успеха: {new_count}\n"
-        f"После тоста ошибки: {final_count}\n"
-        f"Тосты корректно отображаются и закрываются\n"
-        f"Длительность настраивается: {page.locator(elms.DURATION_INPUT).get_attribute('value')}",
-        name="Детали проверки Toasts",
-        attachment_type=allure.attachment_type.TEXT
-    )
+    # --- Шаг 7: Создание скриншота и прикрепление к отчёту ---
+    with allure.step("Создание скриншота страницы"):
+        screenshot_path = "./screenshots/toasts_page_open.png"
+        page.screenshot(path=screenshot_path)
+        allure.attach.file(
+            screenshot_path,
+            name="Toasts Page Open Screenshot",
+            attachment_type=allure.attachment_type.PNG
+        )
 
-    page.screenshot(path="./screenshots/toasts_page.png")
-    allure.attach.file(
-        "./screenshots/toasts_page.png",
-        name="Toasts Page Screenshot",
-        attachment_type=allure.attachment_type.PNG
-    )
+    # --- Шаг 8: Финальная фиксация успешного прохождения теста ---
+    with allure.step("Тест завершён успешно: все базовые проверки пройдены"):
+        allure.attach(
+            "✓ Страница Toasts загружена корректно\n"
+            "✓ URL соответствует ожидаемому (/toasts)\n"
+            "✓ Заголовок, описание и кнопки видны\n"
+            "✓ Счётчик тостов и поле длительности имеют корректные начальные значения\n"
+            "✓ Вспомогательные элементы (skip-link, home-link, footer) присутствуют\n"
+            "⚠️ Контейнер #toasts (для отображения тостов) пуст и может быть скрыт — это ожидаемое поведение при открытии страницы.",
+            name="Итог проверки открытия страницы Toasts",
+            attachment_type=allure.attachment_type.TEXT
+        )
+
+    # --- Отладочные принты (только для локального запуска) ---
+    if not os.environ.get('CI'):
+        print(f"\n✅ Страница Toasts успешно загружена")
+        print(f"📍 URL: {page.url}")
+        print(f"📄 Заголовок: {header_locator.inner_text()}")
+        print(f"📝 Описание: {description_locator.inner_text()}")
+        print(f"📊 Счётчик тостов: {initial_count_text}")
+        print(f"⏱️ Длительность по умолчанию: {duration_value}")
+        print(f"📸 Скриншот сохранён: {screenshot_path}")
+        print("✅ Все базовые проверки пройдены")

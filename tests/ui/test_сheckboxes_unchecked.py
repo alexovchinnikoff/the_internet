@@ -1,6 +1,5 @@
 # tests/ui/test_checkboxes_unchecked.py
-
-import pytest, time
+import allure
 from playwright.sync_api import Page, expect
 from base.user_client import User
 from pages.main_page import MainPage, MainPageElms

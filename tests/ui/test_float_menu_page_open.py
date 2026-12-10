@@ -1,13 +1,26 @@
 # tests/ui/test_float_menu_page_open.py
 import allure
 from playwright.sync_api import Page
+from base.user_client import User
+from pages.main_page import MainPage, MainPageElms
 from pages.float_menu_page import FloatMenuPageElms, FloatMenuPage
 
 @allure.feature("Floating Menu")
 @allure.story("Проверка плавающего меню и его ссылок")
 @allure.title("Тест: Структура и видимость плавающего меню")
 def test_floating_menu_structure_and_links(page: Page):
-    elms = FloatMenuPageElms()
+    user = User(page)
+
+    with allure.step("1. Открытие главной страницы"):
+        user.open_page(MainPage.url)
+        user.wait_sec(1)
+
+    with allure.step("2. Переход на страницу A/B теста"):
+        user.click_element(MainPageElms.LINK_FLOATMENU)
+        user.wait_sec(1)
+
+    with allure.step("3. Локализация элементов на странице A/B теста"):
+        elms = FloatMenuPageElms()
 
     # 1. Переход на страницу
     page.goto(FloatMenuPage.url)
@@ -39,6 +52,12 @@ def test_floating_menu_structure_and_links(page: Page):
     assert page.locator(elms.NEWS_LINK_IN_MENU).is_visible(), "Ссылка 'News' не видна"
     assert page.locator(elms.CONTACT_LINK_IN_MENU).is_visible(), "Ссылка 'Contact' не видна"
     assert page.locator(elms.ABOUT_LINK_IN_MENU).is_visible(), "Ссылка 'About' не видна"
+
+    with allure.step("4. Валидация URL и контента"):
+        assert "/abtest" in page.url, "Неверный URL: страница не перешла на /abtest"
+
+        header_text = header_locator.inner_text()
+        text_text = text_locator.inner_text()
 
     # 6. Фиксация результата
     allure.attach(

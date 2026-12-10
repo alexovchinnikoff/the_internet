@@ -1,6 +1,8 @@
 # tests/ui/test_shift_cont_page_open.py
 import allure
 from playwright.sync_api import Page
+from base.user_client import User
+from pages.main_page import MainPage, MainPageElms
 from pages.shift_cont_page import ShiftContPageElms
 
 
@@ -8,7 +10,18 @@ from pages.shift_cont_page import ShiftContPageElms
 @allure.story("Проверка навигации по примерам сдвига контента")
 @allure.title("Тест: Структура страницы Shifting Content и валидация ссылок")
 def test_shifting_content_structure(page: Page):
-    elms = ShiftContPageElms()
+    user = User(page)
+
+    with allure.step("1. Открытие главной страницы"):
+        user.open_page(MainPage.url)
+        user.wait_sec(1)
+
+    with allure.step("2. Переход на страницу A/B теста"):
+        user.click_element(MainPageElms.LINK_SHIFTCONT)
+        user.wait_sec(1)
+
+    with allure.step("3. Локализация элементов на странице A/B теста"):
+        elms = ShiftContPageElms()
 
     # 1. Переход на страницу
     page.goto("https://the-internet.herokuapp.com/shifting_content")
@@ -55,6 +68,12 @@ def test_shifting_content_structure(page: Page):
 
     page.go_back()
     page.wait_for_load_state("networkidle")
+
+    with allure.step("4. Валидация URL и контента"):
+        assert "/abtest" in page.url, "Неверный URL: страница не перешла на /abtest"
+
+        header_text = header_locator.inner_text()
+        text_text = text_locator.inner_text()
 
     # 7. Фиксация результата
     allure.attach(

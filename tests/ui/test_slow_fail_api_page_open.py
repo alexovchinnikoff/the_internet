@@ -1,13 +1,26 @@
 # tests/ui/test_slow_fail_api_page_open.py
 import allure
 from playwright.sync_api import Page
+from base.user_client import User
+from pages.main_page import MainPage, MainPageElms
 from pages.slow_fail_api_page import SlowFailApiPageElms
 
 @allure.feature("Slow & Failing API")
 @allure.story("Проверка поведения при вызове медленного и нестабильного API")
 @allure.title("Тест: Вызов API с задержками и обработкой ошибок")
 def test_slow_api_behavior(page: Page):
-    elms = SlowFailApiPageElms()
+    user = User(page)
+
+    with allure.step("1. Открытие главной страницы"):
+        user.open_page(MainPage.url)
+        user.wait_sec(1)
+
+    with allure.step("2. Переход на страницу A/B теста"):
+        user.click_element(MainPageElms.LINK_SLOWFAIL)
+        user.wait_sec(1)
+
+    with allure.step("3. Локализация элементов на странице A/B теста"):
+        elms = SlowFailApiPageElms()
 
     # 1. Переход на страницу
     page.goto("https://the-internet.herokuapp.com/slow_api")
@@ -52,6 +65,12 @@ def test_slow_api_behavior(page: Page):
     # Ожидаем минимум 1 попытку, максимум 3 (если сработал retry)
     assert attempts_count >= 1, f"Список попыток пуст: {attempts_count}"
     assert attempts_count <= 3, f"Слишком много попыток: {attempts_count}"
+
+    with allure.step("4. Валидация URL и контента"):
+        assert "/abtest" in page.url, "Неверный URL: страница не перешла на /abtest"
+
+        header_text = header_locator.inner_text()
+        text_text = text_locator.inner_text()
 
     # 8. Фиксация результата
     allure.attach(

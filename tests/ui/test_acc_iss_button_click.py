@@ -40,7 +40,7 @@ def test_acc_iss_button_click(page: Page):
     with allure.step("5. Локализовать элементы FIXED‑версии страницы для проверки"):
         elms = AccIssPageElms()
         header_locator = page.locator(elms.HEADER)
-        text_locator = page.locator(elms.TEXT_FIXED)
+        text_locator = page.locator(elms.DESCRIPTION_FIXED)
         fp_link_locator = page.locator(elms.HREF_FIXED)
         table_locator = page.locator(elms.TABLE)
         img_locator = page.locator(elms.IMAGE_FIXED)

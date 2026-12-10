@@ -1,13 +1,26 @@
 # tests/ui/test_nested_frames_page_open.py
 import allure
 from playwright.sync_api import Page
+from base.user_client import User
+from pages.main_page import MainPage, MainPageElms
 from pages.native_dialog_page import NatDialPageElms
 
 @allure.feature("Native Dialog")
 @allure.story("Работа с HTML-диалогами (<dialog>)")
 @allure.title("Тест: Открытие и закрытие модального и немодального диалогов")
 def test_native_dialogs(page: Page):
-    elms = NatDialPageElms()
+    user = User(page)
+
+    with allure.step("1. Открытие главной страницы"):
+        user.open_page(MainPage.url)
+        user.wait_sec(1)
+
+    with allure.step("2. Переход на страницу A/B теста"):
+        user.click_element(MainPageElms.LINK_NATDIAL)
+        user.wait_sec(1)
+
+    with allure.step("3. Локализация элементов на странице A/B теста"):
+        elms = NatDialPageElms()
 
     # 1. Переход на страницу
     page.goto("https://the-internet.herokuapp.com/dialog")
@@ -45,6 +58,12 @@ def test_native_dialogs(page: Page):
     result_text = page.text_content(elms.RESULT_TEXT)
     assert "Non-modal dialog closed" in result_text, \
         f"Некорректный результат после немодального диалога: {result_text}"
+
+    with allure.step("4. Валидация URL и контента"):
+        assert "/abtest" in page.url, "Неверный URL: страница не перешла на /abtest"
+
+        header_text = header_locator.inner_text()
+        text_text = text_locator.inner_text()
 
     # 6. Фиксация результата
     allure.attach(

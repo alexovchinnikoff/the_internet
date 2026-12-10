@@ -17,18 +17,15 @@ from pages.disapp_elms_page import DisAppElmsPageElms
 )
 @allure.severity(allure.severity_level.CRITICAL)
 def test_disapp_elms_home_click(page: Page):
-    # Инициализация объекта User
     user = User(page)
 
     with allure.step("1. Открытие главной страницы"):
         user.open_page(MainPage.url)
-        page.wait_for_load_state("networkidle")  # Ждём завершения сетевых запросов
-        page.wait_for_selector(MainPageElms.LINK_DISAPPELMS)  # Ждём появления ссылки для перехода
+        user.wait_sec(1)
 
-    with allure.step("2. Переход на страницу DisApp Elms"):
+    with allure.step("2. Переход на страницу A/B теста"):
         user.click_element(MainPageElms.LINK_DISAPPELMS)
-        page.wait_for_load_state("networkidle")  # Ждём загрузки новой страницы
-        page.wait_for_selector(DisAppElmsPageElms.HREF_HOME)  # Ждём появления ссылки 'Home'
+        user.wait_sec(1)
 
     with allure.step("3. Клик по ссылке 'Home' на странице DisApp Elms"):
         elms = DisAppElmsPageElms()

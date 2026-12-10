@@ -18,23 +18,20 @@ from pages.dyna_cont_page import DynaContPageElms
 )
 @allure.severity(allure.severity_level.CRITICAL)
 def test_dyna_cont_page_open(page: Page):
-    # Инициализация объекта User
     user = User(page)
 
-    with allure.step("1. Открытие главной страницы и подготовка к переходу"):
+    with allure.step("1. Открытие главной страницы"):
         user.open_page(MainPage.url)
-        page.wait_for_load_state("networkidle")
-        page.wait_for_selector(MainPageElms.LINK_DYNACONT)
+        user.wait_sec(1)
 
-    with allure.step("2. Переход на страницу Dynamic Content"):
+    with allure.step("2. Переход на страницу A/B теста"):
         user.click_element(MainPageElms.LINK_DYNACONT)
-        page.wait_for_load_state("networkidle")
-        page.wait_for_selector(DynaContPageElms.PAGE_HEADER)
+        user.wait_sec(1)
 
-    with allure.step("3. Локализация элементов страницы"):
+    with allure.step("3. Локализация элементов на странице A/B теста"):
         elms = DynaContPageElms()
-        page_header = page.locator(elms.PAGE_HEADER)
-        page_text = page.locator(elms.PAGE_TEXT)
+        page_header = page.locator(elms.HEADER)
+        page_text = page.locator(elms.DESCRIPTION)
         page_images = page.locator(elms.PAGE_IMAGES)
         text = page.locator(elms.TEXT)
         make_static = page.locator(elms.MAKE_STATIC)
@@ -50,6 +47,12 @@ def test_dyna_cont_page_open(page: Page):
     with allure.step("6. Проверка количества изображений и подписей"):
         assert page_images.count() == 3, f"Количество изображений не соответствует ожидаемому. Ожидалось 3, найдено: {page_images.count()}"
         assert text.count() == 3, f"Количество подписей не соответствует ожидаемому. Ожидалось 3, найдено: {text.count()}"
+
+    with allure.step("4. Валидация URL и контента"):
+        assert "/abtest" in page.url, "Неверный URL: страница не перешла на /abtest"
+
+        header_text = header_locator.inner_text()
+        text_text = text_locator.inner_text()
 
     with allure.step("7. Фиксация результата (скриншот)"):
         # Используем относительный путь для переносимости теста

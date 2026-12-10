@@ -18,18 +18,17 @@ from pages.drag_drop_page import DragNDropPageElms
 )
 @allure.severity(allure.severity_level.CRITICAL)
 def test_drag_drop_move_a(page: Page):
-    # Инициализация объекта User
     user = User(page)
 
-    with allure.step("1. Открытие главной страницы и переход на Drag and Drop"):
+    with allure.step("1. Открытие главной страницы"):
         user.open_page(MainPage.url)
-        page.wait_for_load_state("networkidle")
+        user.wait_sec(1)
 
+    with allure.step("2. Переход на страницу A/B теста"):
         user.click_element(MainPageElms.LINK_DRAGNDROP)
-        page.wait_for_load_state("networkidle")
-        page.wait_for_selector(DragNDropPageElms.HEADER)
+        user.wait_sec(1)
 
-    with allure.step("2. Локализация элементов и проверка начального состояния"):
+    with allure.step("3. Локализация элементов на странице A/B теста"):
         elms = DragNDropPageElms()
         page_header = page.locator(elms.HEADER)
         obj_a = page.locator(elms.OBJECT_LEFT)

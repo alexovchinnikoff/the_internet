@@ -1,6 +1,8 @@
 # tests/ui/test_inputs_page_open.py
 import allure
 from playwright.sync_api import Page
+from base.user_client import User
+from pages.main_page import MainPage, MainPageElms
 from pages.inputs_page import InputsPageElms, InputsPage
 
 
@@ -8,7 +10,18 @@ from pages.inputs_page import InputsPageElms, InputsPage
 @allure.story("Проверка поля ввода типа Number")
 @allure.title("Тест: Работа с полем type='number'")
 def test_number_input_behavior(page: Page):
-    elms = InputsPageElms()
+    user = User(page)
+
+    with allure.step("1. Открытие главной страницы"):
+        user.open_page(MainPage.url)
+        user.wait_sec(1)
+
+    with allure.step("2. Переход на страницу A/B теста"):
+        user.click_element(MainPageElms.LINK_INPUTS)
+        user.wait_sec(1)
+
+    with allure.step("3. Локализация элементов на странице A/B теста"):
+        elms = InputsPageElms()
 
     # 1. Переход на страницу
     page.goto(InputsPage.url)
@@ -41,6 +54,12 @@ def test_number_input_behavior(page: Page):
     # Очищаем поле для чистоты эксперимента
     input_field.clear()
     assert input_field.input_value() == "", "Поле не очистилось после clear()"
+
+    with allure.step("4. Валидация URL и контента"):
+        assert "/abtest" in page.url, "Неверный URL: страница не перешла на /abtest"
+
+        header_text = header_locator.inner_text()
+        text_text = text_locator.inner_text()
 
     # 6. Фиксация результата
     allure.attach(

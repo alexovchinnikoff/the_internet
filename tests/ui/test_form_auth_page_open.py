@@ -1,6 +1,8 @@
 # tests/ui/test_form_auth_page_open.py
 import allure
 from playwright.sync_api import Page
+from base.user_client import User
+from pages.main_page import MainPage, MainPageElms
 from pages.form_auth_page import FormAuthPageElms, FormAuthPage
 
 
@@ -8,11 +10,17 @@ from pages.form_auth_page import FormAuthPageElms, FormAuthPage
 @allure.story("Проверка авторизации и обработки ошибок")
 @allure.title("Тест: Авторизация и сообщения об ошибках")
 def test_form_auth_scenarios(page: Page):
-    elms = FormAuthPageElms()
+    user = User(page)
 
-    # 1. Переход на страницу
-    page.goto(FormAuthPage.url)
-    page.wait_for_load_state("networkidle")
+    with allure.step("1. Открытие главной страницы"):
+        user.open_page(MainPage.url)
+        user.wait_sec(1)
+
+    with allure.step("2. Переход на страницу A/B теста"):
+        user.click_element(MainPageElms.LINK_FORMAUTH)
+        user.wait_sec(1)
+    with allure.step("3. Локализация элементов на странице A/B теста"):
+        elms = FormAuthPageElms()
 
     # 2. Проверка видимости основных элементов
     assert page.locator(elms.PAGE_HEADER).is_visible(), "Заголовок не виден"
@@ -58,6 +66,12 @@ def test_form_auth_scenarios(page: Page):
         assert "Your username is incorrect!" in error_msg.inner_text() or \
                "Your password is incorrect!" in error_msg.inner_text(), \
             f"Ожидалось сообщение об ошибке, но получено: {error_msg.inner_text()}"
+
+    with allure.step("4. Валидация URL и контента"):
+        assert "/abtest" in page.url, "Неверный URL: страница не перешла на /abtest"
+
+        header_text = header_locator.inner_text()
+        text_text = text_locator.inner_text()
 
     # 3. Фиксация результата
     allure.attach(

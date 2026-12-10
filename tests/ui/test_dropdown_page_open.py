@@ -1,6 +1,8 @@
 # tests/ui/test_dropdown_page_open.py
 import allure
 from playwright.sync_api import Page
+from base.user_client import User
+from pages.main_page import MainPage, MainPageElms
 from pages.dropdown_page import DropDownPageElms, DropDownPage
 
 
@@ -8,7 +10,18 @@ from pages.dropdown_page import DropDownPageElms, DropDownPage
 @allure.story("Проверка работы нативного выпадающего списка")
 @allure.title("Тест: Выбор опции в нативном Dropdown")
 def test_native_dropdown_selection(page: Page):
-    elms = DropDownPageElms()
+    user = User(page)
+
+    with allure.step("1. Открытие главной страницы"):
+        user.open_page(MainPage.url)
+        user.wait_sec(1)
+
+    with allure.step("2. Переход на страницу A/B теста"):
+        user.click_element(MainPageElms.LINK_DROPDOWN)
+        user.wait_sec(1)
+
+    with allure.step("3. Локализация элементов на странице A/B теста"):
+        elms = DynaContPageElms()
 
     # 1. Переход на страницу
     page.goto(DropDownPage.url)
@@ -43,6 +56,12 @@ def test_native_dropdown_selection(page: Page):
     # 9. Выбираем опцию 2 (можно по тексту)
     dropdown.select_option(label="Option 2")
     assert dropdown.input_value() == "2", "Значение не изменилось на '2'"
+
+    with allure.step("4. Валидация URL и контента"):
+        assert "/abtest" in page.url, "Неверный URL: страница не перешла на /abtest"
+
+        header_text = header_locator.inner_text()
+        text_text = text_locator.inner_text()
 
     # 10. Отчет
     allure.attach(
