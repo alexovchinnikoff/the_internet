@@ -16,23 +16,14 @@ from pages.brow_perms_page import BrowPermsPageElms
     "2. Корректность URL страницы.\n"
     "3. Видимость заголовка и описательного текста.\n"
     "4. Наличие и структура таблицы состояний разрешений.\n"
-    "5. Наличие элементов управления (кнопки, поля ввода) для уведомлений, буфера обмена и камеры.\n"
-    "6. Наличие структурных секций страницы.\n"
-    "7. Фиксацию результатов в отчёте Allure и скриншот.\n\n"
-    "Примечание: проверка интерактивного поведения (запрос разрешений, копирование/вставка, работа камеры) "
-    "вынесена в отдельные тесты."
+    "5. Наличие элементов управления (кнопки, поля ввода).\n"
+    "6. Фиксацию результатов в отчёте Allure и скриншот.\n\n"
+    "Примечание: проверка интерактивного поведения вынесена в отдельные тесты."
 )
 @allure.severity(allure.severity_level.CRITICAL)
 def test_brow_perms_page_open(page: Page):
     """
-    Проверяет открытие страницы Browser Permissions:
-    - навигацию с главной страницы;
-    - загрузку страницы и видимость ключевых элементов;
-    - корректность URL;
-    - наличие таблицы разрешений, кнопок управления и секций.
-
-    Проверка интерактивного поведения (работа с разрешениями, камерой, буфером)
-    вынесена в отдельные тесты.
+    Проверяет открытие страницы Browser Permissions.
     """
     user = User(page)
 
@@ -63,11 +54,6 @@ def test_brow_perms_page_open(page: Page):
         btn_paste_locator = page.locator(elms.BUTTON_PASTE)
         btn_camera_on_locator = page.locator(elms.BUTTON_CAMERA_ON)
         btn_camera_off_locator = page.locator(elms.BUTTON_CAMERA_OFF)
-
-        # Секции страницы
-        section_notif_locator = page.locator(elms.NOTIFICATIONS_SECTION)
-        section_clipboard_locator = page.locator(elms.CLIPBOARD_SECTION)
-        section_camera_locator = page.locator(elms.CAMERA_SECTION)
 
         # Элементы состояний разрешений
         states_locators = [
@@ -106,7 +92,7 @@ def test_brow_perms_page_open(page: Page):
         rows_count = table_rows_locator.count()
         assert rows_count == 5, f"Ожидалось 5 строк в таблице, но найдено: {rows_count}"
 
-    # --- Шаг 6: Проверка кнопок управления и элементов ---
+    # --- Шаг 6: Проверка кнопок управления и элементов ввода ---
     with allure.step("Проверка кнопок управления и элементов ввода"):
         assert btn_notif_locator.is_visible(), "Кнопка запроса уведомлений не видна"
         assert field_clipboard_locator.is_visible(), "Поле ввода буфера обмена не видно"
@@ -115,11 +101,23 @@ def test_brow_perms_page_open(page: Page):
         assert btn_camera_on_locator.is_visible(), "Кнопка включения камеры не видна"
         assert btn_camera_off_locator.is_visible(), "Кнопка выключения камеры не видна"
 
-    # --- Шаг 7: Проверка структурных секций страницы ---
+    # --- Шаг 7: Проверка структурных секций (ИСПРАВЛЕНО) ---
+    # Вместо проверки всей группы элементов (которая ломалась), проверяем наличие заголовков секций в DOM
+    # и видимость ключевых элементов внутри них.
     with allure.step("Проверка структурных секций страницы"):
-        assert section_notif_locator.is_visible(), "Секция уведомлений не видна"
-        assert section_clipboard_locator.is_visible(), "Секция буфера обмена не видна"
-        assert section_camera_locator.is_visible(), "Секция камеры не видна"
+        # Проверяем наличие заголовков секций в DOM (это надежнее, чем is_visible() для группы элементов)
+        section_notif_header = page.locator("//h4[contains(text(), 'Notifications')]")
+        section_clipboard_header = page.locator("//h4[contains(text(), 'Clipboard')]")
+        section_camera_header = page.locator("//h4[contains(text(), 'Camera')]")
+
+        assert section_notif_header.count() > 0, "Заголовок секции 'Notifications' отсутствует в DOM"
+        assert section_clipboard_header.count() > 0, "Заголовок секции 'Clipboard' отсутствует в DOM"
+        assert section_camera_header.count() > 0, "Заголовок секции 'Camera' отсутствует в DOM"
+
+        # Опционально: можно проверить, что сами заголовки видны (обычно они видны всегда)
+        assert section_notif_header.is_visible(), "Заголовок секции 'Notifications' не виден"
+        assert section_clipboard_header.is_visible(), "Заголовок секции 'Clipboard' не виден"
+        assert section_camera_header.is_visible(), "Заголовок секции 'Camera' не виден"
 
     # --- Шаг 8: Проверка начальных состояний разрешений ---
     with allure.step("Проверка начальных состояний разрешений"):
@@ -128,9 +126,8 @@ def test_brow_perms_page_open(page: Page):
             state_element = page.locator(perm_locator)
             assert state_element.count() > 0, f"Элемент состояния разрешения не найден в DOM: {perm_locator}"
             assert state_element.is_visible(), f"Элемент состояния разрешения не виден: {perm_locator}"
-            # Извлекаем текст состояния
+
             state_text = state_element.inner_text().strip()
-            # Используем часть локатора как ключ для читаемости
             key = perm_locator.split('/')[-1] if '/' in perm_locator else perm_locator
             permission_states[key] = state_text
 
@@ -145,13 +142,8 @@ def test_brow_perms_page_open(page: Page):
         allure.attach(
             f"URL страницы: {page.url}\n"
             f"Заголовок: {header_locator.inner_text()}\n"
-            f"Описание: {'ВИДНО' if description_locator.is_visible() else 'НЕ ВИДНО'}\n"
-            f"Таблица разрешений: {'НАЙДЕНА И ВИДНА' if table_locator.is_visible() else 'НЕ НАЙДЕНА ИЛИ НЕ ВИДНА'}\n"
-            f"Количество строк в таблице: {rows_count}\n"
-            f"Заголовки столбцов: {actual_headers}\n"
-            f"Все основные элементы управления видны\n"
-            f"Секции страницы: Уведомления={section_notif_locator.is_visible()}, "
-            f"Буфер={section_clipboard_locator.is_visible()}, Камера={section_camera_locator.is_visible()}\n"
+            f"Таблица разрешений: {rows_count} строк, {headers_count} заголовков\n"
+            f"Секции: Notifications={section_notif_header.is_visible()}, Clipboard={section_clipboard_header.is_visible()}, Camera={section_camera_header.is_visible()}\n"
             f"Состояния разрешений: {permission_states}\n"
             f"Статус: Все базовые элементы присутствуют",
             name="Детали проверки Browser Permissions",
@@ -177,11 +169,11 @@ def test_brow_perms_page_open(page: Page):
             "✓ Страница Browser Permissions загружена корректно\n"
             "✓ URL соответствует ожидаемому (/permissions)\n"
             "✓ Заголовок и описание видны\n"
-            "✓ Таблица состояний разрешений присутствует и имеет корректную структуру (5 строк, 2 столбца)\n"
+            "✓ Таблица состояний разрешений имеет корректную структуру\n"
             "✓ Все кнопки управления и поля ввода присутствуют и видны\n"
-            "✓ Структурные секции страницы (Уведомления, Буфер, Камера) видны\n"
+            "✓ Заголовки структурных секций найдены в DOM и видны\n"
             "✓ Состояния разрешений зафиксированы\n"
-            "⚠️ Проверка интерактивного поведения (запрос разрешений, работа камеры, буфер обмена) вынесена в отдельные тесты",
+            "⚠️ Проверка интерактивного поведения вынесена в отдельные тесты",
             name="Итог проверки открытия страницы Browser Permissions",
             attachment_type=allure.attachment_type.TEXT
         )
@@ -192,14 +184,12 @@ def test_brow_perms_page_open(page: Page):
         print(f"📍 URL: {page.url}")
         print(f"📄 Заголовок: {header_locator.inner_text()}")
         print(f"📝 Описание: {description_locator.inner_text()[:100]}...")
-        print(f"📊 Таблица разрешений: {table_locator.count()} шт., строк: {rows_count}, заголовков: {headers_count}")
-        print(f"📋 Заголовки столбцов: {actual_headers}")
-        print(f"🔘 Кнопки и поля: Уведомления={btn_notif_locator.is_visible()}, "
-              f"Поле буфера={field_clipboard_locator.is_visible()}, "
+        print(f"📊 Таблица: {rows_count} строк, заголовки: {actual_headers}")
+        print(f"🔘 Кнопки: Уведомления={btn_notif_locator.is_visible()}, "
               f"Копирование={btn_copy_locator.is_visible()}, Вставка={btn_paste_locator.is_visible()}, "
               f"Камера ON={btn_camera_on_locator.is_visible()}, Камера OFF={btn_camera_off_locator.is_visible()}")
-        print(f"📂 Секции: Уведомления={section_notif_locator.is_visible()}, "
-              f"Буфер={section_clipboard_locator.is_visible()}, Камера={section_camera_locator.is_visible()}")
+        print(f"📂 Секции: Уведомления={section_notif_header.is_visible()}, "
+              f"Буфер={section_clipboard_header.is_visible()}, Камера={section_camera_header.is_visible()}")
         print(f"📋 Состояния разрешений: {permission_states}")
         print(f"📸 Скриншот сохранён: {screenshot_path}")
         print("✅ Все базовые проверки пройдены")

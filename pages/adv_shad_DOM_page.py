@@ -18,8 +18,8 @@ class AdvShadDOMPageElms:
     FIELD = "//input[@id='closed-input']"
 
     # Слоты: ищем контент, а не тег <slot>
-    SLOT_TITLE_CONTENT = "//strong[contains(text(), 'Title from the light DOM')]"  # Заголовок в слоте
-    SLOT_BODY_CONTENT = "//p[contains(text(), 'Body from the light DOM')]"       # Тело в слоте
+    SLOT_TITLE_CONTENT = "//span[@slot='title']"  # Элемент, который подаётся в слот title
+    SLOT_BODY_CONTENT = "//span[@slot='body']"  # Элемент, который подаётся в слот body
 
     # Элементы формы
     FIELD_NAME = "//input[@type='text' and @id='name']"
@@ -32,6 +32,7 @@ class AdvShadDOMPageElms:
     STAR_3 = "//button[@type='button' and @id='star-3']"
     STAR_4 = "//button[@type='button' and @id='star-4']"
     STAR_5 = "//button[@type='button' and @id='star-5']"
+
 
 class AdvShadDOMPage:
     url = "https://the-internet.herokuapp.com/shadowdom_advanced/"

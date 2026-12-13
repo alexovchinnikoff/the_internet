@@ -8,6 +8,7 @@ class MainPageElms:
     LINK_ADDREMOVEELMS = "//a[contains(text(), 'Remove Elements')]"
     LINK_ADVIFR = "//a[contains(text(), 'Advanced Iframes')]"
     LINK_ADVSHADDOM = "//a[contains(text(), 'Advanced Shadow DOM')]"
+    LINK_AUTOCMPLT = "//a[contains(text(), 'Autocomplete')]"
     LINK_BASICAUTH = "//a[contains(text(), 'Basic Auth')]"
     LINK_BROKENIMGS = "//a[contains(text(), 'Broken Images')]"
     LINK_BROWPERMS = "//a[contains(text(), 'Browser Permissions')]"

@@ -1,150 +1,183 @@
 # tests/ui/test_adv_shadDOM_page_open.py
-
+import os
 import allure
 from playwright.sync_api import Page
 from base.user_client import User
 from pages.main_page import MainPage, MainPageElms
-from pages.shad_dom_page import ShadDomPageElms
+from pages.adv_shad_DOM_page import AdvShadDOMPage, AdvShadDOMPageElms
 
-@allure.feature("Shadow DOM")
-@allure.story("Навигация на страницу Shadow DOM и проверка работы с Web Components")
-@allure.title("Тест: Работа с Shadow DOM, слотами и кастомными элементами")
+
+@allure.feature("Advanced Shadow DOM Page")
+@allure.story("Проверка навигации и базовых элементов страницы Advanced Shadow DOM")
+@allure.title("Тест: Открытие страницы Advanced Shadow DOM и валидация контента")
 @allure.description(
-    "Проверяет полный сценарий работы со страницей Shadow DOM:\n"
-    "1. Переход на страницу Shadow DOM.\n"
-    "2. Корректность URL.\n"
-    "3. Видимость заголовка и шаблона.\n"
-    "4. Наличие и количество кастомных элементов.\n"
-    "5. Работу слотов (Light DOM).\n"
-    "6. Доступ к элементам внутри Shadow DOM.\n"
-    "7. Фиксацию результатов в отчёте Allure."
+    "Проверяет базовый сценарий открытия страницы Advanced Shadow DOM:\n"
+    "1. Переход на страницу с главной страницы.\n"
+    "2. Корректность URL страницы.\n"
+    "3. Видимость заголовка и описательного текста.\n"
+    "4. Наличие и базовая структура кастомных элементов (cards).\n"
+    "5. Проверка работы слотов (Light DOM content).\n"
+    "6. Проверка элементов формы и рейтингов.\n"
+    "7. Фиксацию результатов в отчёте Allure и скриншот.\n\n"
+    "Примечание: проверка интерактивного поведения (клики, отправка формы, выбор звёзд) "
+    "вынесена в отдельные тесты."
 )
 @allure.severity(allure.severity_level.CRITICAL)
-def test_shadow_dom_page_open(page: Page):
+def test_adv_shad_dom_page_open(page: Page):
     """
-    Проверяет работу с Shadow DOM и Web Components:
+    Проверяет открытие страницы Advanced Shadow DOM:
     - навигацию с главной страницы;
-    - загрузку контента;
-    - валидацию URL и ключевых элементов;
-    - работу слотов (Light DOM);
-    - доступ к элементам внутри Shadow DOM;
-    - фиксацию результатов в отчёте Allure.
-    """
+    - загрузку страницы и видимость ключевых элементов;
+    - корректность URL;
+    - наличие кастомных элементов, слотов, полей формы и кнопок рейтинга.
 
+    Проверка интерактивного поведения (работа с Shadow DOM через JS, клики)
+    вынесена в отдельные тесты.
+    """
     user = User(page)
 
     # --- Шаг 1: Переход на главную страницу ---
     with allure.step("Переход на главную страницу приложения"):
         user.open_page(MainPage.url)
-        user.wait_sec(1)  # Минимальное ожидание для стабилизации страницы
+        user.wait_sec(1)
 
-    # --- Шаг 2: Переход на страницу Shadow DOM ---
-    with allure.step("Клик по ссылке для перехода на страницу Shadow DOM"):
+    # --- Шаг 2: Переход на страницу Advanced Shadow DOM ---
+    with allure.step("Клик по ссылке для перехода на страницу Advanced Shadow DOM"):
         user.click_element(MainPageElms.LINK_ADVSHADDOM)
-        user.wait_sec(5)  # Увеличенное время для загрузки страницы с Web Components
+        page.wait_for_load_state("networkidle")
 
     # --- Шаг 3: Инициализация локаторов элементов страницы ---
-    with allure.step("Локализация ключевых элементов страницы Shadow DOM"):
-        elms = ShadDomPageElms()
+    with allure.step("Локализация ключевых элементов страницы"):
+        elms = AdvShadDOMPageElms()
 
         header_locator = page.locator(elms.HEADER)
-        template_locator = page.locator(elms.TEMPLATE)
-        custom_elements_locator = page.locator(elms.CUSTOM_ELEMENT)
-        first_slot_locator = page.locator(elms.FIRST_SLOT_CONTENT)
-        second_slot_locator = page.locator(elms.SECOND_SLOT_CONTENT)
-        first_custom_locator = page.locator(elms.FIRST_CUSTOM_ELEMENT)
-        second_custom_locator = page.locator(elms.SECOND_CUSTOM_ELEMENT)
+        description_locator = page.locator(elms.DESCRIPTION)
+
+        # Кастомные элементы (контейнеры)
+        outer_card_locator = page.locator(elms.OUTER_CARD)
+        closed_card_locator = page.locator(elms.CLOSED_CARD)
+        slot_card_locator = page.locator(elms.SLOT_CARD)
+
+        # Элементы внутри слотов (Light DOM)
+        slot_title_locator = page.locator(elms.SLOT_TITLE_CONTENT)
+        slot_body_locator = page.locator(elms.SLOT_BODY_CONTENT)
+
+        # Элементы формы
+        field_name_locator = page.locator(elms.FIELD_NAME)
+        submit_button_locator = page.locator(elms.SUBMIT_BUTTON)
+        form_result_locator = page.locator(elms.FORM_RESULT)
+
+        # Поле ввода в closed shadow root (доступен только через JS/shadowRoot)
+        field_closed_locator = page.locator(elms.FIELD)
+
+        # Элементы рейтинга
+        star_1_locator = page.locator(elms.STAR_1)
+        star_2_locator = page.locator(elms.STAR_2)
+        star_3_locator = page.locator(elms.STAR_3)
+        star_4_locator = page.locator(elms.STAR_4)
+        star_5_locator = page.locator(elms.STAR_5)
 
     # --- Шаг 4: Валидация URL и базовых элементов ---
     with allure.step("Проверка корректности URL и видимости базовых элементов"):
-        # Убеждаемся, что перешли на нужную страницу
+        # Проверяем URL
         assert "/shadowdom_advanced" in page.url, f"Ожидался URL с '/shadowdom_advanced', но получен: {page.url}"
 
-        # Проверяем видимость заголовка и шаблона
-        assert header_locator.is_visible(), "Заголовок страницы не отображается"
-        assert template_locator.is_visible(), "Шаблон не найден в DOM"
+        # Проверяем заголовок
+        assert header_locator.count() > 0, "Заголовок страницы отсутствует в DOM"
+        assert header_locator.is_visible(), "Заголовок страницы не виден"
 
-    # --- Шаг 5: Проверка количества кастомных элементов ---
-    with allure.step("Проверка количества кастомных элементов"):
-        count = custom_elements_locator.count()
-        assert count == 2, f"Ожидается 2 кастомных элемента, найдено: {count}"
+        # Проверяем описание
+        assert description_locator.count() > 0, "Описание страницы отсутствует в DOM"
+        assert description_locator.is_visible(), "Описание страницы не видно"
 
-    # --- Шаг 6: Проверка содержимого слотов (Light DOM) ---
+        # Проверяем наличие кастомных элементов (cards)
+        assert outer_card_locator.count() > 0, "Элемент 'outer-card' отсутствует в DOM"
+        assert closed_card_locator.count() > 0, "Элемент 'closed-card' отсутствует в DOM"
+        assert slot_card_locator.count() > 0, "Элемент 'slot-card' отсутствует в DOM"
+
+    # --- Шаг 5: Проверка содержимого слотов (Light DOM) ---
     with allure.step("Проверка содержимого слотов (Light DOM)"):
-        first_span_text = first_slot_locator.inner_text()
-        assert first_span_text == "Let's have some different text!", f"Текст первого слота некорректен: {first_span_text}"
+        # Проверяем, что контент слотов присутствует в DOM
+        assert slot_title_locator.count() > 0, "Контент заголовка в слоте не найден"
+        assert slot_title_locator.is_visible(), "Контент заголовка в слоте не виден"
 
-        second_ul_items = second_slot_locator.locator("li").all_text_contents()
-        expected_items = ["Let's have some different text!", "In a list!"]
-        assert second_ul_items == expected_items, f"Список второго слота некорректен: {second_ul_items}"
+        assert slot_body_locator.count() > 0, "Контент тела в слоте не найден"
+        assert slot_body_locator.is_visible(), "Контент тела в слоте не виден"
 
-    # --- Шаг 7: Проверка доступа к элементам внутри Shadow DOM ---
-    with allure.step("Проверка доступа к элементам внутри Shadow DOM"):
-        # Получаем текст параграфа внутри Shadow DOM первого элемента
-        first_shadow_text = page.evaluate(
-            """(element) => {
-                const shadow = element.shadowRoot;
-                return shadow.querySelector('p').innerText;
-            }""",
-            first_custom_locator.first
-        )
-        assert first_shadow_text == "Let's have some different text!", f"Текст в Shadow DOM некорректен: {first_shadow_text}"
+    # --- Шаг 6: Проверка элементов формы ---
+    with allure.step("Проверка элементов формы"):
+        assert field_name_locator.count() > 0, "Поле ввода 'name' отсутствует в DOM"
+        assert field_name_locator.is_visible(), "Поле ввода 'name' не видно"
+        assert field_name_locator.is_enabled(), "Поле ввода 'name' не активно"
 
-        # Получаем текст параграфа внутри Shadow DOM второго элемента
-        second_shadow_text = page.evaluate(
-            """(element) => {
-                const shadow = element.shadowRoot;
-                return shadow.querySelector('p').innerText;
-            }""",
-            second_custom_locator.first
-        )
-        # Здесь будет текст списка, так как в слот передан <ul>, а не текст
-        assert "In a list!" in second_shadow_text, f"Некорректное содержимое Shadow DOM для второго элемента: {second_shadow_text}"
+        assert submit_button_locator.count() > 0, "Кнопка 'Submit' отсутствует в DOM"
+        assert submit_button_locator.is_visible(), "Кнопка 'Submit' не видна"
+
+        assert form_result_locator.count() > 0, "Элемент результата формы отсутствует в DOM"
+        # Элемент результата может быть скрыт, если форма не отправлена
+        # assert form_result_locator.is_visible(), "Элемент результата формы не виден"
+
+    # --- Шаг 7: Проверка элементов рейтинга (звёзд) ---
+    with allure.step("Проверка элементов рейтинга (звёзд)"):
+        stars = [star_1_locator, star_2_locator, star_3_locator, star_4_locator, star_5_locator]
+        for i, star in enumerate(stars, start=1):
+            assert star.count() > 0, f"Звезда №{i} отсутствует в DOM"
+            assert star.is_visible(), f"Звезда №{i} не видна"
 
     # --- Шаг 8: Фиксация результатов в отчёте Allure ---
-    with allure.step("Фиксация результатов проверки Shadow DOM"):
+    with allure.step("Фиксация результатов проверки базовых элементов"):
         allure.attach(
-            f"Количество кастомных элементов: {count}\n"
-            f"Текст первого слота: {first_span_text}\n"
-            f"Элементы второго слота: {second_ul_items}\n"
-            f"Текст в Shadow DOM (первый элемент): {first_shadow_text}\n"
-            f"Текст в Shadow DOM (второй элемент): {second_shadow_text}",
-            name="Детали проверки Shadow DOM",
+            f"URL страницы: {page.url}\n"
+            f"Заголовок: {header_locator.inner_text()}\n"
+            f"Описание: {'ВИДНО' if description_locator.is_visible() else 'НЕ ВИДНО'}\n"
+            f"Кастомные элементы (cards): Outer={outer_card_locator.count()}, Closed={closed_card_locator.count()}, Slot={slot_card_locator.count()}\n"
+            f"Слоты (Light DOM): Заголовок={slot_title_locator.inner_text()[:50]}..., Тело={slot_body_locator.inner_text()[:50]}...\n"
+            f"Форма: Поле 'name'={field_name_locator.is_visible()}, Кнопка 'Submit'={submit_button_locator.is_visible()}\n"
+            f"Рейтинг: Все 5 звёзд присутствуют и видны\n"
+            f"Статус: Все базовые элементы присутствуют",
+            name="Детали проверки Advanced Shadow DOM",
             attachment_type=allure.attachment_type.TEXT
         )
 
     # --- Шаг 9: Создание скриншота и прикрепление к отчёту ---
     with allure.step("Создание скриншота страницы"):
-        screenshot_path = "./screenshots/shad_dom_page.png"  # Относительный путь — безопаснее
+        screenshot_dir = "./screenshots"
+        os.makedirs(screenshot_dir, exist_ok=True)
+        screenshot_path = os.path.join(screenshot_dir, "adv_shad_dom_page_open.png")
+
         page.screenshot(path=screenshot_path)
         allure.attach.file(
             screenshot_path,
-            name="Скриншот страницы Shadow DOM",
+            name="Advanced Shadow DOM Page Open Screenshot",
             attachment_type=allure.attachment_type.PNG
         )
 
-    # --- Финальная фиксация успешного прохождения теста ---
-    with allure.step("Тест завершён успешно: все проверки пройдены"):
+    # --- Шаг 10: Финальная фиксация успешного прохождения теста ---
+    with allure.step("Тест завершён успешно: все базовые проверки пройдены"):
         allure.attach(
-            "✓ Страница Shadow DOM загружена корректно\n"
-            "✓ URL соответствует ожидаемому\n"
-            "✓ Заголовок и шаблон видны\n"
-            "✓ Найдено 2 кастомных элемента\n"
-            "✓ Слоты (Light DOM) работают корректно\n"
-            "✓ Доступ к элементам внутри Shadow DOM подтверждён",
-            name="Итог проверки Shadow DOM",
+            "✓ Страница Advanced Shadow DOM загружена корректно\n"
+            "✓ URL соответствует ожидаемому (/shadowdom_advanced)\n"
+            "✓ Заголовок и описание видны\n"
+            "✓ Кастомные элементы (outer-card, closed-card, slot-card) присутствуют в DOM\n"
+            "✓ Контент слотов (Light DOM) отображается корректно\n"
+            "✓ Элементы формы (поле ввода, кнопка Submit) присутствуют и активны\n"
+            "✓ Все 5 элементов рейтинга (звёзд) присутствуют и видны\n"
+            "⚠️ Проверка интерактивного поведения (работа с Shadow DOM, клики, форма) вынесена в отдельные тесты",
+            name="Итог проверки открытия страницы Advanced Shadow DOM",
             attachment_type=allure.attachment_type.TEXT
         )
 
     # --- Отладочные принты (только для локального запуска) ---
-    # Примечание: print оставлен для локального запуска, чтобы видеть логи в терминале
-    print(f"\n✅ Страница Shadow DOM успешно загружена")
-    print(f"📍 Текущий URL: {page.url}")
-    print(f"📄 Заголовок страницы: {header_locator.inner_text()}")
-    print(f"🧩 Количество кастомных элементов: {count}")
-    print(f"📎 Текст первого слота: {first_span_text}")
-    print(f"📎 Элементы второго слота: {second_ul_items}")
-    print(f"👁️ Текст в Shadow DOM (первый элемент): {first_shadow_text}")
-    print(f"👁️ Текст в Shadow DOM (второй элемент): {second_shadow_text}")
-    print("⏳ Ожидание завершено, все проверки пройдены")
-    print(f"📸 Скриншот сохранён как '{screenshot_path}'")
+    if not os.environ.get('CI'):
+        print(f"\n✅ Страница Advanced Shadow DOM успешно загружена")
+        print(f"📍 URL: {page.url}")
+        print(f"📄 Заголовок: {header_locator.inner_text()}")
+        print(f"📝 Описание: {description_locator.inner_text()[:100]}...")
+        print(
+            f"🃏 Кастомные элементы: Outer Card={outer_card_locator.count()}, Closed Card={closed_card_locator.count()}, Slot Card={slot_card_locator.count()}")
+        print(
+            f"📎 Слоты: Заголовок='{slot_title_locator.inner_text()[:50]}...', Тело='{slot_body_locator.inner_text()[:50]}...'")
+        print(f"📋 Форма: Поле 'name'={field_name_locator.is_visible()}, Submit={submit_button_locator.is_visible()}")
+        print(f"⭐ Рейтинг: Все звёзды видны")
+        print(f"📸 Скриншот сохранён: {screenshot_path}")
+        print("✅ Все базовые проверки пройдены")

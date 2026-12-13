@@ -4,8 +4,8 @@ from base.user_client import User
 
 
 class BasicAuthPageElms:
-    HEADER = "xpath=//h3[contains(text(), 'Basic Auth')]"
-    DESCRIPTION = "xpath=//p[contains(text(), 'Congratulations!')]"
+    HEADER = "//div[@class='example']/h3[contains(text(), 'Basic Auth')]"
+    DESCRIPTION = "//div[@class='example']/p[contains(text(), 'Congratulations!')]"
 
 
 class BasicAuthPage:
