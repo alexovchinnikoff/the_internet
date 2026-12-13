@@ -2,7 +2,7 @@
 class BrowPermsPageElms:
     # Заголовок и описание
     HEADER = "//h3[contains(text(), 'Browser Permissions')]"
-    DESCRIPTION = "//p[contains(text(), 'Some features need the user\'s permission.')]"
+    DESCRIPTION = "//div[@class='example']/p[contains(text(), 'Some features need')]"
 
     # Таблица состояний разрешений
     PERMISSION_TABLE = "//table[@id='permission-states']"

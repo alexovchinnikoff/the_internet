@@ -2,7 +2,7 @@
 class CustDropPageElms:
     # Заголовок и описание
     HEADER = "//h3[contains(text(), 'Custom Dropdown')]"
-    DESCRIPTION = "//p[contains(text(), 'This looks like a select list, but it is made of divs with ARIA roles.')]"
+    DESCRIPTION = "//div[@class='example']/p[contains(text(), 'This looks like a select list')]"
 
     # Основные элементы управления
     COMBO_BOX = "//div[@id='fruit-combo']"

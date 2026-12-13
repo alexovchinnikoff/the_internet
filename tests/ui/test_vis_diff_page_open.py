@@ -97,10 +97,10 @@ def test_vis_diff_page_open(page: Page):
     if not os.environ.get('CI'):
     # --- Отладочные принты (только для локального запуска) ---
     # Примечание: print оставлен для локального запуска, чтобы видеть логи в терминале
-    print(f"\n✅ Страница Visual Differences успешно загружена")
-    print(f"📍 URL: {page.url}")
-    print(f"📄 Заголовок страницы: {header_locator.inner_text()}")
-    print(f"📝 Описание страницы: {description_locator.inner_text()}")
-    print(f"🔄 Статус активных изменений: {active_changes_text}")
-    print("⏳ Все проверки завершены успешно")
-    print(f"📸 Скриншот сохранён как: {screenshot_path}")
+        print(f"\n✅ Страница Visual Differences успешно загружена")
+        print(f"📍 URL: {page.url}")
+        print(f"📄 Заголовок страницы: {header_locator.inner_text()}")
+        print(f"📝 Описание страницы: {description_locator.inner_text()}")
+        print(f"🔄 Статус активных изменений: {active_changes_text}")
+        print("⏳ Все проверки завершены успешно")
+        print(f"📸 Скриншот сохранён как: {screenshot_path}")

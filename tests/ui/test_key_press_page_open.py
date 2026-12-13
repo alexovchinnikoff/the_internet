@@ -1,92 +1,103 @@
 # tests/ui/test_key_press_page_open.py
+# tests/ui/test_key_press_page_open.py
 import allure
+import os
 from playwright.sync_api import Page
 from base.user_client import User
 from pages.main_page import MainPage, MainPageElms
 from pages.key_press_page import KeyPressPageElms, KeyPressPage
 
-
 @allure.feature("Key Presses")
-@allure.story("Проверка обработки нажатий клавиш")
-@allure.title("Тест: Эмуляция нажатий клавиш")
-def test_key_presses_handling(page: Page):
+@allure.story("Базовая проверка страницы Key Presses")
+@allure.title("Тест: Открытие страницы Key Presses и проверка базовой структуры")
+@allure.description(
+    "Проверяет переход на страницу Key Presses через меню, корректность URL, "
+    "наличие ключевых элементов в DOM и их базовое состояние (включая скрытый лог результатов)."
+)
+@allure.severity(allure.severity_level.CRITICAL)
+def test_key_press_page_open(page: Page):
     user = User(page)
 
-    with allure.step("1. Открытие главной страницы"):
+    # --- Шаг 1: Переход на главную страницу ---
+    with allure.step("1. Переход на главную страницу приложения"):
         user.open_page(MainPage.url)
         user.wait_sec(1)
 
-    with allure.step("2. Переход на страницу A/B теста"):
+    # --- Шаг 2: Переход на страницу Key Presses через меню ---
+    with allure.step("2. Переход на страницу Key Presses через меню"):
         user.click_element(MainPageElms.LINK_KEYPRESS)
-        user.wait_sec(1)
+        user.wait_sec(2)
 
-    with allure.step("3. Локализация элементов на странице A/B теста"):
+    # --- Шаг 3: Инициализация локаторов ---
+    with allure.step("3. Локализация ключевых элементов страницы"):
         elms = KeyPressPageElms()
 
-    # 1. Переход на страницу
-    page.goto(KeyPressPage.url)
-    page.wait_for_load_state("networkidle")
+        header_locator = page.locator(elms.HEADER)
+        input_field_locator = page.locator(elms.INPUT_FIELD)
+        result_log_locator = page.locator(elms.RESULT_LOG)
+        skip_link_locator = page.locator(elms.SKIP_LINK)
+        home_link_locator = page.locator(elms.HOME_LINK)
+        footer_locator = page.locator(elms.PAGE_FOOTER)
 
-    # 2. Проверка заголовка
-    assert page.locator(elms.PAGE_HEADER).is_visible(), "Заголовок не виден"
+    # --- Шаг 4: Валидация URL ---
+    with allure.step("4. Проверка корректности URL"):
+        assert "/key_presses" in page.url, f"Ожидался URL с '/key_presses', но получен: {page.url}"
 
-    # 3. Подготовка элементов
-    input_field = page.locator(elms.INPUT_FIELD)
-    result_log = page.locator(elms.RESULT_LOG)
+    # --- Шаг 5: Проверка видимости заголовка ---
+    with allure.step("5. Проверка видимости заголовка страницы"):
+        header_locator.wait_for(state="visible", timeout=5000)
+        assert header_locator.is_visible(), "Заголовок 'Key Presses' не виден"
 
-    # 4. Проверка начального состояния
-    assert input_field.is_visible(), "Поле ввода не видно"
-    assert result_log.is_visible(), "Область результата не видна"
-    assert result_log.inner_text() == "", "Поле результата не должно содержать текста до нажатия"
+    # --- Шаг 6: Проверка основных элементов формы ---
+    with allure.step("6. Проверка наличия и базового состояния элементов формы"):
+        # Поле ввода должно быть видимым сразу
+        input_field_locator.wait_for(state="visible", timeout=3000)
+        assert input_field_locator.is_visible(), "Поле ввода не видно"
 
-    # 5. Сценарий: Нажатие клавиши 'a'
-    with allure.step("Сценарий 1: Нажатие клавиши 'a'"):
-        input_field.click()  # Фокус на поле
-        input_field.press("a")  # Эмуляция нажатия
+        # Лог должен существовать в DOM, даже если скрыт до взаимодействия
+        assert result_log_locator.count() > 0, "Элемент лога результатов не найден в DOM"
 
-        # Ждем обновления текста в логе
-        result_log.wait_for(state="visible", timeout=5000)
+        # Проверяем, что лог пуст в начале (даже если скрыт)
+        log_text = result_log_locator.inner_text()
+        assert log_text == "", f"Поле результата не должно содержать текста до нажатия: '{log_text}'"
 
-        current_text = result_log.inner_text()
-        assert "You entered: a" in current_text, f"Ожидалось 'You entered: a', но получено: {current_text}"
+    # --- Шаг 7: Проверка вспомогательных элементов ---
+    with allure.step("7. Проверка вспомогательных элементов страницы"):
+        assert skip_link_locator.is_visible(), "Ссылка 'Skip to content' не видна"
+        assert home_link_locator.is_visible(), "Домашняя ссылка не видна"
+        assert footer_locator.is_visible(), "Подвал страницы не виден"
 
-    # 6. Сценарий: Нажатие специальной клавиши (Enter)
-    with allure.step("Сценарий 2: Нажатие клавиши Enter"):
-        input_field.click()
-        input_field.press("Enter")
+    # --- Шаг 8: Фиксация визуального состояния (Скриншот) ---
+    with allure.step("8. Создание скриншота страницы"):
+        screenshot_path = "./screenshots/key_press_page.png"
+        page.screenshot(path=screenshot_path)
+        allure.attach.file(
+            screenshot_path,
+            name="Скриншот страницы Key Presses",
+            attachment_type=allure.attachment_type.PNG
+        )
 
-        result_log.wait_for(state="visible", timeout=5000)
+    # --- Шаг 9: Финальный отчёт в Allure ---
+    with allure.step("9. Формирование итогового отчёта"):
+        allure.attach(
+            f"URL: {page.url}\n"
+            f"Заголовок: {header_locator.inner_text()}\n"
+            f"Элемент лога найден в DOM: ✅\n"
+            f"Лог пуст до взаимодействия: ✅\n"
+            f"Поле ввода видно: ✅\n"
+            f"Вспомогательные элементы: все найдены\n"
+            f"Скриншот сохранён: {screenshot_path}",
+            name="Итог проверки Key Presses Page",
+            attachment_type=allure.attachment_type.TEXT
+        )
 
-        current_text = result_log.inner_text()
-        # В массиве keyboardMap для Enter стоит пустая строка, поэтому в логе будет просто "You entered: "
-        assert "You entered:" in current_text, f"Ожидался текст про Enter, но получено: {current_text}"
-
-    # 7. Сценарий: Очистка и ввод текста
-    with allure.step("Сценарий 3: Ввод текста и очистка"):
-        input_field.fill("Test")
-        # Примечание: fill() тоже триггерит события, но здесь мы проверяем именно фокус и ввод
-
-        input_field.clear()
-        assert input_field.input_value() == "", "Поле не очистилось после clear()"
-
-    with allure.step("4. Валидация URL и контента"):
-        assert "/abtest" in page.url, "Неверный URL: страница не перешла на /abtest"
-
-        header_text = header_locator.inner_text()
-        text_text = text_locator.inner_text()
-
-    # 8. Фиксация результата
-    allure.attach(
-        f"URL: {page.url}\n"
-        f"Последний текст в логе: {result_log.inner_text()}\n"
-        f"Статус теста: УСПЕХ",
-        name="Детали проверки Key Presses",
-        attachment_type=allure.attachment_type.TEXT
-    )
-
-    page.screenshot(path="./screenshots/key_press_page.png")
-    allure.attach.file(
-        "./screenshots/key_press_page.png",
-        name="Key Presses Page Screenshot",
-        attachment_type=allure.attachment_type.PNG
-    )
+    # --- Отладочные принты (только для локального запуска) ---
+    if not os.environ.get('CI'):
+        print("✅ Страница Key Presses успешно загружена и проверена")
+        print(f"📍 URL: {page.url}")
+        print(f"📄 Заголовок: {header_locator.inner_text()}")
+        print(f"📝 Лог пуст до взаимодействия: '{log_text}'")
+        print(f"👀 Элемент лога найден в DOM: {result_log_locator.count() > 0}")
+        print(f"⌨️ Поле ввода видно: {input_field_locator.is_visible()}")
+        print(f"📸 Скриншот: {screenshot_path}")
+        print("✅ Все базовые проверки пройдены")

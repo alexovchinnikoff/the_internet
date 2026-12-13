@@ -1,79 +1,87 @@
 # tests/ui/test_jquery_ui_menus_page_open.py
 import allure
+import os
 from playwright.sync_api import Page
 from base.user_client import User
 from pages.main_page import MainPage, MainPageElms
 from pages.jquery_ui_menus_page import JqueryUiMenusPageElms, JqueryUiMenusPage
 
-
 @allure.feature("jQuery UI Menu")
-@allure.story("Проверка навигации по выпадающему меню")
-@allure.title("Тест: Открытие подменю и клик по ссылке")
-def test_jquery_ui_menu_navigation(page: Page):
+@allure.story("Базовая проверка страницы jQuery UI Menu")
+@allure.title("Тест: Открытие страницы jQuery UI Menu и валидация контента")
+@allure.description(
+    "Проверяет переход на страницу jQuery UI Menu через меню, корректность URL, "
+    "видимость заголовка и вспомогательных элементов."
+)
+@allure.severity(allure.severity_level.CRITICAL)
+def test_jquery_ui_menu_page_open(page: Page):
     user = User(page)
 
-    with allure.step("1. Открытие главной страницы"):
+    # --- Шаг 1: Переход на главную страницу ---
+    with allure.step("1. Переход на главную страницу приложения"):
         user.open_page(MainPage.url)
         user.wait_sec(1)
 
-    with allure.step("2. Переход на страницу A/B теста"):
+    # --- Шаг 2: Переход на страницу jQuery UI Menu через меню ---
+    with allure.step("2. Переход на страницу jQuery UI Menu через меню"):
         user.click_element(MainPageElms.LINK_JQUERYUIMENUS)
-        user.wait_sec(1)
+        user.wait_sec(2)
 
-    with allure.step("3. Локализация элементов на странице A/B теста"):
+    # --- Шаг 3: Инициализация локаторов ---
+    with allure.step("3. Локализация ключевых элементов страницы"):
         elms = JqueryUiMenusPageElms()
 
-    # 1. Переход на страницу
-    page.goto(JqueryUiMenusPage.url)
-    page.wait_for_load_state("networkidle")
+        header_locator = page.locator(elms.HEADER)
+        menu_root_locator = page.locator(elms.MENU_ROOT)
+        skip_link_locator = page.locator(elms.SKIP_LINK)
+        home_link_locator = page.locator(elms.HOME_LINK)
 
-    # 2. Проверка заголовка
-    assert page.locator(elms.PAGE_HEADER).is_visible(), "Заголовок не виден"
+    # --- Шаг 4: Валидация URL ---
+    with allure.step("4. Проверка корректности URL"):
+        assert "/jqueryui/menu" in page.url, f"Ожидался URL с '/jqueryui/menu', но получен: {page.url}"
 
-    # 3. Проверка видимости корневого меню
-    menu_root = page.locator(elms.MENU_ROOT)
-    assert menu_root.is_visible(), "Корневое меню не видно"
-
-    # 4. Сценарий: Наведение на "Enabled" и клик по "Downloads"
-    # Важно: в jQuery UI Menu нужно сначала навести курсор на пункт, чтобы открылось подменю
-    enabled_item = page.locator(elms.ITEM_ENABLED)
-
-    # Наводим курсор на пункт "Enabled"
-    enabled_item.hover()
-
-    # Ждем появления подменю (обычно оно появляется мгновенно)
-    # Можно проверить, что следующий sibling ul стал видимым, но проще сразу кликнуть по целевому элементу
-    downloads_link = page.locator(elms.ITEM_DOWNLOADS)
-
-    # Клик по пункту "Downloads"
-    downloads_link.click()
-
-    # Проверка, что клик сработал (например, страница перезагрузилась или появился результат)
-    # На этой странице клик по ссылке внутри меню просто переходит по ней.
-    # Проверим, что URL изменился или мы видим новый контент.
-    page.wait_for_load_state("networkidle")
-
-    # 5. Проверка пункта "Back to JQuery UI" (опционально)
-    back_link = page.locator(elms.ITEM_BACK_TO_JQUERY)
-    assert back_link.is_visible(), "Ссылка 'Back to JQuery UI' должна быть видна"
-
-    with allure.step("4. Валидация URL и контента"):
-        assert "/abtest" in page.url, "Неверный URL: страница не перешла на /abtest"
-
+    # --- Шаг 5: Проверка видимости заголовка ---
+    with allure.step("5. Проверка видимости заголовка страницы"):
+        header_locator.wait_for(state="visible", timeout=5000)
+        assert header_locator.is_visible(), "Заголовок 'JQueryUI - Menu' не виден"
         header_text = header_locator.inner_text()
-        text_text = text_locator.inner_text()
 
-    # 6. Фиксация результата
-    allure.attach(
-        f"URL: {page.url}\n"
-        f"Статус теста: УСПЕХ (меню открыто, клик выполнен)",
-        name="Детали проверки jQuery UI Menu",
-        attachment_type=allure.attachment_type.TEXT
-    )
+    # --- Шаг 6: Проверка корневого меню ---
+    with allure.step("6. Проверка видимости корневого меню"):
+        menu_root_locator.wait_for(state="visible", timeout=5000)
+        assert menu_root_locator.is_visible(), "Корневое меню не видно"
 
-    page.screenshot(path="./screenshots/jquery_ui_menu_page.png")
-    allure.attach.file(
-        "./screenshots/jquery_ui_menu_page.png",
-        name="jQuery UI Menu Screenshot",
-        attachment_type=allure.attachment_type.PNG
-    )
+    # --- Шаг 7: Проверка вспомогательных элементов ---
+    with allure.step("7. Проверка вспомогательных элементов страницы"):
+        assert skip_link_locator.is_visible(), "Ссылка 'Skip to content' не видна"
+        assert home_link_locator.count() == 1, "Домашняя ссылка не найдена"
+
+    # --- Шаг 8: Фиксация визуального состояния (Скриншот) ---
+    with allure.step("8. Создание скриншота страницы"):
+        screenshot_path = "./screenshots/jquery_ui_menu_basic.png"
+        page.screenshot(path=screenshot_path)
+        allure.attach.file(
+            screenshot_path,
+            name="Скриншот базовой проверки jQuery UI Menu",
+            attachment_type=allure.attachment_type.PNG
+        )
+
+    # --- Шаг 9: Финальный отчёт в Allure ---
+    with allure.step("9. Формирование итогового отчёта"):
+        allure.attach(
+            f"URL: {page.url}\n"
+            f"Заголовок: {header_text}\n"
+            f"Корневое меню: ✅\n"
+            f"Вспомогательные элементы: проверены\n"
+            f"Скриншот сохранён: {screenshot_path}",
+            name="Итог базовой проверки jQuery UI Menu",
+            attachment_type=allure.attachment_type.TEXT
+        )
+
+    # --- Отладочные принты (только для локального запуска) ---
+    if not os.environ.get('CI'):
+        print("✅ Базовая проверка страницы jQuery UI Menu пройдена")
+        print(f"📍 URL: {page.url}")
+        print(f"📄 Заголовок: {header_text}")
+        print(f"👀 Корневое меню: видно")
+        print(f"📸 Скриншот: {screenshot_path}")

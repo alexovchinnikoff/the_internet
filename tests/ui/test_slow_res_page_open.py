@@ -1,66 +1,95 @@
 # tests/ui/test_slow_res_page_open.py
+
 import allure
+import os
 from playwright.sync_api import Page
 from base.user_client import User
 from pages.main_page import MainPage, MainPageElms
 from pages.slow_res_page import SlowResPageElms
 
-
 @allure.feature("Slow Resources")
-@allure.story("Проверка загрузки страницы с медленным внешним ресурсом")
-@allure.title("Тест: Загрузка страницы при наличии медленного запроса")
-def test_slow_resources_load(page: Page):
+@allure.story("Базовая проверка страницы с медленным внешним ресурсом")
+@allure.title("Тест: Открытие страницы с медленным запросом и валидация контента")
+@allure.description(
+    "Проверяет переход на страницу Slow Resources с главной страницы, "
+    "корректность URL, видимость ключевых элементов и базового контента."
+)
+@allure.severity(allure.severity_level.CRITICAL)
+def test_slow_res_page_open(page: Page):
     user = User(page)
 
-    with allure.step("1. Открытие главной страницы"):
+    # --- Шаг 1: Переход на главную страницу ---
+    with allure.step("1. Переход на главную страницу приложения"):
         user.open_page(MainPage.url)
         user.wait_sec(1)
 
-    with allure.step("2. Переход на страницу A/B теста"):
+    # --- Шаг 2: Переход на страницу Slow Resources через меню ---
+    with allure.step("2. Переход на страницу Slow Resources через меню"):
         user.click_element(MainPageElms.LINK_SLOWREST)
         user.wait_sec(1)
 
-    with allure.step("3. Локализация элементов на странице A/B теста"):
+    # --- Шаг 3: Инициализация локаторов ---
+    with allure.step("3. Локализация ключевых элементов страницы"):
         elms = SlowResPageElms()
 
-    # 1. Переход на страницу
-    # Важно: устанавливаем разумный таймаут, так как страница содержит медленный запрос.
-    # Playwright не должен падать из-за того, что какой-то JS-запрос выполняется долго.
-    page.goto("https://the-internet.herokuapp.com/slow_resources", timeout=60000)
+        header_locator = page.locator(elms.HEADER)
+        desc_locator = page.locator(elms.DESCRIPTION)
+        example_block_locator = page.locator(elms.EXAMPLE_BLOCK)
+        skip_link_locator = page.locator(elms.SKIP_LINK)
+        home_link_locator = page.locator(elms.HOME_LINK)
+        footer_locator = page.locator(elms.PAGE_FOOTER)
 
-    # Ждем полной загрузки основного контента (не ждем завершения медленного запроса)
-    page.wait_for_load_state("domcontentloaded")
+    # --- Шаг 4: Валидация URL ---
+    with allure.step("4. Проверка корректности URL"):
+        assert "/slow" in page.url, f"Ожидался URL с '/slow', но получен: {page.url}"
 
-    # 2. Проверка заголовка и описания
-    assert page.locator(elms.PAGE_HEADER).is_visible(), "Заголовок не виден"
-    assert page.locator(elms.PAGE_DESCRIPTION).is_visible(), "Описание не видно"
+    # --- Шаг 5: Проверка видимости основных элементов ---
+    with allure.step("5. Проверка видимости заголовка и описания"):
+        assert header_locator.is_visible(), "Заголовок страницы 'Slow Resources' не виден"
+        assert desc_locator.is_visible(), "Описание страницы не видно"
 
-    # 3. Проверка наличия основного блока контента
-    assert page.locator(elms.EXAMPLE_BLOCK).is_visible(), "Блок примера не найден"
+    # --- Шаг 6: Проверка наличия основного блока контента ---
+    with allure.step("6. Проверка наличия блока примера"):
+        assert example_block_locator.is_visible(), "Блок примера не найден"
 
-    # 4. Проверка вспомогательных элементов
-    assert page.locator(elms.SKIP_LINK).is_visible(), "Ссылка 'Skip to content' не видна"
-    assert page.locator(elms.HOME_LINK).is_visible(), "Домашняя ссылка не видна"
-    assert page.locator(elms.PAGE_FOOTER).is_visible(), "Подвал страницы не виден"
+    # --- Шаг 7: Проверка вспомогательных элементов ---
+    with allure.step("7. Проверка вспомогательных элементов страницы"):
+        assert skip_link_locator.is_visible(), "Ссылка 'Skip to content' не видна"
+        assert home_link_locator.is_visible(), "Домашняя ссылка не видна"
+        assert footer_locator.is_visible(), "Подвал страницы не виден"
 
-    with allure.step("4. Валидация URL и контента"):
-        assert "/abtest" in page.url, "Неверный URL: страница не перешла на /abtest"
+    # --- Шаг 8: Фиксация визуального состояния (Скриншот) ---
+    with allure.step("8. Создание скриншота страницы"):
+        screenshot_path = "./screenshots/slow_res_page.png"
+        page.screenshot(path=screenshot_path)
+        allure.attach.file(
+            screenshot_path,
+            name="Скриншот страницы Slow Resources",
+            attachment_type=allure.attachment_type.PNG
+        )
 
-        header_text = header_locator.inner_text()
-        text_text = text_locator.inner_text()
+    # --- Финальный отчёт ---
+    with allure.step("9. Тест завершён успешно"):
+        allure.attach(
+            f"URL: {page.url}\n"
+            f"Заголовок: {header_locator.inner_text()}\n"
+            f"Описание: {desc_locator.inner_text()}\n"
+            f"Блок примера: найден\n"
+            f"Вспомогательные элементы: проверены\n"
+            f"Скриншот сохранён: {screenshot_path}",
+            name="Итог проверки Slow Resources",
+            attachment_type=allure.attachment_type.TEXT
+        )
 
-    # 5. Фиксация результата
-    allure.attach(
-        f"Страница успешно загружена.\n"
-        f"Заголовок: {page.text_content(elms.PAGE_HEADER)}\n"
-        f"Статус загрузки: domcontentloaded",
-        name="Детали проверки Slow Resources",
-        attachment_type=allure.attachment_type.TEXT
-    )
-
-    page.screenshot(path="./screenshots/slow_res_page.png")
-    allure.attach.file(
-        "./screenshots/slow_res_page.png",
-        name="Slow Resources Page Screenshot",
-        attachment_type=allure.attachment_type.PNG
-    )
+    # --- Отладочные принты (только для локального запуска) ---
+    if not os.environ.get('CI'):
+        print("\n" + "="*40)
+        print("✅ Страница Slow Resources успешно загружена")
+        print(f"📍 URL: {page.url}")
+        print(f"📄 Заголовок: {header_locator.inner_text()}")
+        print(f"📝 Описание: {desc_locator.inner_text()}")
+        print(f"📊 Блок примера: виден")
+        print(f"⚙️ Вспомогательные элементы: все найдены")
+        print(f"📸 Скриншот: {screenshot_path}")
+        print("✅ Все проверки пройдены")
+        print("="*40 + "\n")

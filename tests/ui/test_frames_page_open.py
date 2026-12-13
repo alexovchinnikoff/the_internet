@@ -1,82 +1,99 @@
 # tests/ui/test_frames_page_open.py
+# tests/ui/test_frames_page_open.py
 import allure
+import os
 from playwright.sync_api import Page
 from base.user_client import User
 from pages.main_page import MainPage, MainPageElms
 from pages.frames_page import FramesPageElms, FramesPage
 
-
 @allure.feature("Frames")
-@allure.story("Навигация по страницам фреймов")
-@allure.title("Тест: Проверка ссылок на странице Frames")
-def test_frames_navigation(page: Page):
+@allure.story("Базовая проверка страницы Frames")
+@allure.title("Тест: Открытие страницы Frames и валидация контента")
+@allure.description(
+    "Проверяет переход на страницу Frames через меню, корректность URL, "
+    "видимость заголовка, контейнера контента и ключевых ссылок."
+)
+@allure.severity(allure.severity_level.CRITICAL)
+def test_frames_page_open(page: Page):
     user = User(page)
 
-    with allure.step("1. Открытие главной страницы"):
+    # --- Шаг 1: Переход на главную страницу ---
+    with allure.step("1. Переход на главную страницу приложения"):
         user.open_page(MainPage.url)
         user.wait_sec(1)
 
-    with allure.step("2. Переход на страницу A/B теста"):
+    # --- Шаг 2: Переход на страницу Frames через меню ---
+    with allure.step("2. Переход на страницу Frames через меню"):
         user.click_element(MainPageElms.LINK_FRAMES)
-        user.wait_sec(1)
+        user.wait_sec(2)
 
-    with allure.step("3. Локализация элементов на странице A/B теста"):
+    # --- Шаг 3: Инициализация локаторов элементов страницы ---
+    with allure.step("3. Локализация элементов страницы"):
         elms = FramesPageElms()
 
-    # 1. Переход на страницу
-    page.goto(FramesPage.url)
-    page.wait_for_load_state("networkidle")
+        header_locator = page.locator(elms.HEADER)
+        container_locator = page.locator(elms.CONTENT_CONTAINER)
+        nested_frames_link_locator = page.locator(elms.LINK_NESTED_FRAMES)
+        iframe_link_locator = page.locator(elms.LINK_IFRAME)
+        skip_link_locator = page.locator(elms.SKIP_LINK)
+        home_link_locator = page.locator(elms.HOME_LINK)
 
-    # 2. Проверка заголовка
-    assert page.locator(elms.PAGE_HEADER).is_visible(), "Заголовок 'Frames' не виден"
+    # --- Шаг 4: Валидация URL ---
+    with allure.step("4. Проверка корректности URL"):
+        assert "/frames" in page.url, "Неверный URL: страница не перешла на /frames"
 
-    # 3. Проверка контейнера контента
-    container = page.locator(elms.CONTENT_CONTAINER)
-    assert container.is_visible(), "Контейнер контента не виден"
-
-    # 4. Проверка наличия ссылок
-    assert page.locator(elms.LINK_NESTED_FRAMES).is_visible(), "Ссылка 'Nested Frames' не найдена"
-    assert page.locator(elms.LINK_IFRAME).is_visible(), "Ссылка 'iFrame' не найдена"
-
-    # 5. Клик по ссылке 'Nested Frames'
-    page.locator(elms.LINK_NESTED_FRAMES).click()
-
-    # Ждем загрузки новой страницы
-    page.wait_for_load_state("networkidle")
-
-    # Проверяем, что мы перешли на нужную страницу
-    assert "/nested_frames" in page.url, "Неверный URL после перехода"
-
-    # Здесь можно добавить проверку элементов внутри nested_frames
-    # Например, поиск фреймов через page.frames()
-
-    # 6. Возврат назад (опционально, для демонстрации навигации)
-    page.go_back()
-    page.wait_for_load_state("networkidle")
-
-    # 7. Клик по ссылке 'iFrame'
-    page.locator(elms.LINK_IFRAME).click()
-    page.wait_for_load_state("networkidle")
-
-    assert "/iframe" in page.url, "Неверный URL после перехода на iFrame"
-
-    with allure.step("4. Валидация URL и контента"):
-        assert "/abtest" in page.url, "Неверный URL: страница не перешла на /abtest"
-
+    # --- Шаг 5: Проверка заголовка ---
+    with allure.step("5. Проверка видимости заголовка"):
+        header_locator.wait_for(state="visible", timeout=5000)
+        assert header_locator.is_visible(), "Заголовок 'Frames' не виден"
         header_text = header_locator.inner_text()
-        text_text = text_locator.inner_text()
 
-    # 8. Фиксация результата
-    allure.attach(
-        f"URL: {page.url}\n"
-        f"Статус: УСПЕХ (навигация проверена)",
-        name="Детали проверки Frames",
-        attachment_type=allure.attachment_type.TEXT
-    )
+    # --- Шаг 6: Проверка контейнера контента ---
+    with allure.step("6. Проверка видимости контейнера контента"):
+        container_locator.wait_for(state="visible", timeout=5000)
+        assert container_locator.is_visible(), "Контейнер контента не виден"
 
-    page.screenshot(path="./screenshots/frames_page.png")
-    allure.attach.file(
-        "./screenshots/frames_page.png",
-        name="Frames Page Screenshot",
-        attachment_type=allure.attachment_type.PNG
-    )
+    # --- Шаг 7: Проверка ссылок на подразделы ---
+    with allure.step("7. Проверка видимости ссылок на подразделы"):
+        assert nested_frames_link_locator.is_visible(), "Ссылка 'Nested Frames' не найдена"
+        assert iframe_link_locator.is_visible(), "Ссылка 'iFrame' не найдена"
+
+    # --- Шаг 8: Проверка вспомогательных элементов ---
+    with allure.step("8. Проверка вспомогательных элементов страницы"):
+        assert skip_link_locator.is_visible(), "Ссылка 'Skip to content' не видна"
+        assert home_link_locator.is_visible(), "Домашняя ссылка не видна"
+
+    # --- Шаг 9: Создание скриншота ---
+    with allure.step("9. Создание скриншота страницы"):
+        screenshot_path = "./screenshots/frames_page.png"
+        page.screenshot(path=screenshot_path)
+        allure.attach.file(
+            screenshot_path,
+            name="Скриншот страницы Frames",
+            attachment_type=allure.attachment_type.PNG
+        )
+
+    # --- Шаг 10: Формирование отчёта ---
+    with allure.step("10. Формирование итогового отчёта"):
+        allure.attach(
+            f"URL: {page.url}\n"
+            f"Заголовок: {header_text}\n"
+            f"Контейнер контента: виден\n"
+            f"Ссылка 'Nested Frames': видна\n"
+            f"Ссылка 'iFrame': видна\n"
+            f"Вспомогательные элементы: проверены\n"
+            f"Скриншот сохранён: {screenshot_path}",
+            name="Итог проверки страницы Frames",
+            attachment_type=allure.attachment_type.TEXT
+        )
+
+    # --- Отладочные принты (только для локального запуска) ---
+    if not os.environ.get('CI'):
+        print("✅ Страница Frames успешно загружена и проверена")
+        print(f"📍 URL: {page.url}")
+        print(f"📄 Заголовок: {header_text}")
+        print(f"📁 Контейнер контента: виден")
+        print(f"🔗 Ссылка 'Nested Frames': видна")
+        print(f"🔗 Ссылка 'iFrame': видна")
+        print(f"📸 Скриншот: {screenshot_path}")

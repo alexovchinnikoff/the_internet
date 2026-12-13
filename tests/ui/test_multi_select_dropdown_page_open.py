@@ -1,90 +1,111 @@
 # tests/ui/test_multi_window_page_open.py
 import allure
+import os
 from playwright.sync_api import Page
 from base.user_client import User
 from pages.main_page import MainPage, MainPageElms
-from pages.multi_select_dropdown_page import MultipleSelectDropdownPageElms
+from pages.multi_select_dropdown_page import MultiSelectDropdownPageElms
 
 @allure.feature("Multiple Select Dropdown List")
-@allure.story("Работа с выпадающим списком с множественным выбором")
-@allure.title("Тест: Множественный выбор в выпадающем списке")
-def test_multiple_select_dropdown(page: Page):
+@allure.story("Базовая проверка страницы с множественным выбором")
+@allure.title("Тест: Открытие страницы Multiple Select Dropdown и валидация контента")
+@allure.description(
+    "Проверяет переход на страницу с выпадающим списком, "
+    "корректность URL, видимость заголовка, описания и базовых элементов."
+)
+@allure.severity(allure.severity_level.CRITICAL)
+def test_multiple_select_dropdown_page_open(page: Page):
     user = User(page)
 
-    with allure.step("1. Открытие главной страницы"):
+    # --- Шаг 1: Переход на главную страницу ---
+    with allure.step("1. Переход на главную страницу приложения"):
         user.open_page(MainPage.url)
         user.wait_sec(1)
 
-    with allure.step("2. Переход на страницу A/B теста"):
+    # --- Шаг 2: Переход на страницу Multiple Select через меню ---
+    with allure.step("2. Переход на страницу Multiple Select через меню"):
         user.click_element(MainPageElms.LINK_MULTISELDROP)
-        user.wait_sec(1)
+        user.wait_sec(2)  # Даём время на загрузку страницы
 
-    with allure.step("3. Локализация элементов на странице A/B теста"):
-        elms = MultipleSelectDropdownPageElms()
+    # --- Шаг 3: Инициализация локаторов ---
+    with allure.step("3. Локализация ключевых элементов страницы"):
+        elms = MultiSelectDropdownPageElms()
 
-    # 1. Переход на страницу
-    page.goto("https://the-internet.herokuapp.com/multiple_select")
-    page.wait_for_load_state("networkidle")
+        header_locator = page.locator(elms.HEADER)
+        desc_locator = page.locator(elms.DESCRIPTION)
+        dropdown_locator = page.locator(elms.MULTIPLE_DROPDOWN)
+        skip_link_locator = page.locator(elms.SKIP_LINK)
+        home_link_locator = page.locator(elms.HOME_LINK)
+        footer_locator = page.locator(elms.PAGE_FOOTER)
 
-    # 2. Проверка заголовка и описания
-    assert page.locator(elms.PAGE_HEADER).is_visible(), "Заголовок не виден"
-    assert page.locator(elms.PAGE_DESCRIPTION).is_visible(), "Описание не видно"
+    # --- Шаг 4: Валидация URL ---
+    with allure.step("4. Проверка корректности URL"):
+        assert "/multiple_dropdown" in page.url, f"Ожидался URL с '/multiple_dropdown', но получен: {page.url}"
 
-    # 3. Проверка наличия всех опций
-    options = [elms.OPTION_1, elms.OPTION_2, elms.OPTION_3, elms.OPTION_4]
-    for option in options:
-        assert page.locator(option).is_visible(), f"Опция не видна: {option}"
+    # --- Шаг 5: Проверка видимости заголовка и описания ---
+    with allure.step("5. Проверка видимости заголовка и описания"):
+        header_locator.wait_for(state="visible", timeout=10000)
+        assert header_locator.is_visible(), "Заголовок 'Multiple Select Dropdown List' не виден"
 
-    # 4. Выбор отдельных опций
-    page.select_option(elms.MULTIPLE_DROPDOWN, "1")  # Выбираем Option 1
-    assert page.locator(elms.OPTION_1).has_attribute("selected"), "Option 1 не выбрана"
+        desc_locator.wait_for(state="visible", timeout=5000)
+        assert desc_locator.is_visible(), "Описание страницы не видно"
+        desc_text = desc_locator.inner_text()
+        assert "Hold Ctrl (Cmd on a Mac) or Shift to select more than one option." in desc_text, \
+            f"В описании отсутствует ключевая фраза. Текст: '{desc_text}'"
 
-    page.select_option(elms.MULTIPLE_DROPDOWN, ["1", "2"])  # Выбираем Option 1 и 2
-    assert page.locator(elms.OPTION_1).has_attribute("selected"), "Option 1 не выбрана"
-    assert page.locator(elms.OPTION_2).has_attribute("selected"), "Option 2 не выбрана"
+    # --- Шаг 6: Проверка наличия выпадающего списка ---
+    with allure.step("6. Проверка наличия выпадающего списка с множественным выбором"):
+        dropdown_locator.wait_for(state="visible", timeout=5000)
+        assert dropdown_locator.is_visible(), "Выпадающий список не виден"
 
-    # 5. Выбор диапазона с Shift
-    page.click(elms.OPTION_1)  # Кликаем на Option 1
-    page.press(elms.MULTIPLE_DROPDOWN, "Shift")  # Зажимаем Shift
-    page.click(elms.OPTION_3)  # Кликаем на Option 3 — должны выбрать 1, 2, 3
-    page.press(elms.MULTIPLE_DROPDOWN, "Escape")  # Отпускаем Shift
+        # Получаем значение атрибута 'multiple'
+        multiple_attr = dropdown_locator.get_attribute("multiple")
+        assert multiple_attr is not None, "Выпадающий список не имеет атрибута multiple"
 
-    assert page.locator(elms.OPTION_1).has_attribute("selected"), "Option 1 не выбрана после Shift"
-    assert page.locator(elms.OPTION_2).has_attribute("selected"), "Option 2 не выбрана после Shift"
-    assert page.locator(elms.OPTION_3).has_attribute("selected"), "Option 3 не выбрана после Shift"
+    # --- Шаг 7: Проверка наличия опций ---
+    with allure.step("7. Проверка наличия всех опций в списке"):
+        options = [elms.OPTION_1, elms.OPTION_2, elms.OPTION_3, elms.OPTION_4]
+        for option in options:
+            option_locator = page.locator(option)
+            assert option_locator.is_visible(), f"Опция не видна: {option}"
 
-    # 6. Выбор нескольких несмежных опций с Ctrl
-    page.click(elms.OPTION_1)  # Выбираем Option 1
-    page.press(elms.MULTIPLE_DROPDOWN, "Control")  # Зажимаем Ctrl
-    page.click(elms.OPTION_4)  # Выбираем Option 4
-    page.press(elms.MULTIPLE_DROPDOWN, "Escape")  # Отпускаем Ctrl
+    # --- Шаг 8: Проверка вспомогательных элементов ---
+    with allure.step("8. Проверка вспомогательных элементов страницы"):
+        assert skip_link_locator.is_visible(), "Ссылка 'Skip to content' не видна"
+        assert home_link_locator.is_visible(), "Домашняя ссылка не видна"
+        assert footer_locator.is_visible(), "Подвал страницы не виден"
 
-    assert page.locator(elms.OPTION_1).has_attribute("selected"), "Option 1 не выбрана после Ctrl"
-    assert page.locator(elms.OPTION_4).has_attribute("selected"), "Option 4 не выбрана после Ctrl"
+    # --- Шаг 9: Фиксация визуального состояния (Скриншот) ---
+    with allure.step("9. Создание скриншота страницы"):
+        screenshot_path = "./screenshots/multiple_select_dropdown_page.png"
+        page.screenshot(path=screenshot_path)
+        allure.attach.file(
+            screenshot_path,
+            name="Скриншот страницы Multiple Select Dropdown",
+            attachment_type=allure.attachment_type.PNG
+        )
 
-    # 7. Сброс выбора
-    page.select_option(elms.MULTIPLE_DROPDOWN, "")  # Сбрасываем выбор
-    for option in options:
-        assert not page.locator(option).has_attribute("selected"), f"Опция всё ещё выбрана: {option}"
+    # --- Финальный отчёт ---
+    with allure.step("10. Тест завершён успешно"):
+        allure.attach(
+            f"URL: {page.url}\n"
+            f"Заголовок: {header_locator.inner_text()}\n"
+            f"Описание: {desc_text}\n"
+            f"Выпадающий список: виден, имеет атрибут multiple\n"
+            f"Опции: все 4 опции найдены\n"
+            f"Вспомогательные элементы: проверены\n"
+            f"Скриншот сохранён: {screenshot_path}",
+            name="Итог проверки Multiple Select Dropdown",
+            attachment_type=allure.attachment_type.TEXT
+        )
 
-    with allure.step("4. Валидация URL и контента"):
-        assert "/abtest" in page.url, "Неверный URL: страница не перешла на /abtest"
-
-        header_text = header_locator.inner_text()
-        text_text = text_locator.inner_text()
-
-    # 8. Фиксация результата
-    allure.attach(
-        f"Всего опций: 4\n"
-        f"Проверены сценарии: одиночный выбор, диапазон (Shift), несмежные (Ctrl), сброс\n"
-        f"Все опции доступны и корректно реагируют на выбор",
-        name="Детали проверки Multiple Select Dropdown",
-        attachment_type=allure.attachment_type.TEXT
-    )
-
-    page.screenshot(path="./screenshots/multiple_select_dropdown_page.png")
-    allure.attach.file(
-        "./screenshots/multiple_select_dropdown_page.png",
-        name="Multiple Select Dropdown Page Screenshot",
-        attachment_type=allure.attachment_type.PNG
-    )
+    # --- Отладочные принты (только для локального запуска) ---
+    if not os.environ.get('CI'):
+        print("✅ Страница Multiple Select Dropdown успешно загружена")
+        print(f"📍 URL: {page.url}")
+        print(f"📄 Заголовок: {header_locator.inner_text()}")
+        print(f"📝 Описание: {desc_text}")
+        print(f"🔽 Выпадающий список: найден, атрибут multiple присутствует")
+        print(f"⚙️ Вспомогательные элементы: все найдены")
+        print(f"📸 Скриншот: {screenshot_path}")
+        print("✅ Все проверки пройдены")

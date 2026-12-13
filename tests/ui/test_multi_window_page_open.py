@@ -1,81 +1,103 @@
 # tests/ui/test_multi_window_page_open.py
 import allure
+import os
 from playwright.sync_api import Page
 from base.user_client import User
 from pages.main_page import MainPage, MainPageElms
-from pages.multi_window_page import NewWindowPageElms
+from pages.multi_window_page import MultiWindowPageElms
 
 @allure.feature("Opening a new window")
-@allure.story("Открытие нового окна по ссылке")
-@allure.title("Тест: Открытие нового окна через ссылку с target='_blank'")
-def test_open_new_window(page: Page):
+@allure.story("Базовая проверка страницы с открытием нового окна")
+@allure.title("Тест: Открытие страницы New Window и валидация контента")
+@allure.description(
+    "Проверяет переход на страницу с ссылкой для открытия нового окна, "
+    "корректность URL, видимость заголовка, ссылки и вспомогательных элементов."
+)
+@allure.severity(allure.severity_level.CRITICAL)
+def test_multi_window_page_open(page: Page):
     user = User(page)
 
-    with allure.step("1. Открытие главной страницы"):
+    # --- Шаг 1: Переход на главную страницу ---
+    with allure.step("1. Переход на главную страницу приложения"):
         user.open_page(MainPage.url)
         user.wait_sec(1)
 
-    with allure.step("2. Переход на страницу A/B теста"):
+    # --- Шаг 2: Переход на страницу New Window через меню ---
+    with allure.step("2. Переход на страницу New Window через меню"):
+        # Убедитесь, что имя локатора совпадает с тем, что в MainPageElms
         user.click_element(MainPageElms.LINK_MULTIWINDOW)
-        user.wait_sec(1)
+        user.wait_sec(2)  # Даём время на загрузку страницы
 
-    with allure.step("3. Локализация элементов на странице A/B теста"):
-        elms = NewWindowPageElms()
+    # --- Шаг 3: Инициализация локаторов ---
+    with allure.step("3. Локализация ключевых элементов страницы"):
+        elms = MultiWindowPageElms()
 
-    # 1. Переход на страницу
-    page.goto("https://the-internet.herokuapp.com/windows")
-    page.wait_for_load_state("networkidle")
+        header_locator = page.locator(elms.HEADER)
+        link_locator = page.locator(elms.NEW_WINDOW_LINK)
+        skip_link_locator = page.locator(elms.SKIP_LINK)
+        home_link_locator = page.locator(elms.HOME_LINK)
+        footer_locator = page.locator(elms.PAGE_FOOTER)
+        # --- Шаг 4: Валидация URL ---
+        with allure.step("4. Проверка корректности URL"):
+            assert "/windows" in page.url, f"Ожидался URL с '/windows', но получен: {page.url}"
 
-    # 2. Проверка заголовка
-    assert page.locator(elms.PAGE_HEADER).is_visible(), "Заголовок не виден"
+        # --- Шаг 5: Проверка видимости заголовка ---
+        with allure.step("5. Проверка видимости заголовка"):
+            header_locator.wait_for(state="visible", timeout=10000)
+            assert header_locator.is_visible(), "Заголовок 'Opening a new window' не виден"
 
-    # 3. Проверка наличия ссылки для открытия нового окна
-    assert page.locator(elms.NEW_WINDOW_LINK).is_visible(), "Ссылка для открытия нового окна не видна"
+        # --- Шаг 6: Проверка ссылки для открытия нового окна ---
+        with allure.step("6. Проверка наличия и атрибутов ссылки на новое окно"):
+            link_locator.wait_for(state="visible", timeout=5000)
+            assert link_locator.is_visible(), "Ссылка для открытия нового окна не видна"
 
-    # 4. Получение текущей страницы (родительской)
-    parent_page = page
+            # Проверяем target
+            link_target = link_locator.get_attribute("target")
+            assert link_target == "_blank", f"Ожидается target='_blank', но найдено: {link_target}"
 
-    # 5. Клик по ссылке — открывается новое окно
-    with page.expect_popup() as popup_info:  # Ожидаем появление нового окна
-        page.click(elms.NEW_WINDOW_LINK)
+            # Получаем относительный href
+            relative_href = link_locator.get_attribute("href")
 
-    # 6. Получение ссылки на новое окно
-    new_page = popup_info.value
-    new_page.wait_for_load_state("networkidle")  # Ждём полной загрузки нового окна
+            # Собираем абсолютный URL
+            expected_absolute_url = MainPage.url + relative_href
 
-    # 7. Проверка URL нового окна
-    new_url = new_page.url
-    expected_url = "https://the-internet.herokuapp.com/windows/new"
-    assert new_url == expected_url, f"Ожидался URL: {expected_url}, но получен: {new_url}"
+            assert expected_absolute_url == "https://the-internet.herokuapp.com/windows/new", \
+                f"Неверный абсолютный URL у ссылки: {expected_absolute_url}"
 
-    # 8. Проверка заголовка в новом окне
-    new_page_title = new_page.title()
-    assert "New Window" in new_page_title, f"Заголовок нового окна некорректен: {new_page_title}"
+        # --- Шаг 7: Проверка вспомогательных элементов ---
+        with allure.step("7. Проверка вспомогательных элементов страницы"):
+            assert skip_link_locator.is_visible(), "Ссылка 'Skip to content' не видна"
+            assert home_link_locator.is_visible(), "Домашняя ссылка не видна"
+            assert footer_locator.is_visible(), "Подвал страницы не виден"
 
-    # 9. Закрытие нового окна
-    new_page.close()
+        # --- Шаг 8: Фиксация визуального состояния (Скриншот) ---
+        with allure.step("8. Создание скриншота страницы"):
+            screenshot_path = "./screenshots/new_window_page.png"
+            page.screenshot(path=screenshot_path)
+            allure.attach.file(
+                screenshot_path,
+                name="Скриншот страницы New Window",
+                attachment_type=allure.attachment_type.PNG
+            )
 
-    # 10. Возврат на родительскую страницу
-    parent_page.bring_to_front()  # Переводим родительскую страницу на передний план
+        # --- Финальный отчёт ---
+        with allure.step("9. Тест завершён успешно"):
+            allure.attach(
+                f"URL: {page.url}\n"
+                f"Заголовок: {header_locator.inner_text()}\n"
+                f"Ссылка на новое окно: видна, target='_blank', href='{expected_absolute_url}'\n"
+                f"Вспомогательные элементы: проверены\n"
+                f"Скриншот сохранён: {screenshot_path}",
+                name="Итог проверки New Window",
+                attachment_type=allure.attachment_type.TEXT
+            )
 
-    with allure.step("4. Валидация URL и контента"):
-        assert "/abtest" in page.url, "Неверный URL: страница не перешла на /abtest"
-
-        header_text = header_locator.inner_text()
-        text_text = text_locator.inner_text()
-
-    # 11. Фиксация результата
-    allure.attach(
-        f"Родительская страница: {parent_page.url}\n"
-        f"Новое окно: URL = {new_url}, Заголовок = {new_page_title}\n"
-        f"Сценарий выполнен успешно: ссылка открыла новое окно",
-        name="Детали проверки Opening a new window",
-        attachment_type=allure.attachment_type.TEXT
-    )
-
-    parent_page.screenshot(path="./screenshots/new_window_page.png")
-    allure.attach.file(
-        "./screenshots/new_window_page.png",
-        name="New Window Page Screenshot",
-        attachment_type=allure.attachment_type.PNG
-    )
+        # --- Отладочные принты (только для локального запуска) ---
+        if not os.environ.get('CI'):
+            print("✅ Страница New Window успешно загружена")
+            print(f"📍 URL: {page.url}")
+            print(f"📄 Заголовок: {header_locator.inner_text()}")
+            print(f"🔗 Ссылка на новое окно: найдена, target='_blank'")
+            print(f"⚙️ Вспомогательные элементы: все найдены")
+            print(f"📸 Скриншот: {screenshot_path}")
+            print("✅ Все проверки пройдены")

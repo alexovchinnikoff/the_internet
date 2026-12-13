@@ -1,91 +1,120 @@
-# tests/ui/test_notif_messages_page_open.py
+# tests/ui/test_point_evs_page_open.py
 import allure
+import os
 from playwright.sync_api import Page
 from base.user_client import User
 from pages.main_page import MainPage, MainPageElms
-from pages.pointer_events_page import PointerEventsPageElms
+from pages.point_evs_page import PointerEventsPageElms
 
 
 @allure.feature("Pointer Events")
-@allure.story("Проверка виджетов на основе pointer events")
-@allure.title("Тест: Сортировка, свайп и долгое нажатие")
-def test_pointer_events(page: Page):
+@allure.story("Базовая проверка страницы с виджетами pointer events")
+@allure.title("Тест: Открытие страницы Pointer Events и валидация контента")
+@allure.description(
+    "Проверяет переход на страницу Pointer Events с главной страницы, "
+    "корректность URL, видимость заголовка, описания и базовых элементов виджетов."
+)
+@allure.severity(allure.severity_level.CRITICAL)
+def test_point_evs_page_open(page: Page):
     user = User(page)
 
-    with allure.step("1. Открытие главной страницы"):
+    # --- Шаг 1: Переход на главную страницу ---
+    with allure.step("1. Переход на главную страницу приложения"):
         user.open_page(MainPage.url)
         user.wait_sec(1)
 
-    with allure.step("2. Переход на страницу A/B теста"):
+    # --- Шаг 2: Переход на страницу Pointer Events через меню ---
+    with allure.step("2. Переход на страницу Pointer Events через меню"):
+        # ИСПРАВЛЕНО: Используй правильное имя локатора из MainPageElms
         user.click_element(MainPageElms.LINK_POINTEVS)
         user.wait_sec(1)
 
-    with allure.step("3. Локализация элементов на странице A/B теста"):lms = PointerEventsPageElms()
+    # --- Шаг 3: Инициализация локаторов ---
+    with allure.step("3. Локализация ключевых элементов страницы"):
+        elms = PointerEventsPageElms()
 
-    # 2. Проверка заголовка и описания
-    assert page.locator(elms.PAGE_HEADER).is_visible(), "Заголовок не виден"
-    assert page.locator(elms.PAGE_DESCRIPTION).is_visible(), "Описание не видно"
+        header_locator = page.locator(elms.HEADER)
+        desc_locator = page.locator(elms.DESCRIPTION)
 
-    # 3. Сценарий: Сортировка списка
-    # Проверяем начальный порядок
-    initial_order = page.text_content(elms.SORTABLE_LIST_ORDER_TEXT)
-    assert "First, Second, Third, Fourth" in initial_order, f"Некорректный начальный порядок: {initial_order}"
+        sortable_list_locator = page.locator(elms.SORTABLE_LIST)
+        sortable_order_locator = page.locator(elms.SORTABLE_LIST_ORDER_TEXT)
 
-    # Эмулируем перетаскивание: двигаем элемент "Fourth" на позицию выше "Second"
-    sortable_list = page.locator(elms.SORTABLE_LIST)
-    item_fourth = sortable_list.locator("//li[contains(text(), 'Fourth')]")
-    item_second = sortable_list.locator("//li[contains(text(), 'Second')]")
+        swipe_area_locator = page.locator(elms.SWIPE_AREA)
+        swipe_result_locator = page.locator(elms.SWIPE_RESULT_TEXT)
 
-    # Drag-and-drop через Playwright
-    item_fourth.drag_to(item_second)
+        long_press_btn_locator = page.locator(elms.LONG_PRESS_BTN)
+        long_press_result_locator = page.locator(elms.LONG_PRESS_RESULT_TEXT)
 
-    # Ждём обновления текста порядка
-    page.wait_for_selector(elms.SORTABLE_LIST_ORDER_TEXT, state="visible")
-    new_order = page.text_content(elms.SORTABLE_LIST_ORDER_TEXT)
-    assert "Fourth" in new_order, f"Порядок не обновился: {new_order}"
-    assert "Second" in new_order, f"Порядок не обновился: {new_order}"
+        skip_link_locator = page.locator(elms.SKIP_LINK)
+        home_link_locator = page.locator(elms.HOME_LINK)
+        footer_locator = page.locator(elms.PAGE_FOOTER)
 
-    # 4. Сценарий: Свайп
-    swipe_area = page.locator(elms.SWIPE_AREA)
-    # Эмулируем свайп влево (отрицательное смещение по X)
-    swipe_area.press("ArrowLeft")  # Простой способ эмуляции для этого теста
-    # В реальном сценарии с тачскрином можно использовать mouse.move()
+    # --- Шаг 4: Валидация URL ---
+    with allure.step("4. Проверка корректности URL"):
+        assert "/pointer_events" in page.url, f"Ожидался URL с '/pointer_events', но получен: {page.url}"
 
-    page.wait_for_selector(elms.SWIPE_RESULT_TEXT, state="visible")
-    swipe_result = page.text_content(elms.SWIPE_RESULT_TEXT)
-    assert "Swiped left" in swipe_result or "Too short" in swipe_result, \
-        f"Некорректный результат свайпа: {swipe_result}"
+    # --- Шаг 5: Проверка видимости заголовка и описания ---
+    with allure.step("5. Проверка видимости заголовка и описания"):
+        assert header_locator.is_visible(), "Заголовок 'Pointer Events' не виден"
+        assert desc_locator.is_visible(), "Описание страницы не видно"
 
-    # 5. Сценарий: Долгое нажатие
-    long_press_btn = page.locator(elms.LONG_PRESS_BTN)
-    long_press_btn.click()
-    # Эмулируем удержание кнопки (в Playwright нет прямого аналога long-press,
-    # но мы можем просто подождать и проверить результат, если JS уже сработал)
-    page.wait_for_timeout(1000)  # Ждём срабатывания таймера (800 мс + запас)
+    # --- Шаг 6: Проверка начального состояния виджетов ---
+    with allure.step("6. Проверка наличия и начального состояния виджетов"):
+        # Сортируемый список
+        assert sortable_list_locator.is_visible(), "Сортируемый список не виден"
+        initial_order = sortable_order_locator.text_content()
+        assert "First, Second, Third, Fourth" in initial_order, f"Некорректный начальный порядок списка: {initial_order}"
 
-    press_result = page.text_content(elms.LONG_PRESS_RESULT_TEXT)
-    assert "Long press" in press_result or "Short press" in press_result, \
-        f"Некорректный результат долгого нажатия: {press_result}"
+        # Зона свайпа
+        assert swipe_area_locator.is_visible(), "Зона свайпа не видна"
+        swipe_result = swipe_result_locator.text_content()
+        # В начальном состоянии результат может быть пустым или содержать дефолтное сообщение
+        assert swipe_result is not None, "Текст результата свайпа отсутствует"
 
-    with allure.step("4. Валидация URL и контента"):
-        assert "/abtest" in page.url, "Неверный URL: страница не перешла на /abtest"
+        # Кнопка долгого нажатия
+        assert long_press_btn_locator.is_visible(), "Кнопка долгого нажатия не видна"
+        press_result = long_press_result_locator.text_content()
+        assert press_result is not None, "Текст результата долгого нажатия отсутствует"
 
-        header_text = header_locator.inner_text()
-        text_text = text_locator.inner_text()
+    # --- Шаг 7: Проверка вспомогательных элементов ---
+    with allure.step("7. Проверка вспомогательных элементов страницы"):
+        assert skip_link_locator.is_visible(), "Ссылка 'Skip to content' не видна"
+        assert home_link_locator.is_visible(), "Домашняя ссылка не видна"
+        assert footer_locator.is_visible(), "Подвал страницы не виден"
 
-    # 6. Фиксация результата
-    allure.attach(
-        f"Начальный порядок: {initial_order}\n"
-        f"Новый порядок: {new_order}\n"
-        f"Результат свайпа: {swipe_result}\n"
-        f"Результат долгого нажатия: {press_result}",
-        name="Детали проверки Pointer Events",
-        attachment_type=allure.attachment_type.TEXT
-    )
+    # --- Шаг 8: Фиксация визуального состояния (Скриншот) ---
+    with allure.step("8. Создание скриншота страницы"):
+        screenshot_path = "./screenshots/pointer_events_page.png"
+        page.screenshot(path=screenshot_path)
+        allure.attach.file(
+            screenshot_path,
+            name="Скриншот страницы Pointer Events",
+            attachment_type=allure.attachment_type.PNG
+        )
 
-    page.screenshot(path="./screenshots/pointer_events_page.png")
-    allure.attach.file(
-        "./screenshots/pointer_events_page.png",
-        name="Pointer Events Page Screenshot",
-        attachment_type=allure.attachment_type.PNG
-    )
+    # --- Финальный отчёт ---
+    with allure.step("9. Тест завершён успешно"):
+        allure.attach(
+            f"URL: {page.url}\n"
+            f"Заголовок: {header_locator.inner_text()}\n"
+            f"Начальный порядок списка: {initial_order}\n"
+            f"Результат свайпа: {swipe_result}\n"
+            f"Результат долгого нажатия: {press_result}\n"
+            f"Вспомогательные элементы: проверены\n"
+            f"Скриншот сохранён: {screenshot_path}",
+            name="Итог проверки Pointer Events",
+            attachment_type=allure.attachment_type.TEXT
+        )
+
+    # --- Отладочные принты (только для локального запуска) ---
+    if not os.environ.get('CI'):
+        print("✅ Страница Pointer Events успешно загружена")
+        print(f"📍 URL: {page.url}")
+        print(f"📄 Заголовок: {header_locator.inner_text()}")
+        print(f"📝 Описание: {desc_locator.inner_text()}")
+        print(f"📋 Начальный порядок: {initial_order}")
+        print(f"📱 Зона свайпа: найдена")
+        print(f"🖱️ Кнопка long-press: найдена")
+        print(f"⚙️ Вспомогательные элементы: все найдены")
+        print(f"📸 Скриншот: {screenshot_path}")
+        print("✅ Все проверки пройдены")

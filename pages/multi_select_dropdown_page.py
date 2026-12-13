@@ -1,5 +1,5 @@
 # pages/multiple_select_dropdown_page.py
-class MultipleSelectDropdownPageElms:
+class MultiSelectDropdownPageElms:
     # --- Заголовок страницы ---
     HEADER = "//h3[contains(text(), 'Multiple Select Dropdown List')]"
     DESCRIPTION = "//p[contains(text(), 'Hold Ctrl (Cmd on a Mac) or Shift to select more than one option.')]"

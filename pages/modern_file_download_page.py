@@ -2,7 +2,7 @@
 class ModernFileDownloadPageElms:
     # --- Заголовок страницы ---
     HEADER = "//h3[contains(text(), 'Modern File Download')]"
-    DESCRIPTION = "//p[contains(text(), 'Downloads that don't come from a plain link')]"
+    DESCRIPTION = "//p[contains(text(), 'Downloads that')]"
 
     # --- Вспомогательные элементы страницы ---
     SKIP_LINK = "//a[@class='skip-link']"

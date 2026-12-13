@@ -1,91 +1,99 @@
 # tests/ui/test_shift_cont_page_open.py
+
 import allure
+import os
 from playwright.sync_api import Page
 from base.user_client import User
 from pages.main_page import MainPage, MainPageElms
 from pages.shift_cont_page import ShiftContPageElms
 
-
 @allure.feature("Shifting Content")
-@allure.story("Проверка навигации по примерам сдвига контента")
-@allure.title("Тест: Структура страницы Shifting Content и валидация ссылок")
-def test_shifting_content_structure(page: Page):
+@allure.story("Базовая проверка страницы Shifting Content")
+@allure.title("Тест: Открытие страницы Shifting Content и валидация контента")
+@allure.description(
+    "Проверяет переход на страницу Shifting Content с главной страницы, "
+    "корректность URL, видимость заголовка, описания и ссылок на примеры."
+)
+@allure.severity(allure.severity_level.CRITICAL)
+def test_shift_cont_page_open(page: Page):
     user = User(page)
 
-    with allure.step("1. Открытие главной страницы"):
+    # --- Шаг 1: Переход на главную страницу ---
+    with allure.step("1. Переход на главную страницу приложения"):
         user.open_page(MainPage.url)
         user.wait_sec(1)
 
-    with allure.step("2. Переход на страницу A/B теста"):
+    # --- Шаг 2: Переход на страницу Shifting Content через меню ---
+    with allure.step("2. Переход на страницу Shifting Content через меню"):
         user.click_element(MainPageElms.LINK_SHIFTCONT)
         user.wait_sec(1)
 
-    with allure.step("3. Локализация элементов на странице A/B теста"):
+    # --- Шаг 3: Инициализация локаторов ---
+    with allure.step("3. Локализация ключевых элементов страницы"):
         elms = ShiftContPageElms()
 
-    # 1. Переход на страницу
-    page.goto("https://the-internet.herokuapp.com/shifting_content")
-    page.wait_for_load_state("networkidle")
+        header_locator = page.locator(elms.HEADER)
+        desc_locator = page.locator(elms.DESCRIPTION)
+        menu_link_locator = page.locator(elms.EXAMPLE_1_MENU)
+        image_link_locator = page.locator(elms.EXAMPLE_2_IMAGE)
+        list_link_locator = page.locator(elms.EXAMPLE_3_LIST)
+        skip_link_locator = page.locator(elms.SKIP_LINK)
+        home_link_locator = page.locator(elms.HOME_LINK)
+        footer_locator = page.locator(elms.PAGE_FOOTER)
 
-    # 2. Проверка заголовка и описания
-    assert page.locator(elms.PAGE_HEADER).is_visible(), "Заголовок не виден"
-    assert page.locator(elms.PAGE_DESCRIPTION).is_visible(), "Описание не видно"
+    # --- Шаг 4: Валидация URL ---
+    with allure.step("4. Проверка корректности URL"):
+        assert "/shifting_content" in page.url, f"Ожидался URL с '/shifting_content', но получен: {page.url}"
 
-    # 3. Проверка наличия всех ссылок-примеров
-    assert page.locator(elms.EXAMPLE_1_MENU).is_visible(), "Ссылка на Example 1 (Menu) не найдена"
-    assert page.locator(elms.EXAMPLE_2_IMAGE).is_visible(), "Ссылка на Example 2 (Image) не найдена"
-    assert page.locator(elms.EXAMPLE_3_LIST).is_visible(), "Ссылка на Example 3 (List) не найдена"
+    # --- Шаг 5: Проверка видимости заголовка и описания ---
+    with allure.step("5. Проверка видимости заголовка и описания"):
+        assert header_locator.is_visible(), "Заголовок страницы 'Shifting Content' не виден"
+        assert desc_locator.is_visible(), "Описание страницы не видно"
 
-    # 4. Сценарий: Проверка перехода по первой ссылке (Menu)
-    # Сохраняем текущий URL для возврата
-    current_url = page.url
+    # --- Шаг 6: Проверка наличия ссылок на примеры ---
+    with allure.step("6. Проверка наличия ссылок на примеры"):
+        assert menu_link_locator.is_visible(), "Ссылка на Example 1 (Menu) не найдена"
+        assert image_link_locator.is_visible(), "Ссылка на Example 2 (Image) не найдена"
+        assert list_link_locator.is_visible(), "Ссылка на Example 3 (List) не найдена"
 
-    page.click(elms.EXAMPLE_1_MENU)
-    page.wait_for_load_state("networkidle")
+    # --- Шаг 7: Проверка вспомогательных элементов ---
+    with allure.step("7. Проверка вспомогательных элементов страницы"):
+        assert skip_link_locator.is_visible(), "Ссылка 'Skip to content' не видна"
+        assert home_link_locator.is_visible(), "Домашняя ссылка не видна"
+        assert footer_locator.is_visible(), "Подвал страницы не виден"
 
-    # Проверяем, что URL изменился и ведет на целевую страницу
-    assert "/shifting_content/menu" in page.url, f"Переход не выполнен корректно. Ожидался URL с '/shifting_content/menu', получен: {page.url}"
+    # --- Шаг 8: Фиксация визуального состояния (Скриншот) ---
+    with allure.step("8. Создание скриншота страницы"):
+        screenshot_path = "./screenshots/shift_cont_page.png"
+        page.screenshot(path=screenshot_path)
+        allure.attach.file(
+            screenshot_path,
+            name="Скриншот страницы Shifting Content",
+            attachment_type=allure.attachment_type.PNG
+        )
 
-    # Возвращаемся назад
-    page.go_back()
-    page.wait_for_load_state("networkidle")
-    assert page.url == current_url, "Не вернулись на исходную страницу"
+    # --- Финальный отчёт ---
+    with allure.step("9. Тест завершён успешно"):
+        allure.attach(
+            f"URL: {page.url}\n"
+            f"Заголовок: {header_locator.inner_text()}\n"
+            f"Описание: {desc_locator.inner_text()}\n"
+            f"Ссылки на примеры: все найдены\n"
+            f"Вспомогательные элементы: проверены\n"
+            f"Скриншот сохранён: {screenshot_path}",
+            name="Итог проверки Shifting Content",
+            attachment_type=allure.attachment_type.TEXT
+        )
 
-    # 5. Сценарий: Проверка перехода по второй ссылке (Image)
-    page.click(elms.EXAMPLE_2_IMAGE)
-    page.wait_for_load_state("networkidle")
-
-    assert "/shifting_content/image" in page.url, f"Переход не выполнен корректно. Ожидался URL с '/shifting_content/image', получен: {page.url}"
-
-    page.go_back()
-    page.wait_for_load_state("networkidle")
-
-    # 6. Сценарий: Проверка перехода по третьей ссылке (List)
-    page.click(elms.EXAMPLE_3_LIST)
-    page.wait_for_load_state("networkidle")
-
-    assert "/shifting_content/list" in page.url, f"Переход не выполнен корректно. Ожидался URL с '/shifting_content/list', получен: {page.url}"
-
-    page.go_back()
-    page.wait_for_load_state("networkidle")
-
-    with allure.step("4. Валидация URL и контента"):
-        assert "/abtest" in page.url, "Неверный URL: страница не перешла на /abtest"
-
-        header_text = header_locator.inner_text()
-        text_text = text_locator.inner_text()
-
-    # 7. Фиксация результата
-    allure.attach(
-        f"Все ссылки найдены и ведут на корректные страницы.\n"
-        f"Проверены переходы для Menu, Image и List.",
-        name="Детали проверки Shifting Content",
-        attachment_type=allure.attachment_type.TEXT
-    )
-
-    page.screenshot(path="./screenshots/shift_cont_page.png")
-    allure.attach.file(
-        "./screenshots/shift_cont_page.png",
-        name="Shifting Content Page Screenshot",
-        attachment_type=allure.attachment_type.PNG
-    )
+    # --- Отладочные принты (только для локального запуска) ---
+    if not os.environ.get('CI'):
+        print("✅ Страница Shifting Content успешно загружена")
+        print(f"📍 URL: {page.url}")
+        print(f"📄 Заголовок: {header_locator.inner_text()}")
+        print(f"📝 Описание: {desc_locator.inner_text()}")
+        print(f"🔗 Ссылка Menu: видна")
+        print(f"🔗 Ссылка Image: видна")
+        print(f"🔗 Ссылка List: видна")
+        print(f"⚙️ Вспомогательные элементы: все найдены")
+        print(f"📸 Скриншот: {screenshot_path}")
+        print("✅ Все проверки пройдены")

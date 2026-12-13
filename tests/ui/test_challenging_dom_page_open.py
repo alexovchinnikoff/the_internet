@@ -1,4 +1,5 @@
 # tests/ui/test_challenging_dom_page_open.py
+import os
 import allure
 from playwright.sync_api import Page
 from base.user_client import User
@@ -6,140 +7,209 @@ from pages.main_page import MainPage, MainPageElms
 from pages.chal_dom_page import ChalDomPageElms
 
 
-@allure.feature("Работа со сложными DOM-структурами")
-@allure.story("Проверка страницы Challenging DOM")
-@allure.title("Тест: Открытие страницы Challenging DOM и валидация сложной структуры")
+@allure.feature("Challenging DOM Page")
+@allure.story("Проверка навигации и сложной структуры страницы Challenging DOM")
+@allure.title("Тест: Открытие страницы Challenging DOM и валидация контента")
 @allure.description(
-    "Сценарий теста: "
-    "1. Переход на главную страницу и навигация к странице Challenging DOM. "
-    "2. Инициализация всех локаторов элементов страницы (заголовки, кнопки, таблица, канвас). "
-    "3. Валидация URL и видимости основных элементов (заголовок, текст). "
-    "4. Детальная проверка структуры таблицы: количество строк, ячеек, заголовков. "
-    "5. Проверка наличия и количества ссылок (Edit/Delete). "
-    "6. Проверка наличия канваса. "
-    "7. Фиксация результата (скриншот и детали состояния)."
+    "Проверяет базовый сценарий открытия страницы Challenging DOM:\n"
+    "1. Переход на страницу с главной страницы.\n"
+    "2. Корректность URL страницы.\n"
+    "3. Видимость заголовка и описательного текста.\n"
+    "4. Наличие и количество кнопок (3 шт.).\n"
+    "5. Детальная проверка структуры таблицы: количество строк, ячеек, заголовков.\n"
+    "6. Проверка наличия и количества ссылок (Edit/Delete).\n"
+    "7. Проверка наличия канваса.\n"
+    "8. Фиксацию результатов в отчёте Allure и скриншот.\n\n"
+    "Примечание: проверка интерактивного поведения (клики, удаление строк, редактирование) вынесена в отдельные тесты."
 )
 @allure.severity(allure.severity_level.CRITICAL)
 def test_chal_dom_page_open(page: Page):
+    """
+    Проверяет открытие страницы Challenging DOM:
+    - навигацию с главной страницы;
+    - загрузку страницы и видимость ключевых элементов;
+    - корректность URL;
+    - наличие и количество кнопок, таблицы, ссылок и канваса.
+
+    Проверка интерактивного поведения (работа с таблицей, клики) вынесена в отдельные тесты.
+    """
     user = User(page)
 
-    with allure.step("1. Открытие главной страницы"):
+    # --- Шаг 1: Переход на главную страницу ---
+    with allure.step("Переход на главную страницу приложения"):
         user.open_page(MainPage.url)
         user.wait_sec(1)
 
-    with allure.step("2. Переход на страницу A/B теста"):
+    # --- Шаг 2: Переход на страницу Challenging DOM ---
+    with allure.step("Клик по ссылке для перехода на страницу Challenging DOM"):
         user.click_element(MainPageElms.LINK_CHALDOM)
-        user.wait_sec(1)
+        page.wait_for_load_state("networkidle")
 
-    with allure.step("3. Локализация элементов на странице A/B теста"):
+    # --- Шаг 3: Инициализация локаторов элементов страницы ---
+    with allure.step("Локализация ключевых элементов страницы"):
         elms = ChalDomPageElms()
 
         # Основные элементы
-        page_header = page.locator(elms.HEADER)
-        page_text = page.locator(elms.PAGE_TEXT)
+        header_locator = page.locator(elms.HEADER)
+        description_locator = page.locator(elms.DESCRIPTION)
 
         # Кнопки
-        button_upper = page.locator(elms.BUTTON_UPPER)
-        button_middle = page.locator(elms.BUTTON_MIDDLE)
-        button_lower = page.locator(elms.BUTTON_LOWER)
-        buttons = page.locator(elms.BUTTONS)
+        button_upper_locator = page.locator(elms.BUTTON_UPPER)
+        button_middle_locator = page.locator(elms.BUTTON_MIDDLE)
+        button_lower_locator = page.locator(elms.BUTTON_LOWER)
+        buttons_locator = page.locator(elms.BUTTONS)
 
         # Таблица
-        table = page.locator(elms.TABLE)
-        thead = page.locator(elms.THEAD)
-        thead_row = page.locator(elms.THEAD_ROW)
-        thead_headers = page.locator(elms.THEAD_HEADERS)
+        table_locator = page.locator(elms.TABLE)
+        thead_locator = page.locator(elms.THEAD)
+        thead_row_locator = page.locator(elms.THEAD_ROW)
+        thead_headers_locator = page.locator(elms.THEAD_HEADERS)
 
         # Заголовки столбцов (ячейки шапки)
-        header_0 = page.locator(elms.LOREM)
-        header_1 = page.locator(elms.IPSUM)
-        header_2 = page.locator(elms.DOLOR)
-        header_3 = page.locator(elms.SIT)
-        header_4 = page.locator(elms.AMET)
-        header_5 = page.locator(elms.DICERET)
-        header_6 = page.locator(elms.ACTION)
+        header_lorem_locator = page.locator(elms.LOREM)
+        header_ipsum_locator = page.locator(elms.IPSUM)
+        header_dolor_locator = page.locator(elms.DOLOR)
+        header_sit_locator = page.locator(elms.SIT)
+        header_amet_locator = page.locator(elms.AMET)
+        header_diceret_locator = page.locator(elms.DICERET)
+        header_action_locator = page.locator(elms.ACTION)
 
         # Тело таблицы
-        table_body = page.locator(elms.TABLE_BODY)
-        table_body_rows = page.locator(elms.TABLE_BODY_ROWS)
-        table_body_headers = page.locator(elms.TABLE_BODY_HEADERS)
+        table_body_locator = page.locator(elms.TABLE_BODY)
+        table_body_rows_locator = page.locator(elms.TABLE_BODY_ROWS)
+        table_body_cells_locator = page.locator(elms.TABLE_BODY_HEADERS)
 
         # Ссылки в таблице
-        href_edit = page.locator(elms.HREF_EDIT)
-        href_delete = page.locator(elms.HREF_DELETE)
+        href_edit_locator = page.locator(elms.HREF_EDIT)
+        href_delete_locator = page.locator(elms.HREF_DELETE)
 
         # Канвас
-        page_canvas = page.locator(elms.PAGE_CANVAS)
+        canvas_locator = page.locator(elms.PAGE_CANVAS)
 
-    with allure.step("3. Проверка URL и основных элементов"):
-        assert "/challenging_dom" in page.url, "Неверный URL страницы"
-        assert page_header.is_visible(), "Заголовок страницы не виден"
-        assert page_text.is_visible(), "Текст страницы не виден"
+    # --- Шаг 4: Валидация URL и основных элементов ---
+    with allure.step("Проверка корректности URL и видимости основных элементов"):
+        # Проверяем URL
+        assert "/challenging_dom" in page.url, f"Ожидался URL с '/challenging_dom', но получен: {page.url}"
 
-    with allure.step("4. Проверка кнопок и их количества"):
-        assert button_upper.is_visible(), "Кнопка Upper не видна"
-        assert button_middle.is_visible(), "Кнопка Middle не видна"
-        assert button_lower.is_visible(), "Кнопка Lower не видна"
-        assert buttons.count() == 3, "Количество кнопок не соответствует ожидаемому (должно быть 3)"
+        # Проверяем заголовок
+        assert header_locator.count() > 0, "Заголовок страницы отсутствует в DOM"
+        assert header_locator.is_visible(), "Заголовок страницы не виден"
 
-    with allure.step("5. Проверка структуры таблицы (шапка)"):
-        assert table.is_visible(), "Таблица не видна"
-        assert table.count() == 1, "Количество таблиц не соответствует ожидаемому (должно быть 1)"
-        assert thead.count() == 1, "Количество шапок в таблице не соответствует ожидаемому (должно быть 1)"
-        assert thead_row.count() == 1, "Количество рядов в шапке таблицы не соответствует ожидаемому (должно быть 1)"
-        assert thead_headers.count() == 7, "Количество ячеек в шапке таблицы не соответствует ожидаемому (должно быть 7)"
+        # Проверяем описание
+        assert description_locator.count() > 0, "Описание страницы отсутствует в DOM"
+        assert description_locator.is_visible(), "Описание страницы не видно"
 
-    with allure.step("6. Проверка структуры таблицы (тело)"):
-        assert table_body.count() == 1, "Количество тел таблицы не соответствует ожидаемому (должно быть 1)"
-        assert table_body_rows.count() == 10, "Количество рядов в теле таблицы не соответствует ожидаемому (должно быть 10)"
-        assert table_body_headers.count() == 70, "Количество ячеек в теле таблицы не соответствует ожидаемому (должно быть 70)"
+    # --- Шаг 5: Проверка кнопок и их количества ---
+    with allure.step("Проверка кнопок и их количества"):
+        assert button_upper_locator.count() > 0, "Кнопка Upper отсутствует в DOM"
+        assert button_upper_locator.is_visible(), "Кнопка Upper не видна"
 
-    with allure.step("7. Проверка ссылок (Edit/Delete) в таблице"):
-        assert href_edit.count() == 10, "Количество ссылок 'Редактировать' не соответствует ожидаемому (должно быть 10)"
-        assert href_delete.count() == 10, "Количество ссылок 'Удалить' не соответствует ожидаемому (должно быть 10)"
+        assert button_middle_locator.count() > 0, "Кнопка Middle отсутствует в DOM"
+        assert button_middle_locator.is_visible(), "Кнопка Middle не видна"
 
-    with allure.step("8. Проверка канваса"):
-        assert page_canvas.is_visible(), "Канвас не виден"
-        assert page_canvas.count() == 1, "Количество канвасов не соответствует ожидаемому (должно быть 1)"
+        assert button_lower_locator.count() > 0, "Кнопка Lower отсутствует в DOM"
+        assert button_lower_locator.is_visible(), "Кнопка Lower не видна"
 
-    with allure.step("9. Проверка видимости отдельных заголовков столбцов"):
-        assert header_0.is_visible(), "Заголовок столбца 'Lorem' не виден"
-        assert header_1.is_visible(), "Заголовок столбца 'Ipsum' не виден"
-        assert header_2.is_visible(), "Заголовок столбца 'Dolor' не виден"
-        assert header_3.is_visible(), "Заголовок столбца 'Sit' не виден"
-        assert header_4.is_visible(), "Заголовок столбца 'Amet' не виден"
-        assert header_5.is_visible(), "Заголовок столбца 'Diceret' не виден"
-        assert header_6.is_visible(), "Заголовок столбца 'Action' не виден"
+        buttons_count = buttons_locator.count()
+        assert buttons_count == 3, f"Количество кнопок ({buttons_count}) не соответствует ожидаемому (должно быть 3)"
 
-    with allure.step("10. Фиксация результата (Скриншот и детали состояния)"):
-        screenshot_path = "D:/Projects/the_internet/prtscr/open_challenging_dom_page_screenshot.png"
-        page.screenshot(path=screenshot_path)
+    # --- Шаг 6: Проверка структуры таблицы (шапка) ---
+    with allure.step("Проверка структуры таблицы (шапка)"):
+        assert table_locator.count() == 1, "Количество таблиц не соответствует ожидаемому (должно быть 1)"
+        assert table_locator.is_visible(), "Таблица не видна"
 
-        # Прикрепляем скриншот к отчёту Allure
-        allure.attach.file(screenshot_path, name="challenging_dom_screenshot",
-                           attachment_type=allure.attachment_type.PNG)
+        assert thead_locator.count() == 1, "Количество шапок в таблице не соответствует ожидаемому (должно быть 1)"
+        assert thead_row_locator.count() == 1, "Количество рядов в шапке таблицы не соответствует ожидаемому (должно быть 1)"
 
-        # Формируем текстовый отчёт вместо print
-        report_text = (
-            f"URL: {page.url}\n"
-            f"Заголовок: {page_header.inner_text()}\n"
-            f"Текст: {page_text.inner_text()}\n"
-            f"Кнопок: {buttons.count()}\n"
-            f"Таблиц: {table.count()}, Строк в теле: {table_body_rows.count()}, Ячеек в теле: {table_body_headers.count()}\n"
-            f"Ссылок Edit: {href_edit.count()}, Ссылок Delete: {href_delete.count()}\n"
-            f"Канвасов: {page_canvas.count()}"
+        headers_count = thead_headers_locator.count()
+        assert headers_count == 7, f"Количество ячеек в шапке таблицы ({headers_count}) не соответствует ожидаемому (должно быть 7)"
+
+        # Проверяем видимость отдельных заголовков столбцов
+        assert header_lorem_locator.is_visible(), "Заголовок столбца 'Lorem' не виден"
+        assert header_ipsum_locator.is_visible(), "Заголовок столбца 'Ipsum' не виден"
+        assert header_dolor_locator.is_visible(), "Заголовок столбца 'Dolor' не виден"
+        assert header_sit_locator.is_visible(), "Заголовок столбца 'Sit' не виден"
+        assert header_amet_locator.is_visible(), "Заголовок столбца 'Amet' не виден"
+        assert header_diceret_locator.is_visible(), "Заголовок столбца 'Diceret' не виден"
+        assert header_action_locator.is_visible(), "Заголовок столбца 'Action' не виден"
+
+    # --- Шаг 7: Проверка структуры таблицы (тело) ---
+    with allure.step("Проверка структуры таблицы (тело)"):
+        assert table_body_locator.count() == 1, "Количество тел таблицы не соответствует ожидаемому (должно быть 1)"
+
+        rows_count = table_body_rows_locator.count()
+        assert rows_count == 10, f"Количество рядов в теле таблицы ({rows_count}) не соответствует ожидаемому (должно быть 10)"
+
+        cells_count = table_body_cells_locator.count()
+        # 10 строк * 7 столбцов = 70 ячеек
+        assert cells_count == 70, f"Количество ячеек в теле таблицы ({cells_count}) не соответствует ожидаемому (должно быть 70)"
+
+    # --- Шаг 8: Проверка ссылок (Edit/Delete) в таблице ---
+    with allure.step("Проверка ссылок (Edit/Delete) в таблице"):
+        edit_count = href_edit_locator.count()
+        assert edit_count == 10, f"Количество ссылок 'Редактировать' ({edit_count}) не соответствует ожидаемому (должно быть 10)"
+
+        delete_count = href_delete_locator.count()
+        assert delete_count == 10, f"Количество ссылок 'Удалить' ({delete_count}) не соответствует ожидаемому (должно быть 10)"
+
+    # --- Шаг 9: Проверка канваса ---
+    with allure.step("Проверка канваса"):
+        canvas_count = canvas_locator.count()
+        assert canvas_count == 1, f"Количество канвасов ({canvas_count}) не соответствует ожидаемому (должно быть 1)"
+        assert canvas_locator.is_visible(), "Канвас не виден"
+
+    # --- Шаг 10: Фиксация результатов в отчёте Allure ---
+    with allure.step("Фиксация результатов проверки базовых элементов"):
+        allure.attach(
+            f"URL страницы: {page.url}\n"
+            f"Заголовок: {header_locator.inner_text()}\n"
+            f"Описание: {'ВИДНО' if description_locator.is_visible() else 'НЕ ВИДНО'}\n"
+            f"Кнопок: {buttons_count}\n"
+            f"Таблиц: {table_locator.count()}, Строк в теле: {rows_count}, Ячеек в теле: {cells_count}\n"
+            f"Ссылок Edit: {edit_count}, Ссылок Delete: {delete_count}\n"
+            f"Канвасов: {canvas_count}\n"
+            f"Статус: Все базовые элементы присутствуют",
+            name="Детали проверки Challenging DOM",
+            attachment_type=allure.attachment_type.TEXT
         )
 
-        # Прикрепляем текст к отчёту Allure
-        allure.attach(report_text, name="Детали состояния страницы", attachment_type=allure.attachment_type.TEXT)
+    # --- Шаг 11: Создание скриншота и прикрепление к отчёту ---
+    with allure.step("Создание скриншота страницы"):
+        screenshot_dir = "./screenshots"
+        os.makedirs(screenshot_dir, exist_ok=True)
+        screenshot_path = os.path.join(screenshot_dir, "chal_dom_page_open.png")
 
-        # Примечание: print оставлен для локального запуска, чтобы видеть логи в терминале
-        print(f"\n✅ Страница успешно загружена")
-        print(f"📍 Текущий URL: {page.url}")
-        print(f"📄 Виден заголовок страницы: {page_header.inner_text()}")
-        print(f"📄 Виден текст страницы: {page_text.inner_text()}")
-        print(f"📄 Видны {buttons.count()} ссылки стилизованные под кнопки")
-        print(
-            f"📄 Видна {table.count()} таблица с {thead.count()} шапкой и {table_body_rows.count()} рядами, {thead_headers.count()} столбцами")
-        print("⏳ Ожидание 1,5 секунд...")
-        print("📸 Скриншот сохранён как 'open_challenging_dom_page_screenshot.png'")
+        page.screenshot(path=screenshot_path)
+        allure.attach.file(
+            screenshot_path,
+            name="Challenging DOM Page Open Screenshot",
+            attachment_type=allure.attachment_type.PNG
+        )
+
+    # --- Шаг 12: Финальная фиксация успешного прохождения теста ---
+    with allure.step("Тест завершён успешно: все базовые проверки пройдены"):
+        allure.attach(
+            "✓ Страница Challenging DOM загружена корректно\n"
+            "✓ URL соответствует ожидаемому (/challenging_dom)\n"
+            "✓ Заголовок и описание видны\n"
+            "✓ Все 3 кнопки присутствуют и видны\n"
+            "✓ Таблица имеет корректную структуру (10 строк, 7 столбцов)\n"
+            "✓ Ссылки Edit и Delete присутствуют в ожидаемом количестве (по 10 шт.)\n"
+            "✓ Канвас присутствует и виден\n"
+            "⚠️ Проверка интерактивного поведения (работа с таблицей, клики) вынесена в отдельные тесты",
+            name="Итог проверки открытия страницы Challenging DOM",
+            attachment_type=allure.attachment_type.TEXT
+        )
+
+    # --- Отладочные принты (только для локального запуска) ---
+    if not os.environ.get('CI'):
+        print(f"\n✅ Страница Challenging DOM успешно загружена")
+        print(f"📍 URL: {page.url}")
+        print(f"📄 Заголовок: {header_locator.inner_text()}")
+        print(f"📝 Описание: {description_locator.inner_text()[:100]}...")
+        print(f"🔘 Кнопок: {buttons_count}")
+        print(f"📊 Таблица: {table_locator.count()} шт., строк: {rows_count}, ячеек: {cells_count}")
+        print(f"🖊️ Ссылок Edit: {edit_count}, Ссылок Delete: {delete_count}")
+        print(f"🎨 Канвас: {'НАЙДЕН И ВИДЕН' if canvas_locator.is_visible() else 'НЕ НАЙДЕН ИЛИ НЕ ВИДЕН'}")
+        print(f"📸 Скриншот сохранён: {screenshot_path}")
+        print("✅ Все базовые проверки пройдены")

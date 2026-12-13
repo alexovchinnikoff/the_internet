@@ -111,10 +111,10 @@ def test_websoc_page_open(page: Page):
     if not os.environ.get('CI'):
     # --- Отладочные принты (только для локального запуска) ---
     # Примечание: print оставлен для локального запуска, чтобы видеть логи в терминале
-    print(f"\n✅ Страница WebSocket успешно загружена")
-    print(f"📍 URL: {page.url}")
-    print(f"📄 Заголовок: {header_locator.inner_text()}")
-    print(f"📝 Описание: {description_locator.inner_text()}")
-    print(f"🔌 Статус соединения: {initial_status}")
-    print("⏳ Базовые проверки завершены успешно")
-    print(f"📸 Скриншот сохранён как '{screenshot_path}'")
+        print(f"\n✅ Страница WebSocket успешно загружена")
+        print(f"📍 URL: {page.url}")
+        print(f"📄 Заголовок: {header_locator.inner_text()}")
+        print(f"📝 Описание: {description_locator.inner_text()}")
+        print(f"🔌 Статус соединения: {initial_status}")
+        print("⏳ Базовые проверки завершены успешно")
+        print(f"📸 Скриншот сохранён как '{screenshot_path}'")

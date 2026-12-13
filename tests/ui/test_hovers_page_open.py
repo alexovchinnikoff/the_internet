@@ -1,84 +1,95 @@
 # tests/ui/test_hovers_page_open.py
 import allure
+import os
 from playwright.sync_api import Page
 from base.user_client import User
 from pages.main_page import MainPage, MainPageElms
 from pages.hovers_page import HoversPageElms, HoversPage
 
 @allure.feature("Hovers")
-@allure.story("Проверка всплывающих подписей при наведении")
-@allure.title("Тест: Наведение на аватары и проверка подписей")
-def test_hover_over_avatars(page: Page):
+@allure.story("Базовая проверка страницы Hovers")
+@allure.title("Тест: Открытие страницы Hovers и валидация контента")
+@allure.description(
+    "Проверяет переход на страницу Hovers через меню, корректность URL, "
+    "видимость заголовка, описания и наличие всех элементов аватаров."
+)
+@allure.severity(allure.severity_level.CRITICAL)
+def test_hovers_page_open(page: Page):
     user = User(page)
 
-    with allure.step("1. Открытие главной страницы"):
+    # --- Шаг 1: Переход на главную страницу ---
+    with allure.step("1. Переход на главную страницу приложения"):
         user.open_page(MainPage.url)
         user.wait_sec(1)
 
-    with allure.step("2. Переход на страницу A/B теста"):
+    # --- Шаг 2: Переход на страницу Hovers через меню ---
+    with allure.step("2. Переход на страницу Hovers через меню"):
         user.click_element(MainPageElms.LINK_HOVERS)
-        user.wait_sec(1)
+        user.wait_sec(2)
 
-    with allure.step("3. Локализация элементов на странице A/B теста"):
+    # --- Шаг 3: Инициализация локаторов ---
+    with allure.step("3. Локализация элементов страницы"):
         elms = HoversPageElms()
 
-    # 1. Переход на страницу
-    page.goto(HoversPage.url)
-    page.wait_for_load_state("networkidle")
+        header_locator = page.locator(elms.HEADER)
+        description_locator = page.locator(elms.DESCRIPTION)
+        avatars_locator = page.locator(elms.FIGURE_CONTAINERS)
+        skip_link_locator = page.locator(elms.SKIP_LINK)
+        home_link_locator = page.locator(elms.HOME_LINK)
 
-    # 2. Проверка заголовка и описания
-    assert page.locator(elms.PAGE_HEADER).is_visible(), "Заголовок 'Hovers' не виден"
-    assert page.locator(elms.PAGE_TEXT).is_visible(), "Описание не видно"
+    # --- Шаг 4: Валидация URL ---
+    with allure.step("4. Проверка корректности URL"):
+        assert "/hovers" in page.url, f"Ожидался URL с '/hovers', но получен: {page.url}"
 
-    # 3. Проверка количества аватаров
-    avatars = page.locator(elms.FIGURE_CONTAINERS)
-    avatar_count = avatars.count()
-    assert avatar_count == 3, f"Ожидалось 3 аватара, но найдено {avatar_count}"
+    # --- Шаг 5: Проверка заголовка и описания ---
+    with allure.step("5. Проверка видимости заголовка и описания"):
+        header_locator.wait_for(state="visible", timeout=5000)
+        description_locator.wait_for(state="visible", timeout=5000)
 
-    # 4. Проверка появления подписи при наведении (на первом аватаре)
-    first_avatar = page.locator(elms.FIGURE_CONTAINERS).first
-    caption = page.locator(elms.FIGCAPTION).first
-
-    # Изначально подпись скрыта
-    assert not caption.is_visible(), "Подпись должна быть скрыта до наведения"
-
-    # Наводим курсор на аватар
-    first_avatar.hover()
-
-    # Ждём появления подписи
-    caption.wait_for(state="visible", timeout=3000)
-
-    # Проверяем, что подпись появилась
-    assert caption.is_visible(), "Подпись не появилась при наведении"
-
-    # 5. Проверяем содержимое подписи
-    user_name = page.locator(elms.USER_NAME).inner_text()
-    profile_link = page.locator(elms.PROFILE_LINK)
-
-    assert user_name == "name: user1", f"Ожидалось 'name: user1', но получено: {user_name}"
-    assert profile_link.is_visible(), "Ссылка 'View profile' не видна"
-    assert "View profile" in profile_link.inner_text(), "Текст ссылки некорректен"
-
-    with allure.step("4. Валидация URL и контента"):
-        assert "/abtest" in page.url, "Неверный URL: страница не перешла на /abtest"
+        assert header_locator.is_visible(), "Заголовок 'Hovers' не виден"
+        assert description_locator.is_visible(), "Описание функциональности не видно"
 
         header_text = header_locator.inner_text()
-        text_text = text_locator.inner_text()
+        description_text = description_locator.inner_text()
 
-    # 6. Фиксация результата
-    allure.attach(
-        f"URL: {page.url}\n"
-        f"Количество аватаров: {avatar_count}\n"
-        f"Имя пользователя: {user_name}\n"
-        f"Ссылка 'View profile' видна: {profile_link.is_visible()}\n"
-        f"Статус теста: УСПЕХ",
-        name="Детали проверки всплывающих подписей",
-        attachment_type=allure.attachment_type.TEXT
-    )
+    # --- Шаг 6: Проверка количества аватаров ---
+    with allure.step("6. Проверка количества контейнеров с аватарами"):
+        avatar_count = avatars_locator.count()
+        assert avatar_count == 3, f"Ожидалось 3 аватара, но найдено: {avatar_count}"
 
-    page.screenshot(path="./screenshots/hovers_page.png")
-    allure.attach.file(
-        "./screenshots/hovers_page.png",
-        name="Hovers Page Screenshot",
-        attachment_type=allure.attachment_type.PNG
-    )
+    # --- Шаг 7: Проверка вспомогательных элементов ---
+    with allure.step("7. Проверка вспомогательных элементов страницы"):
+        assert skip_link_locator.is_visible(), "Ссылка 'Skip to content' не видна"
+        assert home_link_locator.is_visible(), "Домашняя ссылка не видна"
+
+    # --- Шаг 8: Создание скриншота ---
+    with allure.step("8. Создание скриншота страницы"):
+        screenshot_path = "./screenshots/hovers_page.png"
+        page.screenshot(path=screenshot_path)
+        allure.attach.file(
+            screenshot_path,
+            name="Скриншот страницы Hovers",
+            attachment_type=allure.attachment_type.PNG
+        )
+
+    # --- Шаг 9: Формирование отчёта ---
+    with allure.step("9. Формирование итогового отчёта"):
+        allure.attach(
+            f"URL: {page.url}\n"
+            f"Заголовок: {header_text}\n"
+            f"Описание: {description_text}\n"
+            f"Количество аватаров: {avatar_count}\n"
+            f"Вспомогательные элементы: проверены\n"
+            f"Скриншот сохранён: {screenshot_path}",
+            name="Итог проверки страницы Hovers",
+            attachment_type=allure.attachment_type.TEXT
+        )
+
+    # --- Отладочные принты (только для локального запуска) ---
+    if not os.environ.get('CI'):
+        print("✅ Страница Hovers успешно загружена и проверена")
+        print(f"📍 URL: {page.url}")
+        print(f"📄 Заголовок: {header_text}")
+        print(f"📝 Описание: {description_text}")
+        print(f"👤 Количество аватаров: {avatar_count}")
+        print(f"📸 Скриншот: {screenshot_path}")

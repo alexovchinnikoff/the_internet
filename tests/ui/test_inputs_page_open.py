@@ -1,79 +1,114 @@
 # tests/ui/test_inputs_page_open.py
 import allure
+import os
 from playwright.sync_api import Page
 from base.user_client import User
 from pages.main_page import MainPage, MainPageElms
 from pages.inputs_page import InputsPageElms, InputsPage
 
-
 @allure.feature("Inputs")
-@allure.story("Проверка поля ввода типа Number")
-@allure.title("Тест: Работа с полем type='number'")
-def test_number_input_behavior(page: Page):
+@allure.story("Базовая проверка страницы Inputs и работа с полем type='number'")
+@allure.title("Тест: Открытие страницы Inputs и валидация контента")
+@allure.description(
+    "Проверяет переход на страницу Inputs через меню, корректность URL, "
+    "видимость элементов и базовое поведение поля ввода типа number."
+)
+@allure.severity(allure.severity_level.CRITICAL)
+def test_inputs_page_open(page: Page):
     user = User(page)
 
-    with allure.step("1. Открытие главной страницы"):
+    # --- Шаг 1: Переход на главную страницу ---
+    with allure.step("1. Переход на главную страницу приложения"):
         user.open_page(MainPage.url)
         user.wait_sec(1)
 
-    with allure.step("2. Переход на страницу A/B теста"):
+    # --- Шаг 2: Переход на страницу Inputs через меню ---
+    with allure.step("2. Переход на страницу Inputs через меню"):
         user.click_element(MainPageElms.LINK_INPUTS)
-        user.wait_sec(1)
+        user.wait_sec(2)
 
-    with allure.step("3. Локализация элементов на странице A/B теста"):
+    # --- Шаг 3: Инициализация локаторов ---
+    with allure.step("3. Локализация ключевых элементов страницы"):
         elms = InputsPageElms()
 
-    # 1. Переход на страницу
-    page.goto(InputsPage.url)
-    page.wait_for_load_state("networkidle")
+        header_locator = page.locator(elms.HEADER)
+        label_number_locator = page.locator(elms.LABEL_NUMBER)
+        field_number_locator = page.locator(elms.FIELD_NUMBER)
+        skip_link_locator = page.locator(elms.SKIP_LINK)
+        home_link_locator = page.locator(elms.HOME_LINK)
 
-    # 2. Проверка заголовка и структуры
-    assert page.locator(elms.PAGE_HEADER).is_visible(), "Заголовок 'Inputs' не виден"
-    assert page.locator(elms.LABEL_NUMBER).is_visible(), "Подпись 'Number' не видна"
+    # --- Шаг 4: Валидация URL ---
+    with allure.step("4. Проверка корректности URL"):
+        assert "/inputs" in page.url, f"Ожидался URL с '/inputs', но получен: {page.url}"
 
-    # 3. Проверка видимости и состояния поля ввода
-    input_field = page.locator(elms.FIELD_NUMBER)
-    assert input_field.is_visible(), "Поле ввода не видно"
-    assert input_field.is_enabled(), "Поле ввода должно быть активным"
-    assert input_field.get_attribute("type") == "number", "Тип поля должен быть 'number'"
-
-    # 4. Ввод корректного значения
-    test_value = "42"
-    input_field.fill(test_value)
-
-    # Проверка значения через JS (надежнее для number полей)
-    current_value = input_field.input_value()
-    assert current_value == test_value, f"Ожидалось значение '{test_value}', но получено: '{current_value}'"
-
-    # 5. Проверка поведения при вводе нечисловых символов
-    # Браузер с типом number автоматически отфильтрует буквы, но мы можем проверить, что поле не сломалось
-    input_field.fill("abc123")
-    # В поле останется только "123" (или оно очистится в зависимости от браузера),
-    # но для теста достаточно убедиться, что поле принимает только цифры.
-
-    # Очищаем поле для чистоты эксперимента
-    input_field.clear()
-    assert input_field.input_value() == "", "Поле не очистилось после clear()"
-
-    with allure.step("4. Валидация URL и контента"):
-        assert "/abtest" in page.url, "Неверный URL: страница не перешла на /abtest"
-
+    # --- Шаг 5: Проверка видимости заголовка ---
+    with allure.step("5. Проверка видимости заголовка страницы"):
+        header_locator.wait_for(state="visible", timeout=5000)
+        assert header_locator.is_visible(), "Заголовок 'Inputs' не виден"
         header_text = header_locator.inner_text()
-        text_text = text_locator.inner_text()
 
-    # 6. Фиксация результата
-    allure.attach(
-        f"URL: {page.url}\n"
-        f"Тип поля: {input_field.get_attribute('type')}\n"
-        f"Введенное значение: {test_value}\n"
-        f"Статус теста: УСПЕХ",
-        name="Детали проверки поля Number",
-        attachment_type=allure.attachment_type.TEXT
-    )
+    # --- Шаг 6: Проверка подписи над полем ввода ---
+    with allure.step("6. Проверка видимости подписи 'Number'"):
+        label_number_locator.wait_for(state="visible", timeout=3000)
+        assert label_number_locator.is_visible(), "Подпись 'Number' не видна"
 
-    page.screenshot(path="./screenshots/inputs_page.png")
-    allure.attach.file(
-        "./screenshots/inputs_page.png",
-        name="Inputs Page Screenshot",
-        attachment_type=allure.attachment_type.PNG
-    )
+    # --- Шаг 7: Проверка поля ввода ---
+    with allure.step("7. Проверка видимости и состояния поля ввода"):
+        field_number_locator.wait_for(state="visible", timeout=3000)
+        assert field_number_locator.is_visible(), "Поле ввода не видно"
+        assert field_number_locator.is_enabled(), "Поле ввода должно быть активным"
+        field_type = field_number_locator.get_attribute("type")
+        assert field_type == "number", f"Ожидаемый тип поля: 'number', но получен: '{field_type}'"
+
+    # --- Шаг 8: Проверка вспомогательных элементов ---
+    with allure.step("8. Проверка вспомогательных элементов страницы"):
+        assert skip_link_locator.is_visible(), "Ссылка 'Skip to content' не видна"
+        assert home_link_locator.is_visible(), "Домашняя ссылка не видна"
+
+    # --- Шаг 9: Сценарий — работа с полем ввода ---
+    with allure.step("9. Сценарий 1: Ввод корректного числового значения"):
+        test_value = "42"
+        field_number_locator.fill(test_value)
+        current_value = field_number_locator.input_value()
+        assert current_value == test_value, \
+            f"Ожидалось значение '{test_value}', но получено: '{current_value}'"
+
+    # --- Шаг 10: Сценарий — очистка поля ---
+    with allure.step("10. Сценарий 2: Очистка поля ввода"):
+        field_number_locator.clear()
+        assert field_number_locator.input_value() == "", "Поле не очистилось после clear()"
+
+    # --- Шаг 11: Фиксация визуального состояния (Скриншот) ---
+    with allure.step("11. Создание скриншота страницы"):
+        screenshot_path = "./screenshots/inputs_page.png"
+        page.screenshot(path=screenshot_path)
+        allure.attach.file(
+            screenshot_path,
+            name="Скриншот страницы Inputs",
+            attachment_type=allure.attachment_type.PNG
+        )
+
+    # --- Шаг 12: Финальный отчёт в Allure ---
+    with allure.step("12. Формирование итогового отчёта"):
+        allure.attach(
+            f"URL: {page.url}\n"
+            f"Заголовок: {header_text}\n"
+            f"Тип поля ввода: {field_type}\n"
+            f"Введённое значение: {test_value}\n"
+            f"Очистка поля: ✅\n"
+            f"Вспомогательные элементы: проверены\n"
+            f"Скриншот сохранён: {screenshot_path}",
+            name="Итог проверки страницы Inputs",
+            attachment_type=allure.attachment_type.TEXT
+        )
+
+    # --- Отладочные принты (только для локального запуска) ---
+    if not os.environ.get('CI'):
+        print("✅ Страница Inputs успешно загружена и проверена")
+        print(f"📍 URL: {page.url}")
+        print(f"📄 Заголовок: {header_text}")
+        print(f"👀 Поле ввода: видно, активно, тип='number'")
+        print(f"🚀 Ввод значения: {test_value} — успешно")
+        print(f"✅ Очистка поля: выполнена")
+        print(f"📸 Скриншот: {screenshot_path}")
+        print("✅ Все проверки пройдены")

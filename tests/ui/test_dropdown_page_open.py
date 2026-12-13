@@ -1,80 +1,118 @@
 # tests/ui/test_dropdown_page_open.py
+import os
 import allure
 from playwright.sync_api import Page
 from base.user_client import User
 from pages.main_page import MainPage, MainPageElms
 from pages.dropdown_page import DropDownPageElms, DropDownPage
 
-
-@allure.feature("Dropdown")
-@allure.story("Проверка работы нативного выпадающего списка")
-@allure.title("Тест: Выбор опции в нативном Dropdown")
-def test_native_dropdown_selection(page: Page):
+@allure.feature("Dropdown Page")
+@allure.story("Проверка навигации и базовых элементов")
+@allure.title("Тест: Открытие страницы Native Dropdown")
+@allure.description(
+    "Проверяет открытие страницы с НАТИВНЫМ выпадающим списком (/dropdown):\n"
+    "1. Переход через ссылку на главной странице.\n"
+    "2. Корректность URL.\n"
+    "3. Видимость заголовка и самого списка.\n"
+    "4. Проверка начального состояния (значение и текст).\n"
+    "5. Наличие всех опций в списке.\n"
+    "6. Фиксация результатов и скриншот."
+)
+@allure.severity(allure.severity_level.CRITICAL)
+def test_dropdown_page_open(page: Page):
     user = User(page)
 
-    with allure.step("1. Открытие главной страницы"):
+    # --- Шаг 1: Переход на главную страницу ---
+    with allure.step("Переход на главную страницу"):
         user.open_page(MainPage.url)
         user.wait_sec(1)
 
-    with allure.step("2. Переход на страницу A/B теста"):
+    # --- Шаг 2: Переход на страницу Dropdown ---
+    with allure.step("Клик по ссылке на Native Dropdown"):
         user.click_element(MainPageElms.LINK_DROPDOWN)
-        user.wait_sec(1)
+        page.wait_for_load_state("networkidle")
 
-    with allure.step("3. Локализация элементов на странице A/B теста"):
-        elms = DynaContPageElms()
+    # --- Шаг 3: Инициализация локаторов элементов страницы ---
+    with allure.step("Локализация ключевых элементов"):
+        elms = DropDownPageElms()
 
-    # 1. Переход на страницу
-    page.goto(DropDownPage.url)
-    page.wait_for_load_state("networkidle")
+        header_locator = page.locator(elms.HEADER)
+        dropdown_locator = page.locator(elms.DROPDOWN_SELECT)
+        options_locator = page.locator(elms.DROPDOWN_OPTIONS)
+        skip_link_locator = page.locator(elms.SKIP_LINK)
+        home_link_locator = page.locator(elms.HOME_LINK)
+        footer_locator = page.locator(elms.PAGE_FOOTER)
 
-    # 2. Проверка заголовка
-    assert page.locator(elms.HEADER).is_visible(), "Заголовок не виден"
+    # --- Шаг 4: Валидация URL и базовых элементов ---
+    with allure.step("Проверка корректности URL и видимости элементов"):
+        assert "/dropdown" in page.url, f"Ожидался URL с '/dropdown', но получен: {page.url}"
+        assert dropdown_locator.is_visible(), "Выпадающий список (тег <select>) не виден"
+        assert dropdown_locator.is_enabled(), "Выпадающий список должен быть активен"
 
-    # 3. Получаем сам элемент select
-    dropdown = page.locator(elms.DROPDOWN_SELECT)
+        # --- Проверка начального состояния ---
+        current_value = dropdown_locator.input_value()
+        assert current_value == "", f"По умолчанию должно быть пустое значение, но найдено: '{current_value}'"
 
-    # 4. Проверяем, что он виден и включен
-    assert dropdown.is_visible(), "Выпадающий список не виден"
-    assert dropdown.is_enabled(), "Выпадающий список должен быть активен"
+        # Находим опцию с пустым value и проверяем её текст
+        default_option_locator = page.locator(f"{elms.DROPDOWN_SELECT}/option[@value='']")
+        default_option_text = default_option_locator.inner_text()
+        assert default_option_text == "Please select an option", f"Текст опции по умолчанию неверный. Ожидалось 'Please select an option', но найдено: '{default_option_text}'"
 
-    # 5. Проверяем начальное состояние (по умолчанию выбрана заглушка)
-    # В DOM это выглядит как: <option value="" disabled="disabled" selected="selected">
-    assert dropdown.input_value() == "", "По умолчанию должно быть пустое значение"
+        # Проверяем количество опций
+        options_count = options_locator.count()
+        assert options_count >= 3, f"Найдено опций: {options_count}. Ожидалось минимум 3."
 
-    # 6. Выбираем опцию 1 (по значению '1')
-    # Это самый надежный способ для нативных селектов
-    dropdown.select_option(value="1")
+    # --- Шаг 5: Проверка вспомогательных элементов ---
+    with allure.step("Проверка вспомогательных элементов"):
+        assert skip_link_locator.count() > 0, "Skip-link не найден в DOM"
+        assert home_link_locator.count() > 0, "Home-link не найден в DOM"
+        assert footer_locator.count() > 0, "Футер не найден в DOM"
 
-    # 7. Проверяем, что значение изменилось
-    assert dropdown.input_value() == "1", "Значение не изменилось на '1'"
+    # --- Шаг 6: Фиксация результатов в отчёте Allure ---
+    with allure.step("Фиксация результатов"):
+        allure.attach(
+            f"URL страницы: {page.url}\n"
+            f"Заголовок: {header_locator.inner_text()}\n"
+            f"Селект виден: {'ДА' if dropdown_locator.is_visible() else 'НЕТ'}\n"
+            f"Текущее значение (value): '{current_value}'\n"
+            f"Текст опции по умолчанию: '{default_option_text}'\n"
+            f"Количество опций в списке: {options_count}\n"
+            f"Статус: Все базовые элементы присутствуют",
+            name="Детали проверки Dropdown",
+            attachment_type=allure.attachment_type.TEXT
+        )
 
-    # 8. Проверяем, что текст опции соответствует
-    # input_value() возвращает value, а не текст. Для текста нужно искать option
-    option_text = page.locator(elms.OPTION_TEXT_1).inner_text()
-    assert "Option 1" in option_text, "Текст опции не соответствует"
+    # --- Шаг 7: Создание скриншота ---
+    with allure.step("Создание скриншота"):
+        screenshot_path = "./screenshots/dropdown_page_open.png"
+        page.screenshot(path=screenshot_path)
+        allure.attach.file(
+            screenshot_path,
+            name="Dropdown Page Open Screenshot",
+            attachment_type=allure.attachment_type.PNG
+        )
 
-    # 9. Выбираем опцию 2 (можно по тексту)
-    dropdown.select_option(label="Option 2")
-    assert dropdown.input_value() == "2", "Значение не изменилось на '2'"
+    # --- Шаг 8: Итог ---
+    with allure.step("Тест завершён успешно"):
+        allure.attach(
+            "✓ Страница Dropdown загружена корректно\n"
+            "✓ URL соответствует ожидаемому (/dropdown)\n"
+            "✓ Нативный выпадающий список виден и активен\n"
+            "✓ Начальное значение пустое (value='')\n"
+            "✓ Текст опции по умолчанию корректен ('Please select an option')\n"
+            "✓ Все опции присутствуют в DOM\n",
+            name="Итог проверки",
+            attachment_type=allure.attachment_type.TEXT
+        )
 
-    with allure.step("4. Валидация URL и контента"):
-        assert "/abtest" in page.url, "Неверный URL: страница не перешла на /abtest"
-
-        header_text = header_locator.inner_text()
-        text_text = text_locator.inner_text()
-
-    # 10. Отчет
-    allure.attach(
-        f"URL: {page.url}\n"
-        f"Выбрано значение: {dropdown.input_value()}\n"
-        f"Текст опции: {page.locator(elms.OPTION_TEXT_2).inner_text()}",
-        name="Детали проверки Dropdown",
-        attachment_type=allure.attachment_type.TEXT
-    )
-
-    page.screenshot(path="./screenshots/dropdown_page.png")
-    allure.attach.file(
-        "./screenshots/dropdown_page.png",
-        name="Dropdown Page Screenshot",
-        attachment_type=allure.attachment_type.PNG
-    )
+    # --- Отладочные принты ---
+    if not os.environ.get('CI'):
+        print(f"\n✅ Тест пройден!")
+        print(f"📍 URL: {page.url}")
+        print(f"📄 Заголовок: {header_locator.inner_text()}")
+        print(f"🔽 Селект: {'ВИДЕН' if dropdown_locator.is_visible() else 'НЕ ВИДЕН'}")
+        print(f"📝 Значение (value): '{current_value}'")
+        print(f"💬 Текст опции по умолчанию: '{default_option_text}'")
+        print(f"⚙️ Опций в списке: {options_count}")
+        print(f"📸 Скриншот: {screenshot_path}")
+        print("✅ Все проверки пройдены")

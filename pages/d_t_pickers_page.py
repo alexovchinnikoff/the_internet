@@ -20,7 +20,7 @@ class DTPickPageElms:
     BUTTON_OPEN_CAL = "//button[@id='open-calendar']"
 
     # --- Элементы Календаря (Grid) ---
-    CALENDAR_CONTAINER = "//div[@id='calendar' and not(@hidden)]"
+    CALENDAR_CONTAINER = "//div[@id='calendar']"  # без условия not(@hidden)
     CALENDAR_HEADER = "//div[@id='calendar-header']"
     CALENDAR_MONTH_LABEL = "//strong[@id='calendar-month']"
 

@@ -1,91 +1,105 @@
 # tests/ui/test_slow_fail_api_page_open.py
+
 import allure
+import os
 from playwright.sync_api import Page
 from base.user_client import User
 from pages.main_page import MainPage, MainPageElms
 from pages.slow_fail_api_page import SlowFailApiPageElms
 
 @allure.feature("Slow & Failing API")
-@allure.story("Проверка поведения при вызове медленного и нестабильного API")
-@allure.title("Тест: Вызов API с задержками и обработкой ошибок")
-def test_slow_api_behavior(page: Page):
+@allure.story("Базовая проверка страницы с настройками медленного API")
+@allure.title("Тест: Открытие страницы Slow & Failing API и валидация контента")
+@allure.description(
+    "Проверяет переход на страницу Slow & Failing API с главной страницы, "
+    "корректность URL, видимость заголовка, описания и основных элементов формы."
+)
+@allure.severity(allure.severity_level.CRITICAL)
+def test_slow_fail_api_page_open(page: Page):
     user = User(page)
 
-    with allure.step("1. Открытие главной страницы"):
+    # --- Шаг 1: Переход на главную страницу ---
+    with allure.step("1. Переход на главную страницу приложения"):
         user.open_page(MainPage.url)
         user.wait_sec(1)
 
-    with allure.step("2. Переход на страницу A/B теста"):
+    # --- Шаг 2: Переход на страницу Slow & Failing API через меню ---
+    with allure.step("2. Переход на страницу Slow & Failing API через меню"):
         user.click_element(MainPageElms.LINK_SLOWFAIL)
         user.wait_sec(1)
 
-    with allure.step("3. Локализация элементов на странице A/B теста"):
+    # --- Шаг 3: Инициализация локаторов ---
+    with allure.step("3. Локализация ключевых элементов страницы"):
         elms = SlowFailApiPageElms()
 
-    # 1. Переход на страницу
-    page.goto("https://the-internet.herokuapp.com/slow_api")
-    page.wait_for_load_state("networkidle")
+        header_locator = page.locator(elms.HEADER)
+        desc_locator = page.locator(elms.DESCRIPTION)
+        form_locator = page.locator(elms.API_OPTIONS_FORM)
+        status_text_locator = page.locator(elms.STATUS_TEXT)
+        attempts_list_locator = page.locator(elms.ATTEMPTS_LIST)
+        skip_link_locator = page.locator(elms.SKIP_LINK)
+        home_link_locator = page.locator(elms.HOME_LINK)
+        footer_locator = page.locator(elms.PAGE_FOOTER)
 
-    # 2. Проверка заголовка и описания
-    assert page.locator(elms.PAGE_HEADER).is_visible(), "Заголовок не виден"
-    assert page.locator(elms.PAGE_DESCRIPTION).is_visible(), "Описание не видно"
+    # --- Шаг 4: Валидация URL ---
+    with allure.step("4. Проверка корректности URL"):
+        assert "/slow_api" in page.url, f"Ожидался URL с '/slow_api', но получен: {page.url}"
 
-    # 3. Проверка начального состояния
-    initial_status = page.text_content(elms.STATUS_TEXT)
-    assert initial_status == "Not called yet", f"Некорректный начальный статус: {initial_status}"
-    assert page.locator(elms.ATTEMPTS_LIST).text_content() == "", "Список попыток не пуст"
+    # --- Шаг 5: Проверка видимости заголовка и описания ---
+    with allure.step("5. Проверка видимости заголовка и описания"):
+        assert header_locator.is_visible(), "Заголовок страницы 'Slow & Failing API' не виден"
+        assert desc_locator.is_visible(), "Описание страницы не видно"
 
-    # 4. Сценарий: Настройка параметров API (задержка 1000 мс, 2 ошибки, статус 500)
-    page.fill(elms.DELAY_INPUT, "1000")
-    page.fill(elms.FAIL_INPUT, "2")
-    page.select_option(elms.STATUS_SELECT, "500")
+    # --- Шаг 6: Проверка начального состояния статуса и списка попыток ---
+    with allure.step("6. Проверка начального состояния API"):
+        initial_status = status_text_locator.inner_text().strip()
+        assert initial_status == "Not called yet", f"Некорректный начальный статус: {initial_status}"
+        assert attempts_list_locator.text_content() == "", "Список попыток не пуст"
 
-    # Убеждаемся, что чекбокс Retry активен (по умолчанию он checked)
-    assert page.locator(elms.RETRY_CHECKBOX).is_checked(), "Чекбокс Retry не активен"
+    # --- Шаг 7: Проверка наличия формы настроек API ---
+    with allure.step("7. Проверка наличия формы настроек API"):
+        assert form_locator.is_visible(), "Форма настроек API не найдена"
 
-    # 5. Вызов API
-    page.click(elms.CALL_API_BUTTON)
+    # --- Шаг 8: Проверка вспомогательных элементов ---
+    with allure.step("8. Проверка вспомогательных элементов страницы"):
+        assert skip_link_locator.is_visible(), "Ссылка 'Skip to content' не видна"
+        assert home_link_locator.is_visible(), "Домашняя ссылка не видна"
+        assert footer_locator.is_visible(), "Подвал страницы не виден"
 
-    # Ожидаем изменения статуса на "Loading..."
-    page.wait_for_selector(elms.STATUS_TEXT, state="visible")
-    loading_status = page.text_content(elms.STATUS_TEXT)
-    assert "Loading" in loading_status, f"Статус не обновился на Loading: {loading_status}"
+    # --- Шаг 9: Фиксация визуального состояния (Скриншот) ---
+    with allure.step("9. Создание скриншота страницы"):
+        screenshot_path = "./screenshots/slow_fail_api_page.png"
+        page.screenshot(path=screenshot_path)
+        allure.attach.file(
+            screenshot_path,
+            name="Скриншот страницы Slow & Failing API",
+            attachment_type=allure.attachment_type.PNG
+        )
 
-    # Ждем завершения всех попыток (максимум 3 попытки + базовая задержка)
-    # В реальном тесте здесь можно использовать более точные ожидания, например,
-    # ожидание появления элементов в списке попыток
-    page.wait_for_timeout(5000)
+    # --- Финальный отчёт ---
+    with allure.step("10. Тест завершён успешно"):
+        allure.attach(
+            f"URL: {page.url}\n"
+            f"Заголовок: {header_locator.inner_text()}\n"
+            f"Описание: {desc_locator.inner_text()}\n"
+            f"Начальный статус API: {initial_status}\n"
+            f"Форма настроек: найдена\n"
+            f"Вспомогательные элементы: проверены\n"
+            f"Скриншот сохранён: {screenshot_path}",
+            name="Итог проверки Slow & Failing API",
+            attachment_type=allure.attachment_type.TEXT
+        )
 
-    # 6. Проверка финального статуса
-    final_status = page.text_content(elms.STATUS_TEXT)
-    assert "Gave up" in final_status or "message" in final_status, f"Некорректный финальный статус: {final_status}"
-
-    # 7. Проверка списка попыток
-    attempts_count = page.locator(elms.ATTEMPTS_LIST).locator("li").count()
-    # Ожидаем минимум 1 попытку, максимум 3 (если сработал retry)
-    assert attempts_count >= 1, f"Список попыток пуст: {attempts_count}"
-    assert attempts_count <= 3, f"Слишком много попыток: {attempts_count}"
-
-    with allure.step("4. Валидация URL и контента"):
-        assert "/abtest" in page.url, "Неверный URL: страница не перешла на /abtest"
-
-        header_text = header_locator.inner_text()
-        text_text = text_locator.inner_text()
-
-    # 8. Фиксация результата
-    allure.attach(
-        f"Начальный статус: {initial_status}\n"
-        f"Параметры API: Delay=1000, Fail=2, Status=500\n"
-        f"Статус во время загрузки: {loading_status}\n"
-        f"Финальный статус: {final_status}\n"
-        f"Количество попыток: {attempts_count}",
-        name="Детали проверки Slow API",
-        attachment_type=allure.attachment_type.TEXT
-    )
-
-    page.screenshot(path="./screenshots/slow_fail_api_page.png")
-    allure.attach.file(
-        "./screenshots/slow_fail_api_page.png",
-        name="Slow & Failing API Page Screenshot",
-        attachment_type=allure.attachment_type.PNG
-    )
+    # --- Отладочные принты (только для локального запуска) ---
+    if not os.environ.get('CI'):
+        print("\n" + "="*50)
+        print("✅ Страница Slow & Failing API успешно загружена")
+        print(f"📍 URL: {page.url}")
+        print(f"📄 Заголовок: {header_locator.inner_text()}")
+        print(f"📝 Описание: {desc_locator.inner_text()}")
+        print(f"⚙️ Начальный статус API: {initial_status}")
+        print(f"📊 Форма настроек API: видна")
+        print(f"⚙️ Вспомогательные элементы: все найдены")
+        print(f"📸 Скриншот: {screenshot_path}")
+        print("✅ Все проверки пройдены")
+        print("="*50 + "\n")

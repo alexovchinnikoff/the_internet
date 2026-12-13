@@ -44,4 +44,4 @@ class LargeDeepDomPageElms:
 
 
 class LargeDeepDomPage:
-    url = "https://the-internet.herokuapp.com/large_dom"
+    url = "https://the-internet.herokuapp.com/large"

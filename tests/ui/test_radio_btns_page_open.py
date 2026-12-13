@@ -1,88 +1,108 @@
-# tests/ui/test_redirect_link_page_open.py
+# tests/ui/test_radio_buttons_page_open.py
 import allure
+import os
 from playwright.sync_api import Page
 from base.user_client import User
 from pages.main_page import MainPage, MainPageElms
-from pages.radio_buttons_page import RadioButtonsPageElms
+from pages.radio_btns_page import RadioButtonsPageElms
 
 @allure.feature("Radio Buttons")
-@allure.story("Работа с группами радио‑кнопок")
-@allure.title("Тест: Выбор и обновление результата")
-def test_radio_buttons(page: Page):
+@allure.story("Базовая проверка страницы с радио‑кнопками")
+@allure.title("Тест: Открытие страницы Radio Buttons и валидация контента")
+@allure.description(
+    "Проверяет переход на страницу Radio Buttons с главной страницы, "
+    "корректность URL, видимость заголовка, формы и базовых элементов."
+)
+@allure.severity(allure.severity_level.CRITICAL)
+def test_radio_buttons_page_open(page: Page):
     user = User(page)
 
-    with allure.step("1. Открытие главной страницы"):
+    # --- Шаг 1: Переход на главную страницу ---
+    with allure.step("1. Переход на главную страницу приложения"):
         user.open_page(MainPage.url)
         user.wait_sec(1)
 
-    with allure.step("2. Переход на страницу A/B теста"):
+    # --- Шаг 2: Переход на страницу Radio Buttons через меню ---
+    with allure.step("2. Переход на страницу Radio Buttons через меню"):
         user.click_element(MainPageElms.LINK_RADBUT)
         user.wait_sec(1)
 
-    with allure.step("3. Локализация элементов на странице A/B теста"):
+    # --- Шаг 3: Инициализация локаторов ---
+    with allure.step("3. Локализация ключевых элементов страницы"):
         elms = RadioButtonsPageElms()
 
+        header_locator = page.locator(elms.HEADER)
+        form_locator = page.locator(elms.RADIO_FORM)
+        color_legend_locator = page.locator(elms.COLOR_LEGEND)
+        sport_legend_locator = page.locator(elms.SPORT_LEGEND)
+        blue_radio_locator = page.locator(elms.BLUE_RADIO)
+        result_text_locator = page.locator(elms.RESULT_TEXT)
+        skip_link_locator = page.locator(elms.SKIP_LINK)
+        home_link_locator = page.locator(elms.HOME_LINK)
+        footer_locator = page.locator(elms.PAGE_FOOTER)
 
-    # 2. Проверка заголовка
-    assert page.locator(elms.PAGE_HEADER).is_visible(), "Заголовок не виден"
+    # --- Шаг 4: Валидация URL ---
+    with allure.step("4. Проверка корректности URL"):
+        assert "/radio_buttons" in page.url, f"Ожидался URL с '/radio_buttons', но получен: {page.url}"
 
-    # 3. Проверка начального состояния
-    initial_result = page.text_content(elms.RESULT_TEXT)
-    assert initial_result == "Color: blue, Sport: none", f"Некорректный начальный результат: {initial_result}"
-    assert page.locator(elms.BLUE_RADIO).is_checked(), "Blue radio не отмечена по умолчанию"
+    # --- Шаг 5: Проверка видимости заголовка и формы ---
+    with allure.step("5. Проверка видимости заголовка и формы"):
+        assert header_locator.is_visible(), "Заголовок 'Radio Buttons' не виден"
+        assert form_locator.is_visible(), "Форма с радио‑кнопками не видна"
 
-    # 4. Сценарий: Смена цвета
-    page.click(elms.RED_RADIO)
-    page.wait_for_selector(elms.RESULT_TEXT, state="visible")
-    result_after_color_change = page.text_content(elms.RESULT_TEXT)
-    assert "Color: red" in result_after_color_change, f"Цвет не обновился: {result_after_color_change}"
+    # --- Шаг 6: Проверка начального состояния радио‑кнопок ---
+    with allure.step("6. Проверка начального состояния радио‑кнопок"):
+        # Проверка заголовка группы «Favorite color»
+        assert color_legend_locator.is_visible(), "Легенда 'Favorite color' не видна"
 
-    page.click(elms.GREEN_RADIO)
-    page.wait_for_selector(elms.RESULT_TEXT, state="visible")
-    result_after_green = page.text_content(elms.RESULT_TEXT)
-    assert "Color: green" in result_after_green, f"Цвет не обновился до green: {result_after_green}"
+        # Проверка заголовка группы «Favorite sport»
+        assert sport_legend_locator.is_visible(), "Легенда 'Favorite sport' не видна"
 
-    # 5. Сценарий: Выбор спорта
-    page.click(elms.FOOTBALL_RADIO)
-    page.wait_for_selector(elms.RESULT_TEXT, state="visible")
-    result_after_sport = page.text_content(elms.RESULT_TEXT)
-    assert "Sport: football" in result_after_sport, f"Спорт не обновился: {result_after_sport}"
+        # Проверка, что синяя кнопка отмечена по умолчанию
+        assert blue_radio_locator.is_checked(), "Blue radio не отмечена по умолчанию"
 
-    page.click(elms.TENNIS_RADIO)
-    page.wait_for_selector(elms.RESULT_TEXT, state="visible")
-    result_after_tennis = page.text_content(elms.RESULT_TEXT)
-    assert "Sport: tennis" in result_after_tennis, f"Спорт не обновился до tennis: {result_after_tennis}"
+        # Проверка начального результата
+        initial_result = result_text_locator.text_content()
+        assert initial_result == "Color: blue, Sport: none", f"Некорректный начальный результат: {initial_result}"
 
-    # 6. Проверка недоступности Hockey radio
-    assert page.locator(elms.HOCKEY_RADIO).is_disabled(), "Hockey radio должна быть отключена"
-    # Попытка кликнуть на отключённую кнопку не должна менять результат
-    page.click(elms.HOCKEY_RADIO)  # Клик по отключённой кнопке
-    page.wait_for_timeout(500)
-    final_result = page.text_content(elms.RESULT_TEXT)
-    assert "Sport: tennis" in final_result, "Выбор отключённой кнопки изменил результат"
+    # --- Шаг 7: Проверка вспомогательных элементов ---
+    with allure.step("7. Проверка вспомогательных элементов страницы"):
+        assert skip_link_locator.is_visible(), "Ссылка 'Skip to content' не видна"
+        assert home_link_locator.is_visible(), "Домашняя ссылка не видна"
+        assert footer_locator.is_visible(), "Подвал страницы не виден"
 
-    with allure.step("4. Валидация URL и контента"):
-        assert "/abtest" in page.url, "Неверный URL: страница не перешла на /abtest"
+    # --- Шаг 8: Фиксация визуального состояния (Скриншот) ---
+    with allure.step("8. Создание скриншота страницы"):
+        screenshot_path = "./screenshots/radio_buttons_page.png"
+        page.screenshot(path=screenshot_path)
+        allure.attach.file(
+            screenshot_path,
+            name="Скриншот страницы Radio Buttons",
+            attachment_type=allure.attachment_type.PNG
+        )
 
-        header_text = header_locator.inner_text()
-        text_text = text_locator.inner_text()
+    # --- Финальный отчёт ---
+    with allure.step("9. Тест завершён успешно"):
+        allure.attach(
+            f"URL: {page.url}\n"
+            f"Заголовок: {header_locator.inner_text()}\n"
+            f"Начальный результат: {initial_result}\n"
+            f"Blue radio отмечена: {blue_radio_locator.is_checked()}\n"
+            f"Вспомогательные элементы: проверены\n"
+            f"Скриншот сохранён: {screenshot_path}",
+            name="Итог проверки Radio Buttons",
+            attachment_type=allure.attachment_type.TEXT
+        )
 
-    # 7. Фиксация результата
-    allure.attach(
-        f"Начальный результат: {initial_result}\n"
-        f"После выбора Red: {result_after_color_change}\n"
-        f"После выбора Green: {result_after_green}\n"
-        f"После выбора Football: {result_after_sport}\n"
-        f"После выбора Tennis: {result_after_tennis}\n"
-        f"Hockey radio отключена: {page.locator(elms.HOCKEY_RADIO).is_disabled()}\n"
-        f"Финальный результат: {final_result}",
-        name="Детали проверки Radio Buttons",
-        attachment_type=allure.attachment_type.TEXT
-    )
-
-    page.screenshot(path="./screenshots/radio_buttons_page.png")
-    allure.attach.file(
-        "./screenshots/radio_buttons_page.png",
-        name="Radio Buttons Page Screenshot",
-        attachment_type=allure.attachment_type.PNG
-    )
+    # --- Отладочные принты (только для локального запуска) ---
+    if not os.environ.get('CI'):
+        print("\n" + "="*50)
+        print("✅ Страница Radio Buttons успешно загружена")
+        print(f"📍 URL: {page.url}")
+        print(f"📄 Заголовок: {header_locator.inner_text()}")
+        print(f"📝 Начальный результат: {initial_result}")
+        print(f"⚙️ Blue radio отмечена: {blue_radio_locator.is_checked()}")
+        print(f"⚙️ Вспомогательные элементы: все найдены")
+        print(f"📸 Скриншот: {screenshot_path}")
+        print("✅ Все проверки пройдены")
+        print("="*50 + "\n")

@@ -1,5 +1,5 @@
 # pages/new_window_page.py
-class NewWindowPageElms:
+class MultiWindowPageElms:
     # --- Заголовок страницы ---
     HEADER = "//h3[contains(text(), 'Opening a new window')]"
 

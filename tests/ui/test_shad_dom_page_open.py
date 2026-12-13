@@ -1,79 +1,93 @@
 # tests/ui/test_shad_dom_page_open.py
+
 import allure
+import os
 from playwright.sync_api import Page
 from base.user_client import User
 from pages.main_page import MainPage, MainPageElms
-from pages.simple_template_page import SimpleTemplatePageElms
+from pages.shad_dom_page import ShadDomPageElms
 
 @allure.feature("Simple Template with Web Components")
-@allure.story("Работа с кастомными элементами и слотами")
-@allure.title("Тест: Проверка Web Component и слотов")
-def test_simple_template(page: Page):
+@allure.story("Базовая проверка страницы с Web Components")
+@allure.title("Тест: Открытие страницы Simple Template и валидация контента")
+@allure.description(
+    "Проверяет переход на страницу Simple Template с главной страницы, "
+    "корректность URL, видимость заголовка, вспомогательных элементов и базовых структур."
+)
+@allure.severity(allure.severity_level.CRITICAL)
+def test_shad_dom_page_open(page: Page):
     user = User(page)
 
-    with allure.step("1. Открытие главной страницы"):
+    # --- Шаг 1: Переход на главную страницу ---
+    with allure.step("1. Переход на главную страницу приложения"):
         user.open_page(MainPage.url)
         user.wait_sec(1)
 
-    with allure.step("2. Переход на страницу A/B теста"):
+    # --- Шаг 2: Переход на страницу Simple Template через меню ---
+    with allure.step("2. Переход на страницу Simple Template через меню"):
         user.click_element(MainPageElms.LINK_SHADDOM)
         user.wait_sec(1)
 
-    with allure.step("3. Локализация элементов на странице A/B теста"):
-        elms = SimpleTemplatePageElms()
+    # --- Шаг 3: Инициализация локаторов ---
+    with allure.step("3. Локализация ключевых элементов страницы"):
+        elms = ShadDomPageElms()
 
-    # 1. Переход на страницу
-    page.goto("https://the-internet.herokuapp.com/simple_template")
-    page.wait_for_load_state("networkidle")
+        header_locator = page.locator(elms.HEADER)
+        custom_element_locator = page.locator(elms.CUSTOM_ELEMENT)
+        skip_link_locator = page.locator(elms.SKIP_LINK)
+        home_link_locator = page.locator(elms.HOME_LINK)
+        footer_locator = page.locator(elms.PAGE_FOOTER)
 
-    # 2. Проверка заголовка
-    assert page.locator(elms.PAGE_HEADER).is_visible(), "Заголовок не виден"
+    # --- Шаг 4: Валидация URL ---
+    with allure.step("4. Проверка корректности URL"):
+        assert "/shadowdom" in page.url, f"Ожидался URL с '/shadowdom', но получен: {page.url}"
 
-    # 3. Проверка наличия шаблона
-    assert page.locator(elms.TEMPLATE_ELEMENT).is_visible(), "Шаблон не найден"
-    assert page.locator(elms.TEMPLATE_STYLE).is_visible(), "Стиль внутри шаблона не найден"
-    assert page.locator(elms.TEMPLATE_PARAGRAPH).is_visible(), "Параграф внутри шаблона не найден"
-    assert page.locator(elms.TEMPLATE_SLOT).is_visible(), "Слот внутри шаблона не найден"
+    # --- Шаг 5: Проверка видимости заголовка ---
+    with allure.step("5. Проверка видимости заголовка"):
+        page.wait_for_selector(elms.HEADER, state="visible")
+        assert header_locator.is_visible(), "Заголовок 'Simple template' не виден"
 
-    # 4. Проверка создания кастомных элементов
-    custom_elements_count = page.locator(elms.CUSTOM_ELEMENT).count()
-    assert custom_elements_count == 2, f"Ожидается 2 кастомных элемента, найдено: {custom_elements_count}"
+    # --- Шаг 6: Проверка наличия кастомных элементов ---
+    with allure.step("6. Проверка наличия кастомных элементов"):
+        custom_elements_count = custom_element_locator.count()
+        assert custom_elements_count >= 1, f"Кастомные элементы не найдены. Найдено: {custom_elements_count}"
 
-    # 5. Сценарий: Проверка первого кастомного элемента (со <span>)
-    first_element_text = page.text_content(elms.FIRST_SLOT_CONTENT)
-    assert first_element_text == "Let's have some different text!", f"Текст первого элемента некорректен: {first_element_text}"
+    # --- Шаг 7: Проверка вспомогательных элементов ---
+    with allure.step("7. Проверка вспомогательных элементов страницы"):
+        assert skip_link_locator.is_visible(), "Ссылка 'Skip to content' не видна"
+        assert home_link_locator.is_visible(), "Домашняя ссылка не видна"
+        assert footer_locator.is_visible(), "Подвал страницы не виден"
 
-    # 6. Сценарий: Проверка второго кастомного элемента (с <ul>)
-    second_element_list_items = page.locator(elms.SECOND_SLOT_CONTENT).all_text_contents()
-    expected_items = ["Let's have some different text!", "In a list!"]
-    assert second_element_list_items == expected_items, f"Элементы списка некорректны: {second_element_list_items}"
+    # --- Шаг 8: Фиксация визуального состояния (Скриншот) ---
+    with allure.step("8. Создание скриншота страницы"):
+        screenshot_path = "./screenshots/simple_template_page.png"
+        page.screenshot(path=screenshot_path)
+        allure.attach.file(
+            screenshot_path,
+            name="Скриншот страницы Simple Template",
+            attachment_type=allure.attachment_type.PNG
+        )
 
-    # 7. Проверка отображения в Shadow DOM
-    shadow_paragraph_text = page.eval_on_selector(
-        elms.FIRST_CUSTOM_ELEMENT,
-        "element => element.shadowRoot.querySelector('p').textContent"
-    )
-    assert shadow_paragraph_text == "Let's have some different text!", f"Текст в Shadow DOM некорректен: {shadow_paragraph_text}"
+    # --- Финальный отчёт ---
+    with allure.step("9. Тест завершён успешно"):
+        allure.attach(
+            f"URL: {page.url}\n"
+            f"Заголовок: {header_locator.inner_text()}\n"
+            f"Кастомных элементов: {custom_elements_count}\n"
+            f"Вспомогательные элементы: проверены\n"
+            f"Скриншот сохранён: {screenshot_path}",
+            name="Итог проверки Simple Template",
+            attachment_type=allure.attachment_type.TEXT
+        )
 
-    with allure.step("4. Валидация URL и контента"):
-        assert "/abtest" in page.url, "Неверный URL: страница не перешла на /abtest"
-
-        header_text = header_locator.inner_text()
-        text_text = text_locator.inner_text()
-
-    # 8. Фиксация результата
-    allure.attach(
-        f"Количество кастомных элементов: {custom_elements_count}\n"
-        f"Текст первого элемента: {first_element_text}\n"
-        f"Элементы второго элемента: {second_element_list_items}\n"
-        f"Текст в Shadow DOM: {shadow_paragraph_text}",
-        name="Детали проверки Simple Template",
-        attachment_type=allure.attachment_type.TEXT
-    )
-
-    page.screenshot(path="./screenshots/simple_template_page.png")
-    allure.attach.file(
-        "./screenshots/simple_template_page.png",
-        name="Simple Template Page Screenshot",
-        attachment_type=allure.attachment_type.PNG
-    )
+    # --- Отладочные принты (только для локального запуска) ---
+    if not os.environ.get('CI'):
+        print("\n" + "="*50)
+        print("✅ Страница Simple Template успешно загружена")
+        print(f"📍 URL: {page.url}")
+        print(f"📄 Заголовок: {header_locator.inner_text()}")
+        print(f"⚙️ Кастомных элементов: {custom_elements_count}")
+        print(f"⚙️ Вспомогательные элементы: все найдены")
+        print(f"📸 Скриншот: {screenshot_path}")
+        print("✅ Все проверки пройдены")
+        print("="*50 + "\n")

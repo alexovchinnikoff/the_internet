@@ -120,10 +120,10 @@ def test_vis_diff_page_basic(page: Page):
     # В CI/CD эти сообщения подавляются.
     if not os.environ.get('CI'):
     # --- Отладочные принты (только для локального запуска) ---
-    print(f"\n✅ Страница Visual Differences успешно загружена")
-    print(f"📍 Текущий URL: {page.url}")
-    print(f"📄 Заголовок страницы: {header_locator.inner_text()}")
-    print(f"📝 Описание страницы: {description_locator.inner_text()}")
-    print(f"🔄 Базовое состояние: {active_changes_text}")
-    print("⏳ Базовые проверки завершены успешно")
-    print(f"📸 Скриншот сохранён как '{screenshot_path}'")
+        print(f"\n✅ Страница Visual Differences успешно загружена")
+        print(f"📍 Текущий URL: {page.url}")
+        print(f"📄 Заголовок страницы: {header_locator.inner_text()}")
+        print(f"📝 Описание страницы: {description_locator.inner_text()}")
+        print(f"🔄 Базовое состояние: {active_changes_text}")
+        print("⏳ Базовые проверки завершены успешно")
+        print(f"📸 Скриншот сохранён как '{screenshot_path}'")

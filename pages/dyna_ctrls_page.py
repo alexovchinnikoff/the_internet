@@ -2,7 +2,7 @@
 class DynaCtrlsPageElms:
     # --- Заголовок и описание страницы ---
     HEADER = "//h4[contains(text(), 'Dynamic Controls')]"
-    DESCRIPTION = "//p[contains(text(), 'This example demonstrates when elements (e.g., checkbox, input field, etc.) are changed asynchronously.')]"
+    DESCRIPTION = "//h4[contains(text(), 'Dynamic Controls')]/following-sibling::p[1]"
 
     # --- Секция 1: Remove / Add (Чекбокс) ---
     SECTION_REMOVE_ADD = "//h4[contains(text(), 'Remove/add')]"
@@ -40,7 +40,7 @@ class DynaCtrlsPageElms:
 
     # --- Вспомогательные элементы страницы ---
     SKIP_LINK = "//a[@class='skip-link']"
-    HOME_LINK = "//a[@class='home-link']"
+    HOME_LINK = "//a[contains(@class, 'home-link')]"
     FLASH_MESSAGES = "//div[@id='flash-messages']"
     MAIN_CONTENT = "//div[@id='content' and @role='main']"
     PAGE_FOOTER = "//div[@id='page-footer']"

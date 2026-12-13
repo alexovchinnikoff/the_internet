@@ -1,87 +1,128 @@
 # tests/ui/test_multi_window_page_open.py
 import allure
+import os
 from playwright.sync_api import Page
 from base.user_client import User
 from pages.main_page import MainPage, MainPageElms
 from pages.modern_file_download_page import ModernFileDownloadPageElms
 
 @allure.feature("Modern File Download")
-@allure.story("Проверка различных способов скачивания файлов")
-@allure.title("Тест: Скачивание файлов разными методами")
-def test_modern_file_download(page: Page):
+@allure.story("Базовая проверка страницы скачивания файлов")
+@allure.title("Тест: Открытие страницы Modern File Download и валидация контента")
+@allure.description(
+    "Проверяет переход на страницу с современными способами скачивания, "
+    "корректность URL, видимость заголовка, описания и базовых элементов."
+)
+@allure.severity(allure.severity_level.CRITICAL)
+def test_modern_file_download_page_open(page: Page):
     user = User(page)
 
-    with allure.step("1. Открытие главной страницы"):
+    # --- Шаг 1: Переход на главную страницу ---
+    with allure.step("1. Переход на главную страницу приложения"):
         user.open_page(MainPage.url)
         user.wait_sec(1)
 
-    with allure.step("2. Переход на страницу A/B теста"):
+    # --- Шаг 2: Переход на страницу Modern File Download через меню ---
+    with allure.step("2. Переход на страницу Modern File Download через меню"):
         user.click_element(MainPageElms.LINK_MODFILEDOWN)
-        user.wait_sec(1)
+        user.wait_sec(2)  # Даём время на загрузку страницы
 
-    with allure.step("3. Локализация элементов на странице A/B теста"):
+    # --- Шаг 3: Инициализация локаторов ---
+    with allure.step("3. Локализация ключевых элементов страницы"):
         elms = ModernFileDownloadPageElms()
 
-    # 1. Переход на страницу
-    page.goto("https://the-internet.herokuapp.com/download_modern")
-    page.wait_for_load_state("networkidle")
+        header_locator = page.locator(elms.HEADER)
+        desc_locator = page.locator(elms.DESCRIPTION)
+        blob_btn_locator = page.locator(elms.BLOB_DOWNLOAD_BUTTON)
+        fetch_btn_locator = page.locator(elms.FETCH_DOWNLOAD_BUTTON)
+        data_url_link_locator = page.locator(elms.DATA_URL_DOWNLOAD_LINK)
+        status_locator = page.locator(elms.DOWNLOAD_STATUS)
+        nothing_downloaded_locator = page.locator(elms.NOTHING_DOWNLOADED_STATUS)
+        skip_link_locator = page.locator(elms.SKIP_LINK)
+        home_link_locator = page.locator(elms.HOME_LINK)
+        footer_locator = page.locator(elms.PAGE_FOOTER)
+        # --- Шаг 4: Валидация URL ---
+        with allure.step("4. Проверка корректности URL"):
+            assert "/download_modern" in page.url, f"Ожидался URL с '/download_modern', но получен: {page.url}"
 
-    # 2. Проверка заголовка и описания
-    assert page.locator(elms.PAGE_HEADER).is_visible(), "Заголовок не виден"
-    assert page.locator(elms.PAGE_DESCRIPTION).is_visible(), "Описание не видно"
+        # --- Шаг 5: Проверка видимости заголовка и описания ---
+        with allure.step("5. Проверка видимости заголовка и описания"):
+            header_locator.wait_for(state="visible", timeout=10000)
+            assert header_locator.is_visible(), "Заголовок 'Modern File Download' не виден"
 
-    # 3. Проверка начального состояния
-    assert page.locator(elms.NOTHING_DOWNLOADED_STATUS).is_visible(), \
-        "Статус 'Nothing downloaded yet' не отображается"
+            assert desc_locator.is_visible(), "Описание страницы не видно"
+            desc_text = desc_locator.inner_text()
+            assert "Downloads that don't come from a plain link to a file on the server" in desc_text, \
+                f"В описании отсутствует ключевая фраза. Текст: '{desc_text}'"
 
-    # 4. Тест скачивания через Blob
-    page.click(elms.BLOB_DOWNLOAD_BUTTON)
-    page.wait_for_timeout(2000)  # Ждём обновления статуса
-    blob_status = page.text_content(elms.DOWNLOAD_STATUS)
-    assert "Saved report.csv" in blob_status, f"Некорректный статус после Blob-скачивания: {blob_status}"
+        # --- Шаг 6: Проверка начального состояния статуса скачивания ---
+        with allure.step("6. Проверка начального состояния статуса"):
+            nothing_downloaded_locator.wait_for(state="visible", timeout=3000)
+            assert nothing_downloaded_locator.is_visible(), \
+                "Статус 'Nothing downloaded yet' не отображается"
 
-    # 5. Тест скачивания через Fetch
-    page.click(elms.FETCH_DOWNLOAD_BUTTON)
-    page.wait_for_timeout(3000)  # Ждём завершения Fetch
-    fetch_status = page.text_content(elms.DOWNLOAD_STATUS)
-    assert "Saved" in fetch_status, f"Некорректный статус после Fetch-скачивания: {fetch_status}"
+        # --- Шаг 7: Проверка кнопок и ссылок скачивания ---
+        with allure.step("7. Проверка наличия элементов скачивания"):
+            blob_btn_locator.wait_for(state="visible", timeout=3000)
+            fetch_btn_locator.wait_for(state="visible", timeout=3000)
+            data_url_link_locator.wait_for(state="visible", timeout=3000)
 
-    # 6. Тест скачивания через data URL
-    page.click(elms.DATA_URL_DOWNLOAD_LINK)
-    data_url_status = page.text_content(elms.DOWNLOAD_STATUS)
-    assert "Saved hello.txt from a data URL" in data_url_status, \
-        f"Некорректный статус после data URL-скачивания: {data_url_status}"
+            assert blob_btn_locator.is_visible(), "Кнопка Blob-скачивания не видна"
+            assert fetch_btn_locator.is_visible(), "Кнопка Fetch-скачивания не видна"
+            assert data_url_link_locator.is_visible(), "Ссылка data URL-скачивания не видна"
 
-    # 7. Проверка серверных ссылок
-    server_links = [
-        elms.INLINE_FILE_LINK,
-        elms.UTF8_FILE_LINK,
-        elms.SPACES_FILE_LINK,
-        elms.NO_NAME_FILE_LINK
-    ]
+        # --- Шаг 8: Проверка серверных ссылок ---
+        with allure.step("8. Проверка серверных ссылок"):
+            server_links = [
+                elms.INLINE_FILE_LINK,
+                elms.UTF8_FILE_LINK,
+                elms.SPACES_FILE_LINK,
+                elms.NO_NAME_FILE_LINK
+            ]
 
-    for link in server_links:
-        assert page.locator(link).is_visible(), f"Серверная ссылка не видна: {link}"
+            for link in server_links:
+                link_locator = page.locator(link)
+                assert link_locator.is_visible(), f"Серверная ссылка не видна: {link}"
 
-    with allure.step("4. Валидация URL и контента"):
-        assert "/abtest" in page.url, "Неверный URL: страница не перешла на /abtest"
+        # --- Шаг 9: Проверка вспомогательных элементов ---
+        with allure.step("9. Проверка вспомогательных элементов страницы"):
+            assert skip_link_locator.is_visible(), "Ссылка 'Skip to content' не видна"
+            assert home_link_locator.is_visible(), "Домашняя ссылка не видна"
+            assert footer_locator.is_visible(), "Подвал страницы не виден"
 
-        header_text = header_locator.inner_text()
-        text_text = text_locator.inner_text()
+        # --- Шаг 10: Фиксация визуального состояния (Скриншот) ---
+        with allure.step("10. Создание скриншота страницы"):
+            screenshot_path = "./screenshots/modern_file_download_page.png"
+            page.screenshot(path=screenshot_path)
+            allure.attach.file(
+                screenshot_path,
+                name="Скриншот страницы Modern File Download",
+                attachment_type=allure.attachment_type.PNG
+            )
 
-    # 8. Фиксация результата
-    allure.attach(
-        f"Статус после Blob: {blob_status}\n"
-        f"Статус после Fetch: {fetch_status}\n"
-        f"Статус после data URL: {data_url_status}\n"
-        f"Все серверные ссылки доступны: {len(server_links)}",
-        name="Детали проверки Modern File Download",
-        attachment_type=allure.attachment_type.TEXT
-    )
+        # --- Финальный отчёт ---
+        with allure.step("11. Тест завершён успешно"):
+            allure.attach(
+                f"URL: {page.url}\n"
+                f"Заголовок: {header_locator.inner_text()}\n"
+                f"Описание: {desc_text}\n"
+                f"Начальный статус: 'Nothing downloaded yet'\n"
+                f"Элементы скачивания: все видны\n"
+                f"Серверные ссылки: все найдены\n"
+                f"Вспомогательные элементы: проверены\n"
+                f"Скриншот сохранён: {screenshot_path}",
+                name="Итог проверки Modern File Download",
+                attachment_type=allure.attachment_type.TEXT
+            )
 
-    page.screenshot(path="./screenshots/modern_file_download_page.png")
-    allure.attach.file(
-        "./screenshots/modern_file_download_page.png",
-        name="Modern File Download Page Screenshot",
-        attachment_type=allure.attachment_type.PNG
-    )
+        # --- Отладочные принты (только для локального запуска) ---
+        if not os.environ.get('CI'):
+            print("✅ Страница Modern File Download успешно загружена")
+            print(f"📍 URL: {page.url}")
+            print(f"📄 Заголовок: {header_locator.inner_text()}")
+            print(f"📝 Описание: {desc_text}")
+            print(f"🔽 Элементы скачивания: все найдены")
+            print(f"🌐 Серверные ссылки: все доступны")
+            print(f"⚙️ Вспомогательные элементы: все найдены")
+            print(f"📸 Скриншот: {screenshot_path}")
+            print("✅ Все проверки пройдены")

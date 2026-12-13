@@ -3,7 +3,7 @@ class DynaLoadPageElms:
     # --- Страница выбора примеров ---
     HEADER = "//h3[contains(text(), 'Dynamically Loaded Page Elements')]"
     # Используем более общий текст описания, чтобы не сломаться при мелких правках
-    DESCRIPTION = "//p[contains(text(), 'It\'s common to see an action get triggered')]"
+    DESCRIPTION = "//p[contains(text(), 'common to see an action')]"
 
     # Ссылки на примеры (ведут на разные страницы)
     LINK_EXAMPLE_1 = "//a[contains(@href, '/dynamic_loading/1')]"

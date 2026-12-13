@@ -2,7 +2,9 @@
 class NatDialPageElms:
     # --- Заголовок страницы ---
     HEADER = "//h3[contains(text(), 'Native Dialog')]"
-    DESCRIPTION = "//p[contains(text(), 'The HTML <code>&lt;dialog&gt;</code> element')]"
+
+    # ИСПРАВЛЕНО: Точный локатор для описания — параграф сразу после h3
+    DESCRIPTION = "//h3[contains(text(), 'Native Dialog')]/following-sibling::p[1]"
 
     # --- Кнопки управления на основной странице ---
     OPEN_MODAL_BTN = "//button[@id='open-modal' and @class='button']"
@@ -11,14 +13,14 @@ class NatDialPageElms:
     RESULT_TEXT = "//p[@id='result']"
 
     # --- Модальный диалог (modal) ---
-    MODAL_DIALOG = "//dialog[@id='modal-dialog' and @aria-labelledby='modal-title']"
+    MODAL_DIALOG = "//dialog[@id='modal-dialog']"
     MODAL_TITLE = "//h4[@id='modal-title']"
     MODAL_NAME_INPUT = "//input[@id='modal-name' and @name='name']"
     MODAL_CONFIRM_BTN = "//button[@id='modal-confirm' and @class='button']"
     MODAL_CANCEL_BTN = "//button[@id='modal-cancel' and @class='button secondary']"
 
     # --- Немодальный диалог (non-modal) ---
-    NON_MODAL_DIALOG = "//dialog[@id='non-modal-dialog' and @aria-labelledby='non-modal-title']"
+    NON_MODAL_DIALOG = "//dialog[@id='non-modal-dialog']"
     NON_MODAL_TITLE = "//h4[@id='non-modal-title']"
     NON_MODAL_CLOSE_BTN = "//button[@id='non-modal-close' and @class='button secondary']"
 

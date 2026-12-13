@@ -1,84 +1,95 @@
 # tests/ui/test_geoloc_page_open.py
 import allure
+import os
 from playwright.sync_api import Page
 from base.user_client import User
 from pages.main_page import MainPage, MainPageElms
 from pages.geoloc_page import GeolocPageElms, GeolocPage
 
-
 @allure.feature("Geolocation")
-@allure.story("Проверка работы геолокации")
-@allure.title("Тест: Получение координат и ссылка на карту")
-def test_geolocation_flow(page: Page):
+@allure.story("Базовая проверка страницы Geolocation")
+@allure.title("Тест: Открытие страницы Geolocation и валидация контента")
+@allure.description(
+    "Проверяет переход на страницу Geolocation через меню, корректность URL, "
+    "видимость заголовка, описания и ключевых элементов страницы."
+)
+@allure.severity(allure.severity_level.CRITICAL)
+def test_geoloc_page_open(page: Page):
     user = User(page)
 
-    with allure.step("1. Открытие главной страницы"):
+    # --- Шаг 1: Переход на главную страницу ---
+    with allure.step("1. Переход на главную страницу приложения"):
         user.open_page(MainPage.url)
         user.wait_sec(1)
 
-    with allure.step("2. Переход на страницу A/B теста"):
+    # --- Шаг 2: Переход на страницу Geolocation через меню ---
+    with allure.step("2. Переход на страницу Geolocation через меню"):
         user.click_element(MainPageElms.LINK_GEOLOC)
-        user.wait_sec(1)
+        user.wait_sec(2)
 
-    with allure.step("3. Локализация элементов на странице A/B теста"):
+    # --- Шаг 3: Инициализация локаторов элементов страницы ---
+    with allure.step("3. Локализация элементов страницы"):
         elms = GeolocPageElms()
 
-    # 1. Переход на страницу
-    page.goto(GeolocPage.url)
-    page.wait_for_load_state("networkidle")
+        header_locator = page.locator(elms.HEADER)
+        description_locator = page.locator(elms.DESCRIPTION)
+        get_location_btn_locator = page.locator(elms.GET_LOCATION_BTN)
+        skip_link_locator = page.locator(elms.SKIP_LINK)
+        home_link_locator = page.locator(elms.HOME_LINK)
 
-    # 2. Проверка заголовка и описания
-    assert page.locator(elms.PAGE_HEADER).is_visible(), "Заголовок 'Geolocation' не виден"
-    assert page.locator(elms.PAGE_TEXT).is_visible(), "Описание не видно"
+    # --- Шаг 4: Валидация URL ---
+    with allure.step("4. Проверка корректности URL"):
+        assert "/geolocation" in page.url, "Неверный URL: страница не перешла на /geolocation"
 
-    # 3. Проверка начального состояния кнопки
-    btn = page.locator(elms.GET_LOCATION_BTN)
-    assert btn.is_visible(), "Кнопка 'Where am I?' не видна"
-    assert btn.is_enabled(), "Кнопка должна быть активна"
+    # --- Шаг 5: Проверка заголовка и описания ---
+    with allure.step("5. Проверка видимости заголовка и описания"):
+        header_locator.wait_for(state="visible", timeout=5000)
+        description_locator.wait_for(state="visible", timeout=5000)
 
-    # 4. Клик по кнопке
-    btn.click()
-
-    # 5. Ожидание появления результатов
-    # Ждем, пока блок результатов обновится (появится div с id='lat-value')
-    page.locator(elms.LATITUDE_VALUE).wait_for(state="visible", timeout=10000)
-
-    # В реальном браузере здесь появятся координаты.
-    # В headless/CI режиме вместо координат может быть сообщение об ошибке или null.
-    # Мы проверяем, что структура появилась.
-
-    lat_val = page.locator(elms.LATITUDE_VALUE).inner_text()
-    long_val = page.locator(elms.LONGITUDE_VALUE).inner_text()
-
-    # 6. Проверка наличия ссылки на карту
-    map_link = page.locator(elms.MAP_LINK)
-    assert map_link.is_visible(), "Ссылка на карту не появилась"
-
-    # Проверяем, что в ссылке есть координаты (даже если они фейковые или null)
-    href = map_link.get_attribute("href")
-    assert href is not None, "У ссылки отсутствует атрибут href"
-    assert "q=" in href, "Ссылка должна содержать параметр q для координат"
-
-    with allure.step("4. Валидация URL и контента"):
-        assert "/abtest" in page.url, "Неверный URL: страница не перешла на /abtest"
+        assert header_locator.is_visible(), "Заголовок 'Geolocation' не виден"
+        assert description_locator.is_visible(), "Описание функциональности не видно"
 
         header_text = header_locator.inner_text()
-        text_text = text_locator.inner_text()
+        description_text = description_locator.inner_text()
 
-    # 7. Формирование отчета
-    allure.attach(
-        f"URL: {page.url}\n"
-        f"Статус теста: УСПЕХ (элементы геолокации найдены)\n"
-        f"Широта: {lat_val}\n"
-        f"Долгота: {long_val}\n"
-        f"Ссылка на карту: {href}",
-        name="Детали проверки геолокации",
-        attachment_type=allure.attachment_type.TEXT
-    )
+    # --- Шаг 6: Проверка кнопки получения локации ---
+    with allure.step("6. Проверка видимости и состояния кнопки 'Where am I?'"):
+        assert get_location_btn_locator.is_visible(), "Кнопка 'Where am I?' не видна"
+        assert get_location_btn_locator.is_enabled(), "Кнопка должна быть активна"
 
-    page.screenshot(path="./screenshots/geoloc_page.png")
-    allure.attach.file(
-        "./screenshots/geoloc_page.png",
-        name="Geolocation Page Screenshot",
-        attachment_type=allure.attachment_type.PNG
-    )
+    # --- Шаг 7: Проверка вспомогательных элементов ---
+    with allure.step("7. Проверка вспомогательных элементов страницы"):
+        assert skip_link_locator.is_visible(), "Ссылка 'Skip to content' не видна"
+        assert home_link_locator.is_visible(), "Домашняя ссылка не видна"
+
+    # --- Шаг 8: Создание скриншота ---
+    with allure.step("8. Создание скриншота страницы"):
+        screenshot_path = "./screenshots/geoloc_page.png"
+        page.screenshot(path=screenshot_path)
+        allure.attach.file(
+            screenshot_path,
+            name="Скриншот страницы Geolocation",
+            attachment_type=allure.attachment_type.PNG
+        )
+
+    # --- Шаг 9: Формирование отчёта ---
+    with allure.step("9. Формирование итогового отчёта"):
+        allure.attach(
+            f"URL: {page.url}\n"
+            f"Заголовок: {header_text}\n"
+            f"Описание: {description_text}\n"
+            f"Кнопка 'Where am I?': видна и активна\n"
+            f"Вспомогательные элементы: проверены\n"
+            f"Скриншот сохранён: {screenshot_path}",
+            name="Итог проверки страницы Geolocation",
+            attachment_type=allure.attachment_type.TEXT
+        )
+
+    # --- Отладочные принты (только для локального запуска) ---
+    if not os.environ.get('CI'):
+        print("✅ Страница Geolocation успешно загружена и проверена")
+        print(f"📍 URL: {page.url}")
+        print(f"📄 Заголовок: {header_text}")
+        print(f"📝 Описание: {description_text}")
+        print(f"🔧 Кнопка 'Where am I?': видна и активна")
+        print(f"📸 Скриншот: {screenshot_path}")

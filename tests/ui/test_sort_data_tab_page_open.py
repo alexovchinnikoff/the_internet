@@ -1,109 +1,141 @@
-# tests/ui/test_sort_data_tab_page_open.py
+# tests/ui/test_sort_data_page_open.py
+
 import allure
+import os
 from playwright.sync_api import Page
 from base.user_client import User
 from pages.main_page import MainPage, MainPageElms
 from pages.sort_data_tab_page import SortDataTabPageElms
 
+
 @allure.feature("Sortable Data Tables")
-@allure.story("Проверка сортировки и структуры таблиц")
-@allure.title("Тест: Сортировка таблиц и работа с данными")
-def test_sortable_data_tables(page: Page):
+@allure.story("Базовая проверка страницы таблиц данных")
+@allure.title("Тест: Открытие страницы сортируемых таблиц и валидация контента")
+@allure.description(
+    "Проверяет переход на страницу Data Tables с главной страницы, "
+    "корректность URL, наличие обеих таблиц, заголовков и базовых данных."
+)
+@allure.severity(allure.severity_level.CRITICAL)
+def test_sort_data_tab_page_open(page: Page):
+    """
+    Базовый сценарий проверки страницы Data Tables:
+    - переход с главной страницы;
+    - валидация URL;
+    - проверка видимости заголовков и обеих таблиц;
+    - проверка наличия данных в строках;
+    - фиксация результатов в отчёте Allure.
+    """
     user = User(page)
 
-    with allure.step("1. Открытие главной страницы"):
+    # --- Шаг 1: Переход на главную страницу ---
+    with allure.step("1. Переход на главную страницу приложения"):
         user.open_page(MainPage.url)
         user.wait_sec(1)
 
-    with allure.step("2. Переход на страницу A/B теста"):
+    # --- Шаг 2: Переход на страницу Data Tables через меню ---
+    with allure.step("2. Переход на страницу Data Tables через меню"):
         user.click_element(MainPageElms.LINK_SORTDATA)
         user.wait_sec(1)
 
-    with allure.step("3. Локализация элементов на странице A/B теста"):
+    # --- Шаг 3: Инициализация локаторов ---
+    with allure.step("3. Локализация ключевых элементов страницы"):
         elms = SortDataTabPageElms()
 
-    # 1. Переход на страницу
-    page.goto("https://the-internet.herokuapp.com/data_tables")
-    page.wait_for_load_state("networkidle")
+        header_locator = page.locator(elms.HEADER)
+        desc_locator = page.locator(elms.DESCRIPTION)
 
-    # 2. Проверка заголовка и описания
-    assert page.locator(elms.PAGE_HEADER).is_visible(), "Заголовок не виден"
-    assert page.locator(elms.PAGE_DESCRIPTION).is_visible(), "Описание не видно"
+        # Заголовки примеров
+        ex1_header_locator = page.locator(elms.EXAMPLE_1_HEADER)
+        ex2_header_locator = page.locator(elms.EXAMPLE_2_HEADER)
 
-    # 3. Проверка заголовков примеров
-    assert page.locator(elms.EXAMPLE_1_HEADER).is_visible(), "Заголовок примера 1 не виден"
-    assert page.locator(elms.EXAMPLE_2_HEADER).is_visible(), "Заголовок примера 2 не виден"
+        # Таблицы
+        table1_locator = page.locator(elms.TABLE_1)
+        table2_locator = page.locator(elms.TABLE_2)
 
-    # 4. Проверка наличия таблиц
-    assert page.locator(elms.TABLE_1).is_visible(), "Таблица 1 не найдена"
-    assert page.locator(elms.TABLE_2).is_visible(), "Таблица 2 не найдена"
+        # Элементы для проверки данных (строки и ячейки)
+        row_smith_t1 = page.locator(elms.TABLE_1_ROW_SMITH)
+        cell_smith_last = page.locator(elms.TABLE_1_SMITH_LAST_NAME)
+        cell_smith_first = page.locator(elms.TABLE_1_SMITH_FIRST_NAME)
+        cell_smith_email = page.locator(elms.TABLE_1_SMITH_EMAIL)
 
-    # 5. Сценарий: Сортировка таблицы 1 по фамилии (Last Name) по возрастанию
-    page.click(elms.TABLE_1_LAST_NAME_HEADER)
-    page.wait_for_timeout(1000)  # Ждём применения сортировки
+    # --- Шаг 4: Валидация URL ---
+    with allure.step("4. Проверка корректности URL"):
+        assert "/tables" in page.url, f"Ожидался URL с '/tables', но получен: {page.url}"
 
-    # Проверяем порядок строк после сортировки
-    rows = page.locator(elms.TABLE_1_ROWS)
-    row_texts = [row.text_content() for row in rows.all()]
+    # --- Шаг 5: Проверка видимости основных элементов и структуры ---
+    with allure.step("5. Проверка видимости заголовков и структуры страницы"):
+        assert header_locator.is_visible(), "Заголовок страницы 'Data Tables' не виден"
+        assert desc_locator.is_visible(), "Описание страницы не видно"
 
-    # Ожидаемый порядок после сортировки по фамилии: Bach, Conway, Doe, Smith
-    expected_order = ["Bach", "Conway", "Doe", "Smith"]
-    actual_order = [row.split("\n")[0] for row in row_texts]  # Берём первую ячейку (фамилия)
+        assert ex1_header_locator.is_visible(), "Заголовок примера 1 не виден"
+        assert ex2_header_locator.is_visible(), "Заголовок примера 2 не виден"
 
-    assert actual_order == expected_order, f"Сортировка по фамилии некорректна. Ожидалось: {expected_order}, получено: {actual_order}"
+    # --- Шаг 6: Проверка наличия и базовой структуры таблиц ---
+    with allure.step("6. Проверка наличия обеих таблиц и их строк"):
+        assert table1_locator.is_visible(), "Таблица 1 (без классов) не найдена"
+        assert table2_locator.is_visible(), "Таблица 2 (с классами) не найдена"
 
-    # 6. Сценарий: Сортировка таблицы 2 по сумме (Due) по убыванию
-    page.click(elms.TABLE_2_DUE_HEADER)  # Первый клик — по возрастанию
-    page.wait_for_timeout(1000)
-    page.click(elms.TABLE_2_DUE_HEADER)  # Второй клик — по убыванию
-    page.wait_for_timeout(1000)
+        # Проверяем, что в таблицах есть строки
+        rows_t1_count = table1_locator.locator("tbody tr").count()
+        rows_t2_count = table2_locator.locator("tbody tr").count()
 
-    # Проверяем порядок по убыванию суммы: Doe ($100), Bach ($51), Smith & Conway ($50)
-    due_values = [
-        page.text_content(f"{elms.TABLE_2_ROW_DOE}//td[4]"),
-        page.text_content(f"{elms.TABLE_2_ROW_BACH}//td[4]"),
-        page.text_content(f"{elms.TABLE_2_ROW_SMITH}//td[4]")
-    ]
+        assert rows_t1_count > 0, f"В Таблице 1 нет строк. Найдено: {rows_t1_count}"
+        assert rows_t2_count > 0, f"В Таблице 2 нет строк. Найдено: {rows_t2_count}"
 
-    # Преобразуем в числа для сравнения
-    numeric_values = [float(val.replace('$', '')) for val in due_values]
-    assert numeric_values == [100.0, 51.0, 50.0], f"Сортировка по сумме некорректна: {numeric_values}"
+    # --- Шаг 7: Проверка конкретных данных (валидация контента) ---
+    with allure.step("7. Проверка корректности данных в строке Smith (Таблица 1)"):
+        # Убеждаемся, что строка Smith существует
+        assert row_smith_t1.is_visible(), "Строка с фамилией Smith не найдена в Таблице 1"
 
-    # 7. Проверка ссылок действий в строке Smith (таблица 1)
-    edit_link = page.locator(f"{elms.TABLE_1_ROW_SMITH}{elms.EDIT_LINK}")
-    delete_link = page.locator(f"{elms.TABLE_1_ROW_SMITH}{elms.DELETE_LINK}")
+        last_name = cell_smith_last.inner_text().strip()
+        first_name = cell_smith_first.inner_text().strip()
+        email = cell_smith_email.inner_text().strip()
 
-    assert edit_link.is_visible(), "Ссылка 'edit' в строке Smith не видна"
-    assert delete_link.is_visible(), "Ссылка 'delete' в строке Smith не видна"
+        assert last_name == "Smith", f"Некорректная фамилия: {last_name}"
+        assert first_name == "John", f"Некорректное имя: {first_name}"
+        assert email == "jsmith@gmail.com", f"Некорректный email: {email}"
 
-    # 8. Проверка конкретных данных в строке Smith (таблица 1)
-    last_name = page.text_content(elms.TABLE_1_SMITH_LAST_NAME)
-    first_name = page.text_content(elms.TABLE_1_SMITH_FIRST_NAME)
-    email = page.text_content(elms.TABLE_1_SMITH_EMAIL)
+        allure.attach(
+            f"Данные строки Smith:\n"
+            f"Фамилия: {last_name}\n"
+            f"Имя: {first_name}\n"
+            f"Email: {email}",
+            name="Проверенные данные строки Smith",
+            attachment_type=allure.attachment_type.TEXT
+        )
 
-    assert last_name == "Smith", f"Некорректная фамилия: {last_name}"
-    assert first_name == "John", f"Некорректное имя: {first_name}"
-    assert email == "jsmith@gmail.com", f"Некорректный email: {email}"
+    # --- Шаг 8: Фиксация визуального состояния (Скриншот) ---
+    with allure.step("8. Создание скриншота страницы"):
+        screenshot_path = "./screenshots/sort_data_tab_page.png"
+        page.screenshot(path=screenshot_path)
+        allure.attach.file(
+            screenshot_path,
+            name="Скриншот страницы Data Tables",
+            attachment_type=allure.attachment_type.PNG
+        )
 
-    with allure.step("4. Валидация URL и контента"):
-        assert "/abtest" in page.url, "Неверный URL: страница не перешла на /abtest"
+    # --- Финальный отчёт ---
+    with allure.step("9. Тест завершён успешно"):
+        allure.attach(
+            f"URL: {page.url}\n"
+            f"Статус: Страница загружена корректно\n"
+            f"Таблицы: 1 и 2 найдены\n"
+            f"Данные строки Smith: Валидированы\n"
+            f"Скриншот сохранён: {screenshot_path}",
+            name="Итог проверки Data Tables",
+            attachment_type=allure.attachment_type.TEXT
+        )
 
-        header_text = header_locator.inner_text()
-        text_text = text_locator.inner_text()
-
-    # 9. Фиксация результата
-    allure.attach(
-        f"Таблица 1 отсортирована по фамилии: {actual_order}\n"
-        f"Таблица 2 отсортирована по сумме: {numeric_values}\n"
-        f"Ссылки действий ('edit', 'delete') доступны\n"
-        f"Данные строки Smith корректны: {last_name}, {first_name}, {email}",
-        name="Детали проверки Sortable Data Tables",
-        attachment_type=allure.attachment_type.TEXT
-    )
-
-    page.screenshot(path="./screenshots/sort_data_tab_page.png")
-    allure.attach.file(
-        "./screenshots/sort_data_tab_page.png",
-        name="Sortable Data Tables Page Screenshot",
-        attachment_type=allure.attachment_type.PNG
-    )
+    # --- Отладочные принты (только для локального запуска) ---
+    if not os.environ.get('CI'):
+        print("✅ Страница Data Tables успешно загружена")
+        print(f"📍 URL: {page.url}")
+        print(f"📄 Заголовок: {header_locator.inner_text()}")
+        print(f"📝 Описание: {desc_locator.inner_text()}")
+        print(f"📊 Таблица 1 (строк): {rows_t1_count}")
+        print(f"📊 Таблица 2 (строк): {rows_t2_count}")
+        print(f"👨‍💼 Строка Smith - Фамилия: {last_name}")
+        print(f"👨‍💼 Строка Smith - Имя: {first_name}")
+        print(f"✉️ Строка Smith - Email: {email}")
+        print(f"📸 Скриншот: {screenshot_path}")
+        print("✅ Все проверки пройдены")

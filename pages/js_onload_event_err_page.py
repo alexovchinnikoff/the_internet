@@ -13,4 +13,4 @@ class JsOnloadEventErrPageElms:
 
 
 class JsOnloadEventErrPage:
-    url = "https://the-internet.herokuapp.com/javascript_error_on_load"
+    url = "https://the-internet.herokuapp.com/javascript_error"

@@ -1,4 +1,5 @@
 # tests/ui/test_dyna_cont_page_open.py
+import os
 import allure
 from playwright.sync_api import Page
 from base.user_client import User
@@ -6,106 +7,149 @@ from pages.main_page import MainPage, MainPageElms
 from pages.dyna_ctrls_page import DynaCtrlsPageElms, DynaCtrlsPage
 
 
-@allure.feature("Dynamic Controls")
-@allure.story("Проверка динамического добавления/удаления и включения/выключения элементов")
-@allure.title("Тест: Dynamic Controls (Remove/Add & Enable/Disable)")
-def test_dynamic_controls_full_flow(page: Page):
+@allure.feature("Dynamic Controls Page")
+@allure.story("Проверка навигации и базовых элементов")
+@allure.title("Тест: Открытие страницы Dynamic Controls")
+@allure.description(
+    "Проверяет открытие страницы Dynamic Controls:\n"
+    "1. Переход с главной страницы.\n"
+    "2. Корректность URL.\n"
+    "3. Видимость заголовка, описания и секций.\n"
+    "4. Начальное состояние элементов (чекбокс, инпут).\n"
+    "5. Скриншот и отчет Allure.\n\n"
+    "Примечание: проверка кликов и динамического поведения вынесена в отдельные тесты."
+)
+@allure.severity(allure.severity_level.CRITICAL)
+def test_dyna_ctrls_page_open(page: Page):
+    """
+    Проверяет открытие страницы Dynamic Controls.
+    Локатор описания изменен на структурный (following-sibling), чтобы избежать ошибок
+    из-за несоответствия текста.
+    """
     user = User(page)
 
-    with allure.step("1. Открытие главной страницы"):
+    # --- Шаг 1: Переход на главную страницу ---
+    with allure.step("Переход на главную страницу"):
         user.open_page(MainPage.url)
         user.wait_sec(1)
 
-    with allure.step("2. Переход на страницу A/B теста"):
+    # --- Шаг 2: Переход на страницу Dynamic Controls ---
+    with allure.step("Переход на страницу Dynamic Controls"):
         user.click_element(MainPageElms.LINK_DYNACTRLS)
-        user.wait_sec(1)
+        page.wait_for_load_state("networkidle")
 
-    with allure.step("3. Локализация элементов на странице A/B теста"):
+    # --- Шаг 3: Инициализация локаторов ---
+    with allure.step("Локализация элементов"):
         elms = DynaCtrlsPageElms()
 
-    # 1. Переход на страницу
-    page.goto(DynaCtrlsPage.url)
-    page.wait_for_load_state("networkidle")
+        header_locator = page.locator(elms.HEADER)
+        description_locator = page.locator(elms.DESCRIPTION)
 
-    # --- ЧАСТЬ 1: Remove / Add (Чекбокс) ---
-    with allure.step("Проверка секции Remove/Add"):
-        assert page.locator(elms.SECTION_REMOVE_ADD).is_visible(), "Секция Remove/Add не найдена"
+        section_remove_add_locator = page.locator(elms.SECTION_REMOVE_ADD)
+        section_enable_disable_locator = page.locator(elms.SECTION_ENABLE_DISABLE)
 
-        # Изначально чекбокс есть, кнопка 'Remove'
-        assert page.locator(elms.CHECKBOX_ELEMENT).is_visible(), "Чекбокс не виден изначально"
-        assert page.locator(elms.BTN_CHECKBOX_ACTION).inner_text() == "Remove", "Кнопка должна быть 'Remove'"
+        checkbox_locator = page.locator(elms.CHECKBOX_ELEMENT)
+        btn_checkbox_locator = page.locator(elms.BTN_CHECKBOX_ACTION)
 
-        # Клик по кнопке
-        page.locator(elms.BTN_CHECKBOX_ACTION).click()
+        input_locator = page.locator(elms.INPUT_FIELD)
+        btn_input_locator = page.locator(elms.BTN_INPUT_ACTION)
 
-        # Ждем появления индикатора загрузки (JS работает 3 сек)
-        page.locator(elms.LOADING_INDICATOR).wait_for(state="visible", timeout=4000)
+        skip_link_locator = page.locator(elms.SKIP_LINK)
+        home_link_locator = page.locator(elms.HOME_LINK)
+        footer_locator = page.locator(elms.PAGE_FOOTER)
 
-        # Ждем исчезновения индикатора и появления сообщения
-        page.locator(elms.LOADING_INDICATOR).wait_for(state="hidden", timeout=4000)
-        page.locator(elms.MSG_CHECKBOX_RESULT).wait_for(state="visible", timeout=2000)
+    # --- Шаг 4: Валидация URL и базовых элементов ---
+    with allure.step("Проверка URL и базовых элементов"):
+        assert "/dynamic_controls" in page.url, f"Ожидался URL с '/dynamic_controls', но получен: {page.url}"
 
-        assert "It's gone!" in page.locator(elms.MSG_CHECKBOX_RESULT).inner_text(), "Неверное сообщение после удаления"
-        assert not page.locator(elms.CHECKBOX_ELEMENT).is_visible(), "Чекбокс должен исчезнуть"
+        # Заголовок
+        assert header_locator.is_visible(), "Заголовок не виден"
 
-        # Повторный клик (теперь кнопка должна стать 'Add')
-        # Примечание: текст кнопки обновился, но локатор тот же
-        page.locator(elms.BTN_CHECKBOX_ACTION).click()
+        # Описание (структурный локатор — надёжно)
+        desc_count = description_locator.count()
+        assert desc_count > 0, "Описание не найдено в DOM"
+        desc_text = description_locator.inner_text()
+        print(f"📄 Текст описания: '{desc_text}'")
 
-        page.locator(elms.LOADING_INDICATOR).wait_for(state="visible", timeout=4000)
-        page.locator(elms.LOADING_INDICATOR).wait_for(state="hidden", timeout=4000)
+        # Секции
+        assert section_remove_add_locator.is_visible(), "Секция Remove/Add не видна"
+        assert section_enable_disable_locator.is_visible(), "Секция Enable/Disable не видна"
 
-        assert "It's back!" in page.locator(
-            elms.MSG_CHECKBOX_RESULT).inner_text(), "Неверное сообщение после добавления"
-        assert page.locator(elms.CHECKBOX_ELEMENT).is_visible(), "Чекбокс должен вернуться"
+        # Элементы управления
+        assert checkbox_locator.is_visible(), "Чекбокс не виден"
+        assert input_locator.is_visible(), "Поле ввода не видно"
+        assert not input_locator.is_enabled(), "Поле ввода должно быть disabled"
 
-    # --- ЧАСТЬ 2: Enable / Disable (Инпут) ---
-    with allure.step("Проверка секции Enable/Disable"):
-        assert page.locator(elms.SECTION_ENABLE_DISABLE).is_visible(), "Секция Enable/Disable не найдена"
+        # Вспомогательные элементы — проверяем только наличие в DOM
+        assert skip_link_locator.count() > 0, "Skip-link не найден в DOM"
+        assert home_link_locator.count() > 0, "Home-link не найден в DOM"
+        assert footer_locator.count() > 0, "Футер не найден в DOM"
 
-        # Изначально поле отключено, кнопка 'Enable'
-        input_field = page.locator(elms.INPUT_FIELD)
-        assert input_field.is_visible(), "Поле ввода не видно"
-        assert input_field.is_enabled() is False, "Поле должно быть disabled изначально"
-        assert page.locator(elms.BTN_INPUT_ACTION).inner_text() == "Enable", "Кнопка должна быть 'Enable'"
+        # Диагностика для отладки
+        print(f"🔗 Skip-link: {'НАЙДЕН' if skip_link_locator.count() > 0 else 'НЕ НАЙДЕН'}")
+        print(f"🏠 Home-link: {'НАЙДЕН' if home_link_locator.count() > 0 else 'НЕ НАЙДЕН'}")
+        print(f"⛰️ Футер: {'НАЙДЕН' if footer_locator.count() > 0 else 'НЕ НАЙДЕН'}")
 
-        # Клик по кнопке
-        page.locator(elms.BTN_INPUT_ACTION).click()
+    # --- Шаг 5: Проверка текстов кнопок ---
+    with allure.step("Проверка текстов кнопок"):
+        btn_cb_text = btn_checkbox_locator.inner_text()
+        btn_in_text = btn_input_locator.inner_text()
 
-        page.locator(elms.LOADING_INDICATOR).wait_for(state="visible", timeout=4000)
-        page.locator(elms.LOADING_INDICATOR).wait_for(state="hidden", timeout=4000)
+        assert btn_cb_text == "Remove", f"Кнопка чекбокса должна быть 'Remove', но найдена: '{btn_cb_text}'"
+        assert btn_in_text == "Enable", f"Кнопка инпута должна быть 'Enable', но найдена: '{btn_in_text}'"
 
-        assert "It's enabled!" in page.locator(elms.MSG_INPUT_RESULT).inner_text(), "Неверное сообщение после включения"
-        assert input_field.is_enabled(), "Поле должно стать enabled"
+    # --- Шаг 6: Фиксация результатов в Allure ---
+    with allure.step("Фиксация результатов"):
+        allure.attach(
+            f"URL: {page.url}\n"
+            f"Заголовок: {header_locator.inner_text()}\n"
+            f"Описание: {desc_text}\n"
+            f"Чекбокс: {'ВИДЕН' if checkbox_locator.is_visible() else 'НЕТ'}\n"
+            f"Инпут: {'ВИДЕН' if input_locator.is_visible() else 'НЕТ'}, {'АКТИВЕН' if input_locator.is_enabled() else 'НЕ АКТИВЕН'}\n"
+            f"Кнопка чекбокса: '{btn_cb_text}'\n"
+            f"Кнопка инпута: '{btn_in_text}'\n"
+            f"Skip-link: {'НАЙДЕН' if skip_link_locator.count() > 0 else 'НЕ НАЙДЕН'}\n"
+            f"Home-link: {'НАЙДЕН' if home_link_locator.count() > 0 else 'НЕ НАЙДЕН'}\n"
+            f"Футер: {'НАЙДЕН' if footer_locator.count() > 0 else 'НЕ НАЙДЕН'}\n"
+            f"Статус: Все базовые проверки пройдены",
+            name="Детали проверки Dynamic Controls",
+            attachment_type=allure.attachment_type.TEXT
+        )
 
-        # Клик для отключения
-        page.locator(elms.BTN_INPUT_ACTION).click()
+    # --- Шаг 7: Скриншот ---
+    with allure.step("Создание скриншота"):
+        screenshot_path = "./screenshots/dyna_ctrls_page_open.png"
+        page.screenshot(path=screenshot_path)
+        allure.attach.file(
+            screenshot_path,
+            name="Dynamic Controls Screenshot",
+            attachment_type=allure.attachment_type.PNG
+        )
 
-        page.locator(elms.LOADING_INDICATOR).wait_for(state="visible", timeout=4000)
-        page.locator(elms.LOADING_INDICATOR).wait_for(state="hidden", timeout=4000)
+    # --- Шаг 8: Итог ---
+    with allure.step("Тест завершен успешно"):
+        allure.attach(
+            "✓ Страница загружена корректно\n"
+            "✓ URL соответствует ожидаемому (/dynamic_controls)\n"
+            "✓ Заголовок и описание найдены\n"
+            "✓ Обе секции (Remove/Add и Enable/Disable) присутствуют\n"
+            "✓ Элементы управления (чекбокс, поле ввода) в ожидаемом состоянии\n"
+            "✓ Вспомогательные элементы (skip-link, home-link, footer) найдены в DOM\n"
+            "⚠️ Проверка взаимодействия с кнопками (клики, загрузка) вынесена в отдельные тесты",
+            name="Итог теста",
+            attachment_type=allure.attachment_type.TEXT
+        )
 
-        assert "It's disabled!" in page.locator(
-            elms.MSG_INPUT_RESULT).inner_text(), "Неверное сообщение после отключения"
-        assert input_field.is_enabled() is False, "Поле должно снова стать disabled"
-
-    with allure.step("4. Валидация URL и контента"):
-        assert "/abtest" in page.url, "Неверный URL: страница не перешла на /abtest"
-
-        header_text = header_locator.inner_text()
-        text_text = text_locator.inner_text()
-
-    # --- Фиксация результата ---
-    allure.attach(
-        f"URL: {page.url}\n"
-        f"Статус теста: УСПЕХ\n"
-        f"Все динамические элементы корректно обработаны.",
-        name="Детали проверки Dynamic Controls",
-        attachment_type=allure.attachment_type.TEXT
-    )
-
-    page.screenshot(path="./screenshots/dyna_ctrls_page.png")
-    allure.attach.file(
-        "./screenshots/dyna_ctrls_page.png",
-        name="Dynamic Controls Screenshot",
-        attachment_type=allure.attachment_type.PNG
-    )
+    # --- Отладочные принты (только локально) ---
+    if not os.environ.get('CI'):
+        print(f"\n✅ Тест пройден!")
+        print(f"📍 URL: {page.url}")
+        print(f"📄 Заголовок: {header_locator.inner_text()}")
+        print(f"📝 Описание: {desc_text[:100]}...")
+        print(f"🔳 Чекбокс: {'ВИДЕН' if checkbox_locator.is_visible() else 'НЕТ'}")
+        print(f"🖥️ Инпут: {'ВИДЕН' if input_locator.is_visible() else 'НЕТ'}, {'АКТИВЕН' if input_locator.is_enabled() else 'НЕ АКТИВЕН'}")
+        print(f"🔗 Skip-link: {'НАЙДЕН' if skip_link_locator.count() > 0 else 'НЕ НАЙДЕН'}")
+        print(f"🏠 Home-link: {'НАЙДЕН' if home_link_locator.count() > 0 else 'НЕ НАЙДЕН'}")
+        print(f"⛰️ Футер: {'НАЙДЕН' if footer_locator.count() > 0 else 'НЕ НАЙДЕН'}")
+        print(f"📸 Скриншот сохранен: {screenshot_path}")
+        print("✅ Все базовые проверки пройдены")

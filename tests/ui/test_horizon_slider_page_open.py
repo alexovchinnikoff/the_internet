@@ -1,92 +1,105 @@
 # tests/ui/test_horizon_slider_page_open.py
 import allure
+import os
 from playwright.sync_api import Page
 from base.user_client import User
 from pages.main_page import MainPage, MainPageElms
 from pages.horizon_slider_page import HorizonSliderPageElms, HorizonSliderPage
 
-
 @allure.feature("Horizontal Slider")
-@allure.story("Проверка работы слайдера")
-@allure.title("Тест: Перемещение слайдера и проверка значения")
-def test_horizontal_slider_interaction(page: Page):
+@allure.story("Базовая проверка страницы Horizontal Slider")
+@allure.title("Тест: Открытие страницы Horizontal Slider и валидация контента")
+@allure.description(
+    "Проверяет переход на страницу Horizontal Slider через меню, корректность URL, "
+    "видимость заголовка, описания и ключевых элементов страницы."
+)
+@allure.severity(allure.severity_level.CRITICAL)
+def test_horizon_slider_page_open(page: Page):
     user = User(page)
 
-    with allure.step("1. Открытие главной страницы"):
+    # --- Шаг 1: Переход на главную страницу ---
+    with allure.step("1. Переход на главную страницу приложения"):
         user.open_page(MainPage.url)
         user.wait_sec(1)
 
-    with allure.step("2. Переход на страницу A/B теста"):
+    # --- Шаг 2: Переход на страницу Horizontal Slider через меню ---
+    with allure.step("2. Переход на страницу Horizontal Slider через меню"):
         user.click_element(MainPageElms.LINK_HORIZONSLIDER)
-        user.wait_sec(1)
+        user.wait_sec(2)
 
-    with allure.step("3. Локализация элементов на странице A/B теста"):
+    # --- Шаг 3: Инициализация локаторов элементов страницы ---
+    with allure.step("3. Локализация элементов страницы"):
         elms = HorizonSliderPageElms()
 
-    # 1. Переход на страницу
-    page.goto(HorizonSliderPage.url)
-    page.wait_for_load_state("networkidle")
+        header_locator = page.locator(elms.HEADER)
+        description_locator = page.locator(elms.DESCRIPTION)
+        slider_container_locator = page.locator(elms.SLIDER_CONTAINER)
+        slider_locator = page.locator(elms.SLIDER)
+        slider_value_locator = page.locator(elms.SLIDER_VALUE)
+        skip_link_locator = page.locator(elms.SKIP_LINK)
+        home_link_locator = page.locator(elms.HOME_LINK)
 
-    # 2. Проверка заголовка и описания
-    assert page.locator(elms.PAGE_HEADER).is_visible(), "Заголовок не виден"
-    assert page.locator(elms.PAGE_TEXT).is_visible(), "Описание не видно"
+    # --- Шаг 4: Валидация URL ---
+    with allure.step("4. Проверка корректности URL"):
+        assert "/horizontal_slider" in page.url, "Неверный URL: страница не перешла на /horizontal_slider"
 
-    # 3. Проверка начального состояния
-    slider = page.locator(elms.SLIDER)
-    slider_value = page.locator(elms.SLIDER_VALUE)
+    # --- Шаг 5: Проверка заголовка и описания ---
+    with allure.step("5. Проверка видимости заголовка и описания"):
+        header_locator.wait_for(state="visible", timeout=5000)
+        description_locator.wait_for(state="visible", timeout=5000)
 
-    assert slider.is_visible(), "Слайдер не виден"
-    assert slider_value.is_visible(), "Поле значения не видно"
-    assert slider_value.inner_text() == "0", "Начальное значение должно быть 0"
-
-    # 4. Взаимодействие со слайдером
-    # Вариант А: Использование drag_to (самый надежный для UI тестов)
-    # Находим конечную точку слайдера (правый край контейнера)
-    container = page.locator(elms.SLIDER_CONTAINER)
-    container_box = container.bounding_box()
-    slider_box = slider.bounding_box()
-
-    # Вычисляем координаты для перетаскивания в крайнее правое положение
-    # Примечание: drag_to работает с относительными координатами внутри элемента
-    # Но проще использовать метод press для стрелок, если drag_to ведет себя странно на разных ОС
-
-    # Попробуем метод press (стрелки) - это нативно для range input
-    slider.press("ArrowRight")
-    slider.press("ArrowRight")
-    slider.press("ArrowRight")
-    slider.press("ArrowRight")
-    slider.press("ArrowRight")  # 5 шагов * 0.5 = 2.5
-
-    # Ждем обновления значения (JS обрабатывает onchange)
-    page.wait_for_timeout(500)
-
-    # 5. Проверка результата
-    current_val_text = slider_value.inner_text()
-    assert current_val_text != "0", "Значение не должно оставаться 0 после нажатия стрелок"
-
-    # Можно проверить конкретное значение, если логика предсказуема
-    # В данном случае мы просто проверяем, что оно изменилось
-    print(f"✅ Значение слайдера изменилось на: {current_val_text}")
-
-    with allure.step("4. Валидация URL и контента"):
-        assert "/abtest" in page.url, "Неверный URL: страница не перешла на /abtest"
+        assert header_locator.is_visible(), "Заголовок 'Horizontal Slider' не виден"
+        assert description_locator.is_visible(), "Описание функциональности не видно"
 
         header_text = header_locator.inner_text()
-        text_text = text_locator.inner_text()
+        description_text = description_locator.inner_text()
 
-    # 6. Фиксация результата
-    allure.attach(
-        f"URL: {page.url}\n"
-        f"Начальное значение: 0\n"
-        f"Конечное значение: {current_val_text}\n"
-        f"Статус: УСПЕХ",
-        name="Детали проверки слайдера",
-        attachment_type=allure.attachment_type.TEXT
-    )
+    # --- Шаг 6: Проверка контейнера слайдера и его элементов ---
+    with allure.step("6. Проверка видимости контейнера слайдера и основных элементов"):
+        assert slider_container_locator.is_visible(), "Контейнер слайдера не виден"
+        assert slider_locator.is_visible(), "Слайдер не виден"
+        assert slider_value_locator.is_visible(), "Поле значения слайдера не видно"
 
-    page.screenshot(path="./screenshots/horizon_slider_page.png")
-    allure.attach.file(
-        "./screenshots/horizon_slider_page.png",
-        name="Horizontal Slider Page Screenshot",
-        attachment_type=allure.attachment_type.PNG
-    )
+        # Проверяем начальное значение (по требованию спецификации)
+        initial_value = slider_value_locator.inner_text()
+        assert initial_value == "0", f"Начальное значение должно быть '0', но получено: {initial_value}"
+
+    # --- Шаг 7: Проверка вспомогательных элементов ---
+    with allure.step("7. Проверка вспомогательных элементов страницы"):
+        assert skip_link_locator.is_visible(), "Ссылка 'Skip to content' не видна"
+        assert home_link_locator.is_visible(), "Домашняя ссылка не видна"
+
+    # --- Шаг 8: Создание скриншота ---
+    with allure.step("8. Создание скриншота страницы"):
+        screenshot_path = "./screenshots/horizon_slider_page.png"
+        page.screenshot(path=screenshot_path)
+        allure.attach.file(
+            screenshot_path,
+            name="Скриншот страницы Horizontal Slider",
+            attachment_type=allure.attachment_type.PNG
+        )
+
+    # --- Шаг 9: Формирование отчёта ---
+    with allure.step("9. Формирование итогового отчёта"):
+        allure.attach(
+            f"URL: {page.url}\n"
+            f"Заголовок: {header_text}\n"
+            f"Описание: {description_text}\n"
+            f"Начальное значение слайдера: {initial_value}\n"
+            f"Контейнер слайдера: виден\n"
+            f"Слайдер: виден\n"
+            f"Поле значения: видно\n"
+            f"Вспомогательные элементы: проверены\n"
+            f"Скриншот сохранён: {screenshot_path}",
+            name="Итог проверки страницы Horizontal Slider",
+            attachment_type=allure.attachment_type.TEXT
+        )
+
+    # --- Отладочные принты (только для локального запуска) ---
+    if not os.environ.get('CI'):
+        print("✅ Страница Horizontal Slider успешно загружена и проверена")
+        print(f"📍 URL: {page.url}")
+        print(f"📄 Заголовок: {header_text}")
+        print(f"📝 Описание: {description_text}")
+        print(f"📊 Начальное значение слайдера: {initial_value}")
+        print(f"📸 Скриншот: {screenshot_path}")

@@ -1,78 +1,135 @@
 # tests/ui/test_disapp_elms_page_open.py
+import os
 import allure
 from playwright.sync_api import Page
 from base.user_client import User
 from pages.main_page import MainPage, MainPageElms
 from pages.disapp_elms_page import DisAppElmsPageElms
 
-
-@allure.feature("Навигация и отображение страницы")
-@allure.story("Проверка открытия страницы DisApp Elms")
-@allure.title("Тест: Открытие страницы DisApp Elms и валидация контента")
+@allure.feature("Disappearing Elements Page")
+@allure.story("Проверка навигации и базовых элементов страницы Disappearing Elements")
+@allure.title("Тест: Открытие страницы Disappearing Elements и валидация контента")
 @allure.description(
-    "Тест проверяет: "
-    "1) переход на страницу DisApp Elms; "
-    "2) корректность URL; "
-    "3) видимость ключевых элементов (заголовок, текст); "
-    "4) наличие и видимость навигационных ссылок (Home, About, Contact, Portfolio); "
-    "5) соответствие количества ссылок ожидаемому диапазону."
+    "Проверяет базовый сценарий открытия страницы Disappearing Elements:\n"
+    "1. Переход на страницу с главной страницы.\n"
+    "2. Корректность URL страницы.\n"
+    "3. Видимость заголовка и основного текста.\n"
+    "4. Наличие и видимость навигационных ссылок.\n"
+    "5. Соответствие количества ссылок ожидаемому диапазону (4 или 5).\n"
+    "6. Фиксацию результатов и скриншот.\n\n"
+    "Примечание: проверка исчезновения элементов вынесена в отдельные тесты."
 )
 @allure.severity(allure.severity_level.CRITICAL)
 def test_disapp_elms_page_open(page: Page):
+    """
+    Проверяет открытие страницы Disappearing Elements:
+    - навигацию с главной страницы;
+    - загрузку страницы и видимость ключевых элементов;
+    - корректность URL;
+    - наличие и видимость навигационных ссылок.
+
+    Проверка динамического исчезновения элементов вынесена в отдельные тесты.
+    """
     user = User(page)
 
-    with allure.step("1. Открытие главной страницы"):
+    # --- Шаг 1: Переход на главную страницу ---
+    with allure.step("Переход на главную страницу приложения"):
         user.open_page(MainPage.url)
         user.wait_sec(1)
 
-    with allure.step("2. Переход на страницу A/B теста"):
+    # --- Шаг 2: Переход на страницу Disappearing Elements ---
+    with allure.step("Клик по ссылке для перехода на страницу Disappearing Elements"):
         user.click_element(MainPageElms.LINK_DISAPPELMS)
-        user.wait_sec(1)
+        page.wait_for_load_state("networkidle")
 
-    with allure.step("3. Локализация элементов на странице A/B теста"):
+    # --- Шаг 3: Инициализация локаторов элементов страницы ---
+    with allure.step("Локализация ключевых элементов страницы"):
         elms = DisAppElmsPageElms()
-        page_header = page.locator(elms.PAGE_HEADER)
-        page_text = page.locator(elms.PAGE_TEXT)
-        href_home = page.locator(elms.HREF_HOME)
-        href_about = page.locator(elms.HREF_ABOUT)
-        href_contact = page.locator(elms.HREF_CONTACT)
-        href_portfolio = page.locator(elms.HREF_PORTFOLIO)
-        hrefs = page.locator(elms.HREFS)
 
-    with allure.step("4. Проверка URL страницы"):
-        assert "/disappearing_elements" in page.url, "URL не содержит ожидаемый путь '/disappearing_elements'"
+        header_locator = page.locator(elms.HEADER)
+        text_locator = page.locator(elms.DESCRIPTION)  # Исправленный локатор
 
-    with allure.step("5. Проверка видимости основного контента"):
-        assert page_header.is_visible(), "Заголовок страницы не виден — пользователь не понимает, куда попал"
-        assert page_text.is_visible(), "Основной текст страницы отсутствует — контент не отображается"
+        # Навигационные ссылки
+        home_link_locator = page.locator(elms.NAV_LINK_HOME)
+        about_link_locator = page.locator(elms.NAV_LINK_ABOUT)
+        contact_link_locator = page.locator(elms.NAV_LINK_CONTACT)
+        portfolio_link_locator = page.locator(elms.NAV_LINK_PORTFOLIO)
+        gallery_link_locator = page.locator(elms.NAV_LINK_GALLERY)
 
-    with allure.step("6. Проверка видимости навигационных ссылок"):
-        assert href_home.is_visible(), "Ссылка 'Home' не видна"
-        assert href_about.is_visible(), "Ссылка 'About' не видна"
-        assert href_contact.is_visible(), "Ссылка 'Contact' не видна"
-        assert href_portfolio.is_visible(), "Ссылка 'Portfolio' не видна"
+        # Группа всех ссылок для подсчёта
+        links_all_locator = page.locator(elms.NAV_LINKS_ALL)
 
-    with allure.step("7. Проверка количества навигационных ссылок"):
-        count = hrefs.count()
-        assert count == 4 or count == 5, f"Количество ссылок ({count}) не соответствует ожидаемому диапазону (4 или 5)"
+    # --- Шаг 4: Валидация URL и базовых элементов ---
+    with allure.step("Проверка корректности URL и видимости элементов"):
+        # Проверяем URL
+        assert "/disappearing_elements" in page.url, f"Ожидался URL с '/disappearing_elements', но получен: {page.url}"
 
+        # Проверяем видимость заголовка
+        assert header_locator.is_visible(), "Заголовок страницы не отображается"
 
+        # Проверяем видимость основного текста (исправленный локатор)
+        assert text_locator.is_visible(), "Основной текст страницы отсутствует"
 
-    with allure.step("8. Фиксация результата (скриншот)"):
-        # Используем относительный путь для переносимости теста (CI/CD, другие машины)
-        screenshot_path = "./screenshots/open_dissapp_elms_page_screenshot.png"
+        # Проверяем видимость навигационных ссылок
+        assert home_link_locator.is_visible(), "Ссылка 'Home' не видна"
+        assert about_link_locator.is_visible(), "Ссылка 'About' не видна"
+        assert contact_link_locator.is_visible(), "Ссылка 'Contact' не видна"
+        assert portfolio_link_locator.is_visible(), "Ссылка 'Portfolio' не видна"
+        # assert gallery_link_locator.is_visible(), "Ссылка 'Portfolio' не видна"
+
+        # Проверяем количество ссылок в меню
+        links_count = links_all_locator.count()
+        assert links_count in (4, 5), f"Количество ссылок ({links_count}) не соответствует ожидаемому диапазону (4 или 5)"
+
+    # --- Шаг 5: Фиксация результатов в отчёте Allure ---
+    with allure.step("Фиксация результатов проверки базовых элементов"):
+        allure.attach(
+            f"URL страницы: {page.url}\n"
+            f"Заголовок: {header_locator.inner_text()}\n"
+            f"Основной текст: {'ВИДЕН' if text_locator.is_visible() else 'НЕ ВИДЕН'}\n"
+            f"Ссылка 'Home': {'ВИДНА' if home_link_locator.is_visible() else 'НЕ ВИДНА'}\n"
+            f"Ссылка 'About': {'ВИДНА' if about_link_locator.is_visible() else 'НЕ ВИДНА'}\n"
+            f"Ссылка 'Contact': {'ВИДНА' if contact_link_locator.is_visible() else 'НЕ ВИДНА'}\n"
+            f"Ссылка 'Portfolio': {'ВИДНА' if portfolio_link_locator.is_visible() else 'НЕ ВИДНА'}\n"
+            f"Количество ссылок в меню: {links_count}\n"
+            f"Статус: Все базовые элементы присутствуют",
+            name="Детали проверки Disappearing Elements",
+            attachment_type=allure.attachment_type.TEXT
+        )
+
+    # --- Шаг 6: Создание скриншота и прикрепление к отчёту ---
+    with allure.step("Создание скриншота страницы"):
+        screenshot_path = "./screenshots/disapp_elms_page_open.png"
         page.screenshot(path=screenshot_path)
         allure.attach.file(
             screenshot_path,
-            name="open_dissapp_elms_page_screenshot",
+            name="Disappearing Elements Page Open Screenshot",
             attachment_type=allure.attachment_type.PNG
         )
 
-    # Добавляем текстовую информацию в отчёт Allure для удобства анализа
-    allure.attach(
-        f"URL: {page.url}\n"
-        f"Заголовок: {page_header.inner_text()}\n"
-        f"Количество ссылок: {hrefs.count()}",
-        name="Детали страницы",
-        attachment_type=allure.attachment_type.TEXT
-    )
+    # --- Шаг 7: Финальная фиксация успешного прохождения теста ---
+    with allure.step("Тест завершён успешно: все базовые проверки пройдены"):
+        allure.attach(
+            "✓ Страница Disappearing Elements загружена корректно\n"
+            "✓ URL соответствует ожидаемому (/disappearing_elements)\n"
+            "✓ Заголовок и основной текст видны\n"
+            "✓ Навигационные ссылки ('Home', 'About', 'Contact', 'Portfolio') видны\n"
+            "✓ Количество ссылок соответствует ожидаемому (4 или 5)\n"
+            "⚠️ Проверка исчезновения элементов вынесена в отдельные тесты",
+            name="Итог проверки открытия страницы Disappearing Elements",
+            attachment_type=allure.attachment_type.TEXT
+        )
+
+    # --- Отладочные принты (только для локального запуска) ---
+    if not os.environ.get('CI'):
+        print(f"\n✅ Страница Disappearing Elements успешно загружена")
+        print(f"📍 URL: {page.url}")
+        print(f"📄 Заголовок: {header_locator.inner_text()}")
+        print(f"📖 Основной текст: {'ВИДЕН' if text_locator.is_visible() else 'НЕ ВИДЕН'}")
+        print(f"🏠 Ссылка 'Home': {'ВИДНА' if home_link_locator.is_visible() else 'НЕ ВИДНА'}")
+        print(f"ℹ️ Ссылка 'About': {'ВИДНА' if about_link_locator.is_visible() else 'НЕ ВИДНА'}")
+        print(f"📞 Ссылка 'Contact': {'ВИДНА' if contact_link_locator.is_visible() else 'НЕ ВИДНА'}")
+        print(f"🎨 Ссылка 'Portfolio': {'ВИДНА' if portfolio_link_locator.is_visible() else 'НЕ ВИДНА'}")
+        print(f"⚙️ Количество ссылок в меню: {links_count}")
+        print(f"📸 Скриншот сохранён: {screenshot_path}")
+        print("✅ Все базовые проверки пройдены")

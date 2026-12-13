@@ -4,7 +4,7 @@ class FloatMenuPageElms:
     HEADER = "//h3[contains(text(), 'Floating Menu')]"
 
     # --- Описание функциональности ---
-    DESCRIPTION = "//p[contains(text(), 'Explicabo eaque aspernatur et voluptatem')]"  # Первый осмысленный фрагмент текста
+    DESCRIPTION = "//div[@class='scroll large-10 columns large-centered']/p[1]"
 
     # --- Контейнер меню ---
     MENU_CONTAINER = "//div[@id='menu']"

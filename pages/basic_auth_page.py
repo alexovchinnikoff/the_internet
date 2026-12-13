@@ -25,8 +25,8 @@ class BasicAuthPage:
         return self
 
     def header_and_text_visible(self):
-        expect(self.page.locator(self.elms.PAGE_HEADER)).to_be_visible()
-        expect(self.page.locator(self.elms.PAGE_TEXT)).to_be_visible()
+        expect(self.page.locator(self.elms.HEADER)).to_be_visible()
+        expect(self.page.locator(self.elms.DESCRIPTION)).to_be_visible()
 
     def url_check(self):
         expect(self.page).to_have_url(self.url)

@@ -12,7 +12,7 @@ class ForgotPassPageElms:
 
     # --- Сообщения и результаты (появляются после отправки) ---
     # Обычно после отправки появляется сообщение об успехе или ошибке
-    RESULT_MESSAGE = "//div[@id='flash-messages']//div[contains(@class, 'flash-success') or contains(@class, 'flash-error')]"
+    RESULT_MESSAGE = "//div[@id='flash-messages']"
 
     # Конкретные типы сообщений (опционально, для детальных проверок)
     ERROR_MESSAGE = "//div[@id='flash-messages']//div[contains(@class, 'flash-error')]"

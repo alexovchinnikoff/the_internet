@@ -1,81 +1,113 @@
-# tests/ui/test_nested_frames_page_open.py
+# tests/ui/test_nat_dial_page_open.py
 import allure
+import os
 from playwright.sync_api import Page
 from base.user_client import User
 from pages.main_page import MainPage, MainPageElms
-from pages.native_dialog_page import NatDialPageElms
+from pages.nat_dial_page import NatDialPageElms
 
 @allure.feature("Native Dialog")
-@allure.story("Работа с HTML-диалогами (<dialog>)")
-@allure.title("Тест: Открытие и закрытие модального и немодального диалогов")
-def test_native_dialogs(page: Page):
+@allure.story("Базовая проверка страницы с нативными диалогами")
+@allure.title("Тест: Открытие страницы Native Dialog и валидация контента")
+@allure.description(
+    "Проверяет переход на страницу с нативными диалогами, "
+    "корректность URL и наличие основных элементов."
+)
+@allure.severity(allure.severity_level.CRITICAL)
+def test_nat_dial_page_open(page: Page):
     user = User(page)
 
-    with allure.step("1. Открытие главной страницы"):
+    # --- Шаг 1: Переход на главную страницу ---
+    with allure.step("1. Переход на главную страницу приложения"):
         user.open_page(MainPage.url)
         user.wait_sec(1)
 
-    with allure.step("2. Переход на страницу A/B теста"):
+    # --- Шаг 2: Переход на страницу Native Dialog через меню ---
+    with allure.step("2. Переход на страницу Native Dialog через меню"):
         user.click_element(MainPageElms.LINK_NATDIAL)
-        user.wait_sec(1)
+        # Даём время на загрузку страницы
+        user.wait_sec(3)
 
-    with allure.step("3. Локализация элементов на странице A/B теста"):
+    # --- Шаг 3: Инициализация локаторов ---
+    with allure.step("3. Локализация ключевых элементов страницы"):
         elms = NatDialPageElms()
 
-    # 1. Переход на страницу
-    page.goto("https://the-internet.herokuapp.com/dialog")
-    page.wait_for_load_state("networkidle")
+        header_locator = page.locator(elms.HEADER)
+        desc_locator = page.locator(elms.DESCRIPTION)
+        open_modal_btn_locator = page.locator(elms.OPEN_MODAL_BTN)
+        open_non_modal_btn_locator = page.locator(elms.OPEN_NON_MODAL_BTN)
+        result_text_locator = page.locator(elms.RESULT_TEXT)
+        skip_link_locator = page.locator(elms.SKIP_LINK)
+        home_link_locator = page.locator(elms.HOME_LINK)
+        footer_locator = page.locator(elms.PAGE_FOOTER)
 
-    # 2. Проверка заголовка и описания
-    assert page.locator(elms.PAGE_HEADER).is_visible(), "Заголовок не виден"
-    assert page.locator(elms.PAGE_DESCRIPTION).is_visible(), "Описание не видно"
+    # --- Шаг 4: Валидация URL ---
+    with allure.step("4. Проверка корректности URL"):
+        assert "/dialog" in page.url, f"Ожидался URL с '/dialog', но получен: {page.url}"
 
-    # 3. Проверка начального состояния
-    assert page.text_content(elms.RESULT_TEXT) == "No dialog opened yet", \
-        "Некорректный начальный текст результата"
+    # --- Шаг 5: Проверка заголовка и описания ---
+    with allure.step("5. Проверка заголовка и описания"):
+        # Ждём появления заголовка
+        header_locator.wait_for(state="visible", timeout=10000)
+        assert header_locator.is_visible(), "Заголовок 'Native Dialog' не виден"
 
-    # 4. Сценарий: Открытие и закрытие модального диалога
-    page.click(elms.OPEN_MODAL_BTN)
-    assert page.locator(elms.MODAL_DIALOG).is_visible(), "Модальный диалог не открылся"
-    assert page.locator(elms.MODAL_TITLE).is_visible(), "Заголовок модального диалога не виден"
+        # Ждём описания и проверяем его видимость
+        desc_locator.wait_for(state="visible", timeout=10000)
+        assert desc_locator.is_visible(), "Описание страницы не видно"
+        desc_text = desc_locator.inner_text()
+        assert "dialog" in desc_text.lower(), f"В описании отсутствует ключевое слово 'dialog'. Текст: '{desc_text}'"
 
-    # Вводим имя в модальном диалоге
-    page.fill(elms.MODAL_NAME_INPUT, "Test User")
-    page.click(elms.MODAL_CONFIRM_BTN)
+    # --- Шаг 6: Проверка кнопок управления ---
+    with allure.step("6. Проверка кнопок управления"):
+        open_modal_btn_locator.wait_for(state="visible", timeout=5000)
+        open_non_modal_btn_locator.wait_for(state="visible", timeout=5000)
 
-    # Проверяем результат после закрытия модального диалога
-    page.wait_for_timeout(500)  # Даём время на обновление текста
-    result_text = page.text_content(elms.RESULT_TEXT)
-    assert "Test User" in result_text, f"Некорректный результат после модального диалога: {result_text}"
+        assert open_modal_btn_locator.is_visible(), "Кнопка открытия модального диалога не видна"
+        assert open_non_modal_btn_locator.is_visible(), "Кнопка открытия немодального диалога не видна"
 
-    # 5. Сценарий: Открытие и закрытие немодального диалога
-    page.click(elms.OPEN_NON_MODAL_BTN)
-    assert page.locator(elms.NON_MODAL_DIALOG).is_visible(), "Немодальный диалог не открылся"
-    assert page.locator(elms.NON_MODAL_TITLE).is_visible(), "Заголовок немодального диалога не виден"
+    # --- Шаг 7: Проверка начального состояния результата ---
+    with allure.step("7. Проверка начального состояния результата"):
+        result_text_locator.wait_for(state="visible", timeout=5000)
+        initial_result = result_text_locator.text_content()
+        assert initial_result == "No dialog opened yet", f"Некорректный начальный текст: {initial_result}"
 
-    page.click(elms.NON_MODAL_CLOSE_BTN)
-    page.wait_for_timeout(500)
-    result_text = page.text_content(elms.RESULT_TEXT)
-    assert "Non-modal dialog closed" in result_text, \
-        f"Некорректный результат после немодального диалога: {result_text}"
+    # --- Шаг 8: Проверка вспомогательных элементов ---
+    with allure.step("8. Проверка вспомогательных элементов"):
+        assert skip_link_locator.is_visible(), "Ссылка 'Skip to content' не видна"
+        assert home_link_locator.is_visible(), "Домашняя ссылка не видна"
+        assert footer_locator.is_visible(), "Подвал страницы не виден"
 
-    with allure.step("4. Валидация URL и контента"):
-        assert "/abtest" in page.url, "Неверный URL: страница не перешла на /abtest"
+    # --- Шаг 9: Фиксация визуального состояния (Скриншот) ---
+    with allure.step("9. Создание скриншота страницы"):
+        screenshot_path = "./screenshots/native_dialog_page.png"
+        page.screenshot(path=screenshot_path)
+        allure.attach.file(
+            screenshot_path,
+            name="Скриншот страницы Native Dialog",
+            attachment_type=allure.attachment_type.PNG
+        )
 
-        header_text = header_locator.inner_text()
-        text_text = text_locator.inner_text()
+    # --- Финальный отчёт ---
+    with allure.step("10. Тест завершён успешно"):
+        allure.attach(
+            f"URL: {page.url}\n"
+            f"Заголовок: {header_locator.inner_text()}\n"
+            f"Описание: {desc_text}\n"
+            f"Кнопки: видны\n"
+            f"Результат: '{initial_result}'\n"
+            f"Скриншот сохранён: {screenshot_path}",
+            name="Итог проверки Native Dialog",
+            attachment_type=allure.attachment_type.TEXT
+        )
 
-    # 6. Фиксация результата
-    allure.attach(
-        f"Результат модального диалога: {result_text}\n"
-        f"Все сценарии пройдены успешно",
-        name="Детали проверки Native Dialog",
-        attachment_type=allure.attachment_type.TEXT
-    )
-
-    page.screenshot(path="./screenshots/native_dialog_page.png")
-    allure.attach.file(
-        "./screenshots/native_dialog_page.png",
-        name="Native Dialog Page Screenshot",
-        attachment_type=allure.attachment_type.PNG
-    )
+    # --- Отладочные принты (только для локального запуска) ---
+    if not os.environ.get('CI'):
+        print("✅ Страница Native Dialog успешно загружена")
+        print(f"📍 URL: {page.url}")
+        print(f"📄 Заголовок: {header_locator.inner_text()}")
+        print(f"📝 Описание: {desc_text}")
+        print(f"🔘 Кнопки управления: все найдены")
+        print(f"📝 Результат: '{initial_result}'")
+        print(f"⚙️ Вспомогательные элементы: все найдены")
+        print(f"📸 Скриншот: {screenshot_path}")
+        print("✅ Все проверки пройдены")

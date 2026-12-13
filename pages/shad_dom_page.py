@@ -28,3 +28,7 @@ class ShadDomPageElms:
     SKIP_LINK = "//a[@class='skip-link']"
     HOME_LINK = "//a[@class='home-link']"
     PAGE_FOOTER = "//div[@id='page-footer']"
+
+
+class ShadDOMPage:
+    url = "https://the-internet.herokuapp.com/shadowdom"

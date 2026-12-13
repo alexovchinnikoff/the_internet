@@ -14,7 +14,7 @@ class FormAuthPageElms:
     FIELD_PASSWORD = "//input[@id='password']"
 
     # --- Кнопка отправки ---
-    LOGIN_BUTTON = "//button[@type='submit' and contains(text(), 'Login')]"
+    LOGIN_BUTTON = "//button[@class='radius'][@type='submit']"
 
     # --- Сообщения об успехе/ошибке (Flash Messages) ---
     FLASH_MESSAGES_CONTAINER = "//div[@id='flash-messages']"
