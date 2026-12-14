@@ -1,4 +1,5 @@
 # pages/native_dialog_page.py
+
 class NatDialPageElms:
     # --- Заголовок страницы ---
     HEADER = "//h3[contains(text(), 'Native Dialog')]"
@@ -28,3 +29,7 @@ class NatDialPageElms:
     SKIP_LINK = "//a[@class='skip-link']"
     HOME_LINK = "//a[@class='home-link']"
     PAGE_FOOTER = "//div[@id='page-footer']"
+
+
+class NatDialPage:
+    url = "https://the-internet.herokuapp.com/dialog"

@@ -1,5 +1,5 @@
 # tests/ui/test_cook_cons_page_open.py
-import os
+
 import allure
 from playwright.sync_api import Page
 from base.user_client import User
@@ -19,7 +19,7 @@ from pages.cook_cons_page import CookConsPage, CookConsPageElms
     "Примечание: проверка интерактивного поведения (выбор согласия, работа баннера) вынесена в отдельные тесты."
 )
 @allure.severity(allure.severity_level.CRITICAL)
-def test_cook_cons_page_open(page: Page):
+def test_cook_cons_page_open(page: Page,screenshot_dir, debug_print):
     """
     Проверяет открытие страницы Cookie Consent:
     - навигацию с главной страницы;
@@ -39,7 +39,7 @@ def test_cook_cons_page_open(page: Page):
     # --- Шаг 2: Переход на страницу Cookie Consent ---
     with allure.step("Клик по ссылке для перехода на страницу Cookie Consent"):
         user.click_element(MainPageElms.LINK_COOKCONS)
-        page.wait_for_load_state("networkidle")
+        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
 
     # --- Шаг 3: Инициализация локаторов элементов страницы ---
     with allure.step("Локализация ключевых элементов страницы"):
@@ -116,13 +116,12 @@ def test_cook_cons_page_open(page: Page):
         )
 
     # --- Отладочные принты (только для локального запуска) ---
-    if not os.environ.get('CI'):
-        print(f"\n✅ Страница Cookie Consent успешно загружена")
-        print(f"📍 URL: {page.url}")
-        print(f"📄 Заголовок: {header_locator.inner_text()}")
-        print(f"📝 Описание: {description_locator.inner_text()[:100]}...")
-        print(f"🔄 Статус согласия: {'ПРИСУТСТВУЕТ' if consent_status_locator.count() > 0 else 'ОТСУТСТВУЕТ'}")
-        print(f"⏩ Ссылка сброса: {'ВИДНА' if reset_link_locator.is_visible() else 'НЕ ВИДНА'}")
-        print(f"🍪 Баннер согласия: {'ПРИСУТСТВУЕТ' if cookie_banner_locator.count() > 0 else 'ОТСУТСТВУЕТ'}")
-        print(f"📸 Скриншот сохранён: {screenshot_path}")
-        print("✅ Все базовые проверки пройдены")
+    debug_print(f"\n✅ Страница Cookie Consent успешно загружена")
+    debug_print(f"📍 URL: {page.url}")
+    debug_print(f"📄 Заголовок: {header_locator.inner_text()}")
+    debug_print(f"📝 Описание: {description_locator.inner_text()[:100]}...")
+    debug_print(f"🔄 Статус согласия: {'ПРИСУТСТВУЕТ' if consent_status_locator.count() > 0 else 'ОТСУТСТВУЕТ'}")
+    debug_print(f"⏩ Ссылка сброса: {'ВИДНА' if reset_link_locator.is_visible() else 'НЕ ВИДНА'}")
+    debug_print(f"🍪 Баннер согласия: {'ПРИСУТСТВУЕТ' if cookie_banner_locator.count() > 0 else 'ОТСУТСТВУЕТ'}")
+    debug_print(f"📸 Скриншот сохранён: {screenshot_path}")
+    debug_print("✅ Все базовые проверки пройдены")

@@ -1,4 +1,5 @@
 # pages/sec_file_down_page.py
+
 class SecFileDownPageElms:
     # --- Базовые элементы страницы ---
     HEADER = "//h3[text()='Secure File Downloader']"  # Заголовок примера
@@ -17,5 +18,9 @@ class SecFileDownPageElms:
     # --- Вспомогательные элементы страницы ---
     SKIP_LINK = "//a[@class='skip-link']"  # Ссылка «Skip to content»
     HOME_LINK = "//a[@class='home-link']"  # Домашняя ссылка
-    PAGE_FOOTER = "//div[@id='page-footer']"  # Подвал страницы
+    FOOTER = "//div[@id='page-footer']"  # Подвал страницы
     FLASH_MESSAGES = "//div[@id='flash-messages']"  # Блок сообщений
+
+
+class SecFileDownPage:
+    url = "https://the-internet.herokuapp.com/download_secure"

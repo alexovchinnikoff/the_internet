@@ -13,7 +13,7 @@ from pages.acc_iss_page import AccIssPageElms
 @allure.description(
     "Проверяет корректность перехода на страницу Accessibility Issues, загрузку контента и наличие ключевых элементов, демонстрирующих проблемы доступности.")
 @allure.severity(allure.severity_level.CRITICAL)
-def test_acc_iss_page_open(page: Page):
+def test_acc_iss_page_open(page: Page,screenshot_dir, debug_print):
     """
     Проверяет полный сценарий открытия страницы Accessibility Issues:
     - переход с главной страницы;
@@ -27,12 +27,12 @@ def test_acc_iss_page_open(page: Page):
     # --- Шаг 1: Переход на главную страницу ---
     with allure.step("Переход на главную страницу приложения"):
         user.open_page(MainPage.url)
-        user.wait_sec(1)  # Минимальное ожидание для стабилизации страницы
+        user.wait_sec(1)
 
     # --- Шаг 2: Переход на страницу Accessibility Issues ---
     with allure.step("Клик по ссылке для перехода на страницу Accessibility Issues"):
         user.click_element(MainPageElms.LINK_ACCISS)  # Исправлен локатор: должен вести на /accessibility_issues
-        user.wait_sec(2)  # Увеличенное время для загрузки страницы и рендеринга контента
+        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
 
     # --- Шаг 3: Инициализация локаторов элементов страницы ---
     with allure.step("Локализация ключевых элементов страницы Accessibility Issues"):
@@ -114,11 +114,10 @@ def test_acc_iss_page_open(page: Page):
         )
 
     # --- Отладочные принты (только для локального запуска) ---
-    # Примечание: print оставлен для локального запуска, чтобы видеть логи в терминале
-    print(f"\n✅ Страница успешно загружена")
-    print(f"📍 Текущий URL: {page.url}")
-    print(f"📄 Виден заголовок страницы: {header_text}")
-    print(f"📄 Текст описания: {description_text}")
-    print(f"🧩 Найдено проблемных элементов: 11")
-    print("⏳ Ожидание завершено, все проверки пройдены")
-    print(f"📸 Скриншот сохранён как '{screenshot_path}'")
+    debug_print(f"\n✅ Страница успешно загружена")
+    debug_print(f"📍 Текущий URL: {page.url}")
+    debug_print(f"📄 Виден заголовок страницы: {header_text}")
+    debug_print(f"📄 Текст описания: {description_text}")
+    debug_print(f"🧩 Найдено проблемных элементов: 11")
+    debug_print("⏳ Ожидание завершено, все проверки пройдены")
+    debug_print(f"📸 Скриншот сохранён как '{screenshot_path}'")

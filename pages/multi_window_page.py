@@ -1,4 +1,5 @@
 # pages/new_window_page.py
+
 class MultiWindowPageElms:
     # --- Заголовок страницы ---
     HEADER = "//h3[contains(text(), 'Opening a new window')]"
@@ -9,4 +10,8 @@ class MultiWindowPageElms:
     # --- Вспомогательные элементы страницы ---
     SKIP_LINK = "//a[@class='skip-link']"
     HOME_LINK = "//a[@class='home-link']"
-    PAGE_FOOTER = "//div[@id='page-footer']"
+    FOOTER = "//div[@id='page-footer']"
+
+
+class MultiWindowPage:
+    url = "https://the-internet.herokuapp.com/windows"

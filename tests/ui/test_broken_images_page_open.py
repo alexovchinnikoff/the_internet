@@ -1,5 +1,5 @@
 # tests/ui/test_broken_images_page_open.py
-import os
+
 import allure
 from playwright.sync_api import Page
 from base.user_client import User
@@ -21,7 +21,7 @@ from pages.broken_imgs_page import BrokenImgsPage, BrokenImgsPageElms
     "вынесена в отдельные тесты. Данный тест проверяет только наличие элементов в DOM и их базовую видимость."
 )
 @allure.severity(allure.severity_level.CRITICAL)
-def test_broken_imgs_page_open(page: Page):
+def test_broken_imgs_page_open(page: Page,screenshot_dir, debug_print):
     """
     Проверяет открытие страницы Broken Images:
     - навигацию с главной страницы;
@@ -42,7 +42,7 @@ def test_broken_imgs_page_open(page: Page):
     # --- Шаг 2: Переход на страницу Broken Images ---
     with allure.step("Клик по ссылке для перехода на страницу Broken Images"):
         user.click_element(MainPageElms.LINK_BROKENIMGS)
-        page.wait_for_load_state("networkidle")
+        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
 
     # --- Шаг 3: Инициализация локаторов элементов страницы ---
     with allure.step("Локализация ключевых элементов страницы"):
@@ -112,15 +112,16 @@ def test_broken_imgs_page_open(page: Page):
         )
 
     # --- Отладочные принты (только для локального запуска) ---
-    if not os.environ.get('CI'):
-        print(f"\n✅ Страница Broken Images успешно загружена")
-        print(f"📍 URL: {page.url}")
-        print(f"📄 Заголовок: {header_locator.inner_text()}")
-        print(f"🖼️ Количество изображений: {images_count}")
-        for i in range(images_count):
-            img = images_locator.nth(i)
-            src = img.get_attribute("src")
-            visible = img.is_visible()
-            print(f"   🖼️ Изображение {i + 1}: src='{src}', видно={visible}")
-        print(f"📸 Скриншот сохранён: {screenshot_path}")
-        print("✅ Все базовые проверки пройдены")
+    debug_print(f"\n✅ Страница Broken Images успешно загружена")
+    debug_print(f"📍 URL: {page.url}")
+    debug_print(f"📄 Заголовок: {header_locator.inner_text()}")
+    debug_print(f"🖼️ Количество изображений: {images_count}")
+    for i in range(images_count):
+        img = images_locator.nth(i)
+        src = img.get_attribute("src")
+        visible = img.is_visible()
+        debug_print(f"   🖼️ Изображение {i + 1}: src='{src}', видно={visible}")
+
+
+    debug_print(f"📸 Скриншот сохранён: {screenshot_path}")
+debug_print("✅ Все базовые проверки пройдены")

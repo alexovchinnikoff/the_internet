@@ -1,5 +1,5 @@
 # tests/ui/test_file_down_page_open.py
-import os
+
 import allure
 from playwright.sync_api import Page
 from base.user_client import User
@@ -19,7 +19,7 @@ from pages.file_down_page import FileDownPageElms, FileDownPage
     "Примечание: проверка реального скачивания файла (клик по ссылке, получение файла) вынесена в отдельный тест."
 )
 @allure.severity(allure.severity_level.CRITICAL)
-def test_file_down_page_open(page: Page):
+def test_file_down_page_open(page: Page,screenshot_dir, debug_print):
     """
     Проверяет открытие страницы File Downloader:
     - навигацию с главной страницы;
@@ -40,7 +40,7 @@ def test_file_down_page_open(page: Page):
     # --- Шаг 2: Переход на страницу File Downloader ---
     with allure.step("Клик по ссылке для перехода на страницу File Downloader"):
         user.click_element(MainPageElms.LINK_FILEDOWN)
-        page.wait_for_load_state("networkidle")
+        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
 
     # --- Шаг 3: Инициализация локаторов элементов страницы ---
     with allure.step("Локализация ключевых элементов страницы File Downloader"):
@@ -51,7 +51,7 @@ def test_file_down_page_open(page: Page):
         all_download_links_locator = page.locator(elms.ALL_DOWNLOAD_LINKS)
         skip_link_locator = page.locator(elms.SKIP_LINK)
         home_link_locator = page.locator(elms.HOME_LINK)
-        footer_locator = page.locator(elms.PAGE_FOOTER)
+        footer_locator = page.locator(elms.FOOTER)
 
         # Конкретные типы файлов для проверки
         pdf_link_locator = page.locator(elms.PDF_FILE)
@@ -135,18 +135,17 @@ def test_file_down_page_open(page: Page):
         )
 
     # --- Отладочные принты (только для локального запуска) ---
-    if not os.environ.get('CI'):
-        print(f"\n✅ Страница File Downloader успешно загружена")
-        print(f"📍 URL: {page.url}")
-        print(f"📄 Заголовок: {header_locator.inner_text()}")
-        print(f"📁 Контейнер с файлами: {'ВИДЕН' if download_container_locator.is_visible() else 'НЕ ВИДЕН'}")
-        print(f"🔗 Количество ссылок на скачивание: {link_count}")
-        print(f"📄 PDF-файлы: {'НАЙДЕНЫ' if pdf_link_locator.count() > 0 else 'НЕ НАЙДЕНЫ'}")
-        print(f"📝 Текстовые файлы: {'НАЙДЕНЫ' if txt_link_locator.count() > 0 else 'НЕ НАЙДЕНЫ'}")
-        print(f"🖼️ PNG-файлы: {'НАЙДЕНЫ' if png_link_locator.count() > 0 else 'НЕ НАЙДЕНЫ'}")
-        print(f"📎 Конкретные файлы:")
-        print(f"   - 1102__________.png: {'НАЙДЕН' if page.locator(elms.FILE_1102_PNG).count() > 0 else 'НЕ НАЙДЕН'}")
-        print(f"   - sample.pdf: {'НАЙДЕН' if page.locator(elms.SAMPLE_PDF).count() > 0 else 'НЕ НАЙДЕН'}")
-        print(f"   - 1Mb.dat: {'НАЙДЕН' if page.locator(elms.ONE_MB_DAT).count() > 0 else 'НЕ НАЙДЕН'}")
-        print(f"📸 Скриншот: {screenshot_path}")
-        print("✅ Все базовые проверки пройдены")
+    debug_print(f"\n✅ Страница File Downloader успешно загружена")
+    debug_print(f"📍 URL: {page.url}")
+    debug_print(f"📄 Заголовок: {header_locator.inner_text()}")
+    debug_print(f"📁 Контейнер с файлами: {'ВИДЕН' if download_container_locator.is_visible() else 'НЕ ВИДЕН'}")
+    debug_print(f"🔗 Количество ссылок на скачивание: {link_count}")
+    debug_print(f"📄 PDF-файлы: {'НАЙДЕНЫ' if pdf_link_locator.count() > 0 else 'НЕ НАЙДЕНЫ'}")
+    debug_print(f"📝 Текстовые файлы: {'НАЙДЕНЫ' if txt_link_locator.count() > 0 else 'НЕ НАЙДЕНЫ'}")
+    debug_print(f"🖼️ PNG-файлы: {'НАЙДЕНЫ' if png_link_locator.count() > 0 else 'НЕ НАЙДЕНЫ'}")
+    debug_print(f"📎 Конкретные файлы:")
+    debug_print(f"   - 1102__________.png: {'НАЙДЕН' if page.locator(elms.FILE_1102_PNG).count() > 0 else 'НЕ НАЙДЕН'}")
+    debug_print(f"   - sample.pdf: {'НАЙДЕН' if page.locator(elms.SAMPLE_PDF).count() > 0 else 'НЕ НАЙДЕН'}")
+    debug_print(f"   - 1Mb.dat: {'НАЙДЕН' if page.locator(elms.ONE_MB_DAT).count() > 0 else 'НЕ НАЙДЕН'}")
+    debug_print(f"📸 Скриншот: {screenshot_path}")
+    debug_print("✅ Все базовые проверки пройдены")

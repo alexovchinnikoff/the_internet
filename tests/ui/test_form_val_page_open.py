@@ -1,6 +1,6 @@
 # tests/ui/test_form_vaid_page_open.py
+
 import allure
-import os
 from playwright.sync_api import Page
 from base.user_client import User
 from pages.main_page import MainPage, MainPageElms
@@ -14,7 +14,7 @@ from pages.form_val_page import FormValPageElms, FormValPage
     "видимость заголовка, описания, формы и её ключевых элементов."
 )
 @allure.severity(allure.severity_level.CRITICAL)
-def test_form_val_page_open(page: Page):
+def test_form_val_page_open(page: Page,screenshot_dir, debug_print):
     user = User(page)
 
     # --- Шаг 1: Переход на главную страницу ---
@@ -25,7 +25,7 @@ def test_form_val_page_open(page: Page):
     # --- Шаг 2: Переход на страницу Form Validation через меню ---
     with allure.step("2. Переход на страницу Form Validation через меню"):
         user.click_element(MainPageElms.LINK_FORMVALID)
-        user.wait_sec(2)
+        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
 
     # --- Шаг 3: Инициализация локаторов элементов страницы ---
     with allure.step("3. Локализация элементов страницы"):
@@ -96,11 +96,10 @@ def test_form_val_page_open(page: Page):
         )
 
     # --- Отладочные принты (только для локального запуска) ---
-    if not os.environ.get('CI'):
-        print("✅ Страница Form Validation успешно загружена и проверена")
-        print(f"📍 URL: {page.url}")
-        print(f"📄 Заголовок: {header_text}")
-        print(f"📝 Описание: {description_text}")
-        print(f"📁 Форма регистрации: видна")
-        print(f"🔧 Все поля формы: видны")
-        print(f"📸 Скриншот: {screenshot_path}")
+    debug_print("✅ Страница Form Validation успешно загружена и проверена")
+    debug_print(f"📍 URL: {page.url}")
+    debug_print(f"📄 Заголовок: {header_text}")
+    debug_print(f"📝 Описание: {description_text}")
+    debug_print(f"📁 Форма регистрации: видна")
+    debug_print(f"🔧 Все поля формы: видны")
+    debug_print(f"📸 Скриншот: {screenshot_path}")

@@ -1,4 +1,5 @@
 # pages/acc_iss_page.py
+
 class AccIssPageElms:
     HEADER = "//h3[contains(text(), 'Accessibility Issues')]"
     DESCRIPTION = "//p[contains(text(), 'This page has accessibility issues on purpose, for testing scanners such as axe.')]"

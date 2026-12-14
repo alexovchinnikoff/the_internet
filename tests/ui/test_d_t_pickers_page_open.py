@@ -1,5 +1,5 @@
 # tests/ui/test_d_t_pick_page_open.py
-import os
+
 import allure
 from playwright.sync_api import Page
 from base.user_client import User
@@ -22,7 +22,7 @@ from pages.d_t_pickers_page import DTPickPage, DTPickPageElms
     "вынесена в отдельные тесты."
 )
 @allure.severity(allure.severity_level.CRITICAL)
-def test_d_t_pick_page_open(page: Page):
+def test_d_t_pick_page_open(page: Page,screenshot_dir, debug_print):
     """
     Проверяет открытие страницы Date & Time Pickers:
     - навигацию с главной страницы;
@@ -43,7 +43,7 @@ def test_d_t_pick_page_open(page: Page):
     # --- Шаг 2: Переход на страницу Date & Time Pickers ---
     with allure.step("Клик по ссылке для перехода на страницу Date & Time Pickers"):
         user.click_element(MainPageElms.LINK_DTPICK)
-        page.wait_for_load_state("networkidle")
+        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
 
     # --- Шаг 3: Инициализация локаторов элементов страницы ---
     with allure.step("Локализация ключевых элементов страницы"):
@@ -145,20 +145,19 @@ def test_d_t_pick_page_open(page: Page):
         )
 
     # --- Отладочные принты (только для локального запуска) ---
-    if not os.environ.get('CI'):
-        print(f"\n✅ Страница Date & Time Pickers успешно загружена")
-        print(f"📍 URL: {page.url}")
-        print(f"📄 Заголовок: {header_locator.inner_text()}")
-        print(f"📝 Описание нативных полей: {desc_native_locator.inner_text()[:50]}...")
-        print(f"📝 Описание виджета: {desc_widget_locator.inner_text()[:50]}...")
-        print(f"📅 Поле Date: {'ВИДНО' if field_date_locator.is_visible() else 'НЕ ВИДНО'}")
-        print(f"⏰ Поле Time: {'ВИДНО' if field_time_locator.is_visible() else 'НЕ ВИДНО'}")
-        print(f"📆 Поле Datetime: {'ВИДНО' if field_datetime_locator.is_visible() else 'НЕ ВИДНО'}")
-        print(f"🗓️ Поле Month: {'ВИДНО' if field_month_locator.is_visible() else 'НЕ ВИДНО'}")
-        print(f"📅 Поле Week: {'ВИДНО' if field_week_locator.is_visible() else 'НЕ ВИДНО'}")
-        print(f"🖥️ Поле виджета: {'ВИДНО' if field_widget_locator.is_visible() else 'НЕ ВИДНО'}")
-        print(f"🔘 Кнопка календаря: {'ВИДНА' if btn_open_cal_locator.is_visible() else 'НЕ ВИДНА'}")
-        print(f"📜 Контейнер календаря: {'В DOM' if calendar_container_locator.count() > 0 else 'НЕТ'}")
-        print(f"📜 Сетка дней: {'В DOM' if calendar_days_body_locator.count() > 0 else 'НЕТ'}")
-        print(f"📸 Скриншот сохранён: {screenshot_path}")
-        print("✅ Все базовые проверки пройдены")
+    debug_print(f"\n✅ Страница Date & Time Pickers успешно загружена")
+    debug_print(f"📍 URL: {page.url}")
+    debug_print(f"📄 Заголовок: {header_locator.inner_text()}")
+    debug_print(f"📝 Описание нативных полей: {desc_native_locator.inner_text()[:50]}...")
+    debug_print(f"📝 Описание виджета: {desc_widget_locator.inner_text()[:50]}...")
+    debug_print(f"📅 Поле Date: {'ВИДНО' if field_date_locator.is_visible() else 'НЕ ВИДНО'}")
+    debug_print(f"⏰ Поле Time: {'ВИДНО' if field_time_locator.is_visible() else 'НЕ ВИДНО'}")
+    debug_print(f"📆 Поле Datetime: {'ВИДНО' if field_datetime_locator.is_visible() else 'НЕ ВИДНО'}")
+    debug_print(f"🗓️ Поле Month: {'ВИДНО' if field_month_locator.is_visible() else 'НЕ ВИДНО'}")
+    debug_print(f"📅 Поле Week: {'ВИДНО' if field_week_locator.is_visible() else 'НЕ ВИДНО'}")
+    debug_print(f"🖥️ Поле виджета: {'ВИДНО' if field_widget_locator.is_visible() else 'НЕ ВИДНО'}")
+    debug_print(f"🔘 Кнопка календаря: {'ВИДНА' if btn_open_cal_locator.is_visible() else 'НЕ ВИДНА'}")
+    debug_print(f"📜 Контейнер календаря: {'В DOM' if calendar_container_locator.count() > 0 else 'НЕТ'}")
+    debug_print(f"📜 Сетка дней: {'В DOM' if calendar_days_body_locator.count() > 0 else 'НЕТ'}")
+    debug_print(f"📸 Скриншот сохранён: {screenshot_path}")
+    debug_print("✅ Все базовые проверки пройдены")

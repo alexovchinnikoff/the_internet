@@ -1,6 +1,6 @@
 # tests/ui/test_multi_window_page_open.py
+
 import allure
-import os
 from playwright.sync_api import Page
 from base.user_client import User
 from pages.main_page import MainPage, MainPageElms
@@ -14,7 +14,7 @@ from pages.modern_file_download_page import ModernFileDownloadPageElms
     "корректность URL, видимость заголовка, описания и базовых элементов."
 )
 @allure.severity(allure.severity_level.CRITICAL)
-def test_modern_file_download_page_open(page: Page):
+def test_modern_file_download_page_open(page: Page,screenshot_dir, debug_print):
     user = User(page)
 
     # --- Шаг 1: Переход на главную страницу ---
@@ -25,7 +25,7 @@ def test_modern_file_download_page_open(page: Page):
     # --- Шаг 2: Переход на страницу Modern File Download через меню ---
     with allure.step("2. Переход на страницу Modern File Download через меню"):
         user.click_element(MainPageElms.LINK_MODFILEDOWN)
-        user.wait_sec(2)  # Даём время на загрузку страницы
+        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
 
     # --- Шаг 3: Инициализация локаторов ---
     with allure.step("3. Локализация ключевых элементов страницы"):
@@ -115,9 +115,8 @@ def test_modern_file_download_page_open(page: Page):
                 attachment_type=allure.attachment_type.TEXT
             )
 
-        # --- Отладочные принты (только для локального запуска) ---
-        if not os.environ.get('CI'):
-            print("✅ Страница Modern File Download успешно загружена")
+    # --- Отладочные принты (только для локального запуска) ---
+    debug_print("✅ Страница Modern File Download успешно загружена")
             print(f"📍 URL: {page.url}")
             print(f"📄 Заголовок: {header_locator.inner_text()}")
             print(f"📝 Описание: {desc_text}")

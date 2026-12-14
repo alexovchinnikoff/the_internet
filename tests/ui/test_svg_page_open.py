@@ -1,10 +1,10 @@
 # tests/ui/test_svg_page_open.py
-import os
+
 import allure
 from playwright.sync_api import Page
 from base.user_client import User
 from pages.main_page import MainPage, MainPageElms
-from pages.svg_page import SvgPageElms
+from pages.svg_page import SvgPage, SvgPageElms
 
 
 @allure.feature("SVG Page")
@@ -19,7 +19,7 @@ from pages.svg_page import SvgPageElms
     "5. Фиксацию результатов в отчёте Allure и скриншот."
 )
 @allure.severity(allure.severity_level.CRITICAL)
-def test_svg_page_open(page: Page):
+def test_svg_page_open(page: Page,screenshot_dir, debug_print):
     """
     Проверяет открытие страницы SVG.
     ВАЖНО: Элементы ищутся напрямую через page.locator, так как страница не находится внутри iframe.
@@ -34,8 +34,7 @@ def test_svg_page_open(page: Page):
     # --- Шаг 2: Переход на страницу SVG ---
     with allure.step("Клик по ссылке для перехода на страницу SVG"):
         user.click_element(MainPageElms.LINK_SVG)
-        # Ждем полной загрузки сети, чтобы SVG успел отрендериться
-        page.wait_for_load_state("networkidle")
+        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
 
     # --- Шаг 3: Инициализация локаторов элементов страницы ---
     with allure.step("Локализация ключевых элементов страницы SVG"):
@@ -49,7 +48,7 @@ def test_svg_page_open(page: Page):
         result_text_locator = page.locator(elms.RESULT_TEXT)
         skip_link_locator = page.locator(elms.SKIP_LINK)
         home_link_locator = page.locator(elms.HOME_LINK)
-        footer_locator = page.locator(elms.PAGE_FOOTER)
+        footer_locator = page.locator(elms.FOOTER)
 
     # --- Шаг 4: Валидация URL и базовых элементов ---
     with allure.step("Проверка корректности URL и видимости элементов"):
@@ -88,6 +87,9 @@ def test_svg_page_open(page: Page):
 
     # --- Шаг 7: Создание скриншота ---
     with allure.step("Создание скриншота страницы"):
+        screenshot_dir = "./screenshots"
+        os.makedirs(screenshot_dir, exist_ok=True)
+
         screenshot_path = "./screenshots/svg_page_open.png"
         page.screenshot(path=screenshot_path)
         allure.attach.file(
@@ -109,8 +111,7 @@ def test_svg_page_open(page: Page):
         )
 
     # --- Отладочные принты (только для локального запуска) ---
-    if not os.environ.get('CI'):
-        print(f"\n✅ Страница SVG успешно загружена")
+    debug_print(f"\n✅ Страница SVG успешно загружена")
         print(f"📍 URL: {page.url}")
         print(f"📄 Заголовок: {header_locator.inner_text()}")
         print(f"📝 Описание: {description_locator.inner_text()}")

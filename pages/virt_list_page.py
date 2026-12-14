@@ -1,4 +1,5 @@
 # pages/virt_list_page.py
+
 class VirtListPageElms:
     # --- Заголовок и описание страницы ---
     HEADER = "//h3[contains(text(), 'Virtualized List')]"
@@ -17,4 +18,8 @@ class VirtListPageElms:
     # --- Вспомогательные элементы страницы ---
     SKIP_LINK = "//a[@class='skip-link']"
     HOME_LINK = "//a[@class='home-link']"
-    PAGE_FOOTER = "//div[@id='page-footer']"
+    FOOTER = "//div[@id='page-footer']"
+
+
+class VirtListPage:
+    url = "https://the-internet.herokuapp.com/virtual_list"

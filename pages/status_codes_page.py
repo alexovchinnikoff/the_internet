@@ -1,4 +1,5 @@
 # pages/status_codes_page.py
+
 class StatusCodesPageElms:
     # Заголовок: ищем h3 внутри div.example
     HEADER = "//div[@class='example']//h3"
@@ -21,4 +22,8 @@ class StatusCodesPageElms:
     # Вспомогательные элементы
     SKIP_LINK = "//a[@class='skip-link']"
     HOME_LINK = "//a[@class='home-link']"
-    PAGE_FOOTER = "//div[@id='page-footer']"
+    FOOTER = "//div[@id='page-footer']"
+
+
+class StatusCodesPage:
+    url = "https://the-internet.herokuapp.com/status_codes"

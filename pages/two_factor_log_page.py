@@ -1,4 +1,5 @@
 # pages/two_factor_log_page.py
+
 class TwoFactorLogPageElms:
     # --- Заголовок страницы ---
     HEADER = "//h2[contains(text(), 'Two-Factor Login')]"  # Исправлено: был h3, в HTML — h2
@@ -21,4 +22,8 @@ class TwoFactorLogPageElms:
     # --- Вспомогательные элементы страницы ---
     SKIP_LINK = "//a[@class='skip-link']"
     HOME_LINK = "//a[@class='home-link']"
-    PAGE_FOOTER = "//div[@id='page-footer']"
+    FOOTER = "//div[@id='page-footer']"
+
+
+class TwoFactorLogPage:
+    url = "https://the-internet.herokuapp.com/two_factor"

@@ -1,4 +1,5 @@
 # pages/vis_diff_page.py
+
 class VisDiffPageElms:
     # --- Заголовок и описание страницы ---
     HEADER = "//h3[contains(text(), 'Visual Differences')]"
@@ -28,4 +29,8 @@ class VisDiffPageElms:
     # --- Вспомогательные элементы страницы ---
     SKIP_LINK = "//a[@class='skip-link']"
     HOME_LINK = "//a[@class='home-link']"
-    PAGE_FOOTER = "//div[@id='page-footer']"
+    FOOTER = "//div[@id='page-footer']"
+
+
+class VisDiffPage:
+    url = "https://the-internet.herokuapp.com/websocket"

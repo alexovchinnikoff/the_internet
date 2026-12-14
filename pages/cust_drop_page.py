@@ -1,4 +1,5 @@
 # pages/custom_dropdown_page.py
+
 class CustDropPageElms:
     # Заголовок и описание
     HEADER = "//h3[contains(text(), 'Custom Dropdown')]"

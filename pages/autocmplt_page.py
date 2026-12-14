@@ -1,4 +1,5 @@
 # pages/autocmplt_page.py
+
 class AutocmpltPageElms:
     HEADER = "xpath=//h3[contains(text(), 'Autocomplete')]"
     DESCRIPTION = "//p[contains(text(), 'Type the start of a fruit name.')]"

@@ -1,5 +1,5 @@
 # tests/ui/test_dyna_cont_page_open.py
-import os
+
 import allure
 from playwright.sync_api import Page
 from base.user_client import User
@@ -21,7 +21,7 @@ from pages.dyna_load_page import DynaLoadPageElms, DynaLoadPage
     "вынесена в отдельные тесты для каждого примера."
 )
 @allure.severity(allure.severity_level.CRITICAL)
-def test_dyna_load_page_open(page: Page):
+def test_dyna_load_page_open(page: Page,screenshot_dir, debug_print):
     """
     Проверяет открытие страницы Dynamic Loading:
     - навигацию с главной страницы;
@@ -41,7 +41,7 @@ def test_dyna_load_page_open(page: Page):
     # --- Шаг 2: Переход на страницу Dynamic Loading ---
     with allure.step("Клик по ссылке для перехода на страницу Dynamic Loading"):
         user.click_element(MainPageElms.LINK_DYNALOAD)
-        page.wait_for_load_state("networkidle")
+        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
 
     # --- Шаг 3: Инициализация локаторов элементов страницы ---
     with allure.step("Локализация ключевых элементов страницы Dynamic Loading"):
@@ -116,13 +116,12 @@ def test_dyna_load_page_open(page: Page):
         )
 
     # --- Отладочные принты (только для локального запуска) ---
-    if not os.environ.get('CI'):
-        print(f"\n✅ Страница Dynamic Loading успешно загружена")
-        print(f"📍 URL: {page.url}")
-        print(f"📄 Заголовок: {header_locator.inner_text()}")
-        print(f"📝 Описание: {description_locator.inner_text()[:100]}...")
-        print(f"🔗 Ссылка Example 1: {href_ex1}")
-        print(f"🔗 Ссылка Example 2: {href_ex2}")
-        print(f"⛰️ Футер: {'ВИДЕН' if footer_locator.is_visible() else 'НЕ ВИДЕН'}")
-        print(f"📸 Скриншот: {screenshot_path}")
-        print("✅ Все базовые проверки пройдены")
+    debug_print(f"\n✅ Страница Dynamic Loading успешно загружена")
+    debug_print(f"📍 URL: {page.url}")
+    debug_print(f"📄 Заголовок: {header_locator.inner_text()}")
+    debug_print(f"📝 Описание: {description_locator.inner_text()[:100]}...")
+    debug_print(f"🔗 Ссылка Example 1: {href_ex1}")
+    debug_print(f"🔗 Ссылка Example 2: {href_ex2}")
+    debug_print(f"⛰️ Футер: {'ВИДЕН' if footer_locator.is_visible() else 'НЕ ВИДЕН'}")
+    debug_print(f"📸 Скриншот: {screenshot_path}")
+    debug_print("✅ Все базовые проверки пройдены")

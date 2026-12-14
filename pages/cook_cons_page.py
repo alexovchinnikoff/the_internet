@@ -1,4 +1,5 @@
 # pages/cook_cons_page.py
+
 class CookConsPageElms:
     # Заголовок и описание
     HEADER = "//h3[contains(text(), 'Cookie Consent')]"

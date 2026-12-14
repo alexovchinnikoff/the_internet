@@ -1,5 +1,5 @@
 # tests/ui/test_disapp_elms_page_open.py
-import os
+
 import allure
 from playwright.sync_api import Page
 from base.user_client import User
@@ -20,7 +20,7 @@ from pages.disapp_elms_page import DisAppElmsPageElms
     "Примечание: проверка исчезновения элементов вынесена в отдельные тесты."
 )
 @allure.severity(allure.severity_level.CRITICAL)
-def test_disapp_elms_page_open(page: Page):
+def test_disapp_elms_page_open(page: Page,screenshot_dir, debug_print):
     """
     Проверяет открытие страницы Disappearing Elements:
     - навигацию с главной страницы;
@@ -40,7 +40,7 @@ def test_disapp_elms_page_open(page: Page):
     # --- Шаг 2: Переход на страницу Disappearing Elements ---
     with allure.step("Клик по ссылке для перехода на страницу Disappearing Elements"):
         user.click_element(MainPageElms.LINK_DISAPPELMS)
-        page.wait_for_load_state("networkidle")
+        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
 
     # --- Шаг 3: Инициализация локаторов элементов страницы ---
     with allure.step("Локализация ключевых элементов страницы"):
@@ -121,15 +121,14 @@ def test_disapp_elms_page_open(page: Page):
         )
 
     # --- Отладочные принты (только для локального запуска) ---
-    if not os.environ.get('CI'):
-        print(f"\n✅ Страница Disappearing Elements успешно загружена")
-        print(f"📍 URL: {page.url}")
-        print(f"📄 Заголовок: {header_locator.inner_text()}")
-        print(f"📖 Основной текст: {'ВИДЕН' if text_locator.is_visible() else 'НЕ ВИДЕН'}")
-        print(f"🏠 Ссылка 'Home': {'ВИДНА' if home_link_locator.is_visible() else 'НЕ ВИДНА'}")
-        print(f"ℹ️ Ссылка 'About': {'ВИДНА' if about_link_locator.is_visible() else 'НЕ ВИДНА'}")
-        print(f"📞 Ссылка 'Contact': {'ВИДНА' if contact_link_locator.is_visible() else 'НЕ ВИДНА'}")
-        print(f"🎨 Ссылка 'Portfolio': {'ВИДНА' if portfolio_link_locator.is_visible() else 'НЕ ВИДНА'}")
-        print(f"⚙️ Количество ссылок в меню: {links_count}")
-        print(f"📸 Скриншот сохранён: {screenshot_path}")
-        print("✅ Все базовые проверки пройдены")
+    debug_print(f"\n✅ Страница Disappearing Elements успешно загружена")
+    debug_print(f"📍 URL: {page.url}")
+    debug_print(f"📄 Заголовок: {header_locator.inner_text()}")
+    debug_print(f"📖 Основной текст: {'ВИДЕН' if text_locator.is_visible() else 'НЕ ВИДЕН'}")
+    debug_print(f"🏠 Ссылка 'Home': {'ВИДНА' if home_link_locator.is_visible() else 'НЕ ВИДНА'}")
+    debug_print(f"ℹ️ Ссылка 'About': {'ВИДНА' if about_link_locator.is_visible() else 'НЕ ВИДНА'}")
+    debug_print(f"📞 Ссылка 'Contact': {'ВИДНА' if contact_link_locator.is_visible() else 'НЕ ВИДНА'}")
+    debug_print(f"🎨 Ссылка 'Portfolio': {'ВИДНА' if portfolio_link_locator.is_visible() else 'НЕ ВИДНА'}")
+    debug_print(f"⚙️ Количество ссылок в меню: {links_count}")
+    debug_print(f"📸 Скриншот сохранён: {screenshot_path}")
+    debug_print("✅ Все базовые проверки пройдены")

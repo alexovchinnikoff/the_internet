@@ -1,5 +1,5 @@
 # tests/ui/test_file_upload_page_open.py
-import os
+
 import allure
 from playwright.sync_api import Page
 from base.user_client import User
@@ -20,7 +20,7 @@ from pages.file_upload_page import FileUploadPageElms, FileUploadPage
     "Примечание: проверка реальной загрузки файла (клики, выбор файла) вынесена в отдельный тест."
 )
 @allure.severity(allure.severity_level.CRITICAL)
-def test_file_upload_page_open(page: Page):
+def test_file_upload_page_open(page: Page,screenshot_dir, debug_print):
     """
     Проверяет открытие страницы File Uploader:
     - навигацию с главной страницы;
@@ -40,7 +40,7 @@ def test_file_upload_page_open(page: Page):
     # --- Шаг 2: Переход на страницу File Uploader ---
     with allure.step("Клик по ссылке для перехода на страницу File Uploader"):
         user.click_element(MainPageElms.LINK_FILEUPLOAD)
-        page.wait_for_load_state("networkidle")
+        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
 
     # --- Шаг 3: Инициализация локаторов элементов страницы ---
     with allure.step("Локализация ключевых элементов страницы File Uploader"):
@@ -54,7 +54,7 @@ def test_file_upload_page_open(page: Page):
         drag_drop_area_locator = page.locator(elms.DRAG_DROP_AREA)
         skip_link_locator = page.locator(elms.SKIP_LINK)
         home_link_locator = page.locator(elms.HOME_LINK)
-        footer_locator = page.locator(elms.PAGE_FOOTER)
+        footer_locator = page.locator(elms.FOOTER)
 
     # --- Шаг 4: Валидация URL и базовых элементов ---
     with allure.step("Проверка корректности URL и видимости элементов"):
@@ -129,14 +129,13 @@ def test_file_upload_page_open(page: Page):
         )
 
     # --- Отладочные принты (только для локального запуска) ---
-    if not os.environ.get('CI'):
-        print(f"\n✅ Страница File Uploader успешно загружена")
-        print(f"📍 URL: {page.url}")
-        print(f"📄 Заголовок: {header_locator.inner_text()}")
-        print(f"📝 Описание: {description_locator.inner_text()[:100]}...")
-        print(f"📦 Форма загрузки: {'ВИДНА' if upload_form_locator.is_visible() else 'НЕ ВИДНА'}")
-        print(f"📥 Поле ввода файла: {'ВИДНО' if file_input_locator.is_visible() else 'НЕ ВИДНО'}")
-        print(f"🖱️ Кнопка отправки: {'ВИДНА' if submit_button_locator.is_visible() else 'НЕ ВИДНА'}")
-        print(f"📦 Область Drag-and-Drop: {'ВИДНА' if drag_drop_area_locator.is_visible() else 'НЕ ВИДНА'}")
-        print(f"📸 Скриншот: {screenshot_path}")
-        print("✅ Все базовые проверки пройдены")
+    debug_print(f"\n✅ Страница File Uploader успешно загружена")
+    debug_print(f"📍 URL: {page.url}")
+    debug_print(f"📄 Заголовок: {header_locator.inner_text()}")
+    debug_print(f"📝 Описание: {description_locator.inner_text()[:100]}...")
+    debug_print(f"📦 Форма загрузки: {'ВИДНА' if upload_form_locator.is_visible() else 'НЕ ВИДНА'}")
+    debug_print(f"📥 Поле ввода файла: {'ВИДНО' if file_input_locator.is_visible() else 'НЕ ВИДНО'}")
+    debug_print(f"🖱️ Кнопка отправки: {'ВИДНА' if submit_button_locator.is_visible() else 'НЕ ВИДНА'}")
+    debug_print(f"📦 Область Drag-and-Drop: {'ВИДНА' if drag_drop_area_locator.is_visible() else 'НЕ ВИДНА'}")
+    debug_print(f"📸 Скриншот: {screenshot_path}")
+    debug_print("✅ Все базовые проверки пройдены")

@@ -1,11 +1,12 @@
 # tests/ui/test_sec_file_down_page_open.py
+
 import allure
 from playwright.sync_api import Page
 from base.user_client import User
 from pages.main_page import MainPage, MainPageElms
 from pages.sec_file_down_page import SecFileDownPageElms
 
-def test_sec_file_down_page_open(page: Page):
+def test_sec_file_down_page_open(page: Page,screenshot_dir, debug_print):
     user = User(page)
 
     with allure.step("1. Открытие главной страницы"):
@@ -14,7 +15,7 @@ def test_sec_file_down_page_open(page: Page):
 
     with allure.step("2. Переход на страницу A/B теста"):
         user.click_element(MainPageElms.LINK_SECFILE)
-        user.wait_sec(1)
+        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
 
     with allure.step("3. Локализация элементов на странице A/B теста"):
         elms = SecFileDownPageElms()
@@ -39,8 +40,8 @@ def test_sec_file_down_page_open(page: Page):
     assert example_1.count() == 1, "Чекбокс"
     assert example_2.count() == 1, "Кнопка удалить"
 
-    # Вывод результатов в консоль
-    print(f"\n✅ Страница успешно загружена")
+    # --- Отладочные принты (только для локального запуска) ---
+    debug_print(f"\n✅ Страница успешно загружена")
     print(f"📍 Текущий URL: {page.url}")
     print(f"📄 Виден заголовок страницы: {page_header.inner_text()}")
     print("⏳ Ожидание 1,5 секунд...")

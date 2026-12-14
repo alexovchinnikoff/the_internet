@@ -1,4 +1,5 @@
 # pages/radio_buttons_page.py
+
 class RadioButtonsPageElms:
     # --- Заголовок страницы ---
     HEADER = "//h3[contains(text(), 'Radio Buttons')]"
@@ -24,4 +25,8 @@ class RadioButtonsPageElms:
     # --- Вспомогательные элементы страницы ---
     SKIP_LINK = "//a[@class='skip-link']"
     HOME_LINK = "//a[@class='home-link']"
-    PAGE_FOOTER = "//div[@id='page-footer']"
+    FOOTER = "//div[@id='page-footer']"
+
+
+class RadioButtonsPage:
+    url = "https://the-internet.herokuapp.com/radio_buttons"

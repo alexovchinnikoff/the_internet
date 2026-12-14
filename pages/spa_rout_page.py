@@ -1,4 +1,5 @@
 # pages/spa_rout_page.py
+
 class SpaRoutPageElms:
     # --- Заголовок страницы ---
     HEADER = "//h3[contains(text(), 'SPA Routing')]"
@@ -21,4 +22,8 @@ class SpaRoutPageElms:
     # --- Вспомогательные элементы страницы ---
     SKIP_LINK = "//a[@class='skip-link']"
     HOME_LINK = "//a[@class='home-link']"
-    PAGE_FOOTER = "//div[@id='page-footer']"
+    FOOTER = "//div[@id='page-footer']"
+
+
+class SpaRoutPage:
+    url = "https://the-internet.herokuapp.com/spa"

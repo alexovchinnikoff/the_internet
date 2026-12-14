@@ -1,4 +1,5 @@
 # pages/checkboxes_page.py
+
 class CheckBoxesPageElms:
     HEADER = "xpath=//h3[contains(text(), 'Checkboxes')]"
     CHECKBOXES = "xpath=//input[@type='checkbox']"

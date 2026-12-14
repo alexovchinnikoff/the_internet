@@ -1,5 +1,5 @@
 # tests/ui/test_entry_ad_page_open.py
-import os
+
 import allure
 from playwright.sync_api import Page
 from base.user_client import User
@@ -19,7 +19,7 @@ from pages.entry_ad_page import EntryAdPageElms, EntryAdPage
     "Примечание: проверка повторного запуска и закрытия модального окна вынесена в отдельный тест."
 )
 @allure.severity(allure.severity_level.CRITICAL)
-def test_entry_ad_page_open(page: Page):
+def test_entry_ad_page_open(page: Page,screenshot_dir, debug_print):
     """
     Проверяет открытие страницы Entry Ad:
     - навигацию с главной страницы;
@@ -37,7 +37,7 @@ def test_entry_ad_page_open(page: Page):
     # --- Шаг 2: Переход на страницу Entry Ad ---
     with allure.step("Клик по ссылке для перехода на страницу Entry Ad"):
         user.click_element(MainPageElms.LINK_ENTRYAD)
-        page.wait_for_load_state("networkidle")
+        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
 
     # --- Шаг 3: Инициализация локаторов элементов страницы ---
     with allure.step("Локализация ключевых элементов страницы Entry Ad"):
@@ -138,15 +138,14 @@ def test_entry_ad_page_open(page: Page):
         )
 
     # --- Отладочные принты (только для локального запуска) ---
-    if not os.environ.get('CI'):
-        print(f"\n✅ Страница Entry Ad успешно загружена")
-        print(f"📍 URL: {page.url}")
-        print(f"📄 Заголовок: {header_locator.inner_text()}")
-        print(f"📝 Описание: {description_locator.inner_text()[:100]}...")
-        print(f"🎭 Контейнер модалки: {'В DOM' if modal_container_locator.count() > 0 else 'НЕ В DOM'}")
-        print(f"👀 Модалка видна при загрузке: {is_modal_visible} (ожидаемо видна)")
-        print(f"⛰️ Футер: {'В DOM' if footer_count > 0 else 'НЕ В DOM'}, {'ВИДЕН' if footer_locator.is_visible() else 'НЕ ВИДЕН'}")
-        print(f"📖 Основной контент: {'ВИДЕН' if main_content_locator.is_visible() else 'НЕ ВИДЕН'}")
-        print(f"🔁 Ссылка повторного запуска: {'ВИДНА' if re_enable_link_locator.is_visible() else 'НЕ ВИДНА'}")
-        print(f"📸 Скриншот: {screenshot_path}")
-        print("✅ Все базовые проверки пройдены")
+    debug_print(f"\n✅ Страница Entry Ad успешно загружена")
+    debug_print(f"📍 URL: {page.url}")
+    debug_print(f"📄 Заголовок: {header_locator.inner_text()}")
+    debug_print(f"📝 Описание: {description_locator.inner_text()[:100]}...")
+    debug_print(f"🎭 Контейнер модалки: {'В DOM' if modal_container_locator.count() > 0 else 'НЕ В DOM'}")
+    debug_print(f"👀 Модалка видна при загрузке: {is_modal_visible} (ожидаемо видна)")
+    debug_print(f"⛰️ Футер: {'В DOM' if footer_count > 0 else 'НЕ В DOM'}, {'ВИДЕН' if footer_locator.is_visible() else 'НЕ ВИДЕН'}")
+    debug_print(f"📖 Основной контент: {'ВИДЕН' if main_content_locator.is_visible() else 'НЕ ВИДЕН'}")
+    debug_print(f"🔁 Ссылка повторного запуска: {'ВИДНА' if re_enable_link_locator.is_visible() else 'НЕ ВИДНА'}")
+    debug_print(f"📸 Скриншот: {screenshot_path}")
+    debug_print("✅ Все базовые проверки пройдены")

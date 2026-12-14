@@ -1,5 +1,5 @@
 # tests/ui/test_float_menu_page_open.py
-import os
+
 import allure
 from playwright.sync_api import Page
 from base.user_client import User
@@ -21,7 +21,7 @@ from pages.float_menu_page import FloatMenuPageElms, FloatMenuPage
     "В этом тесте мы проверяем наличие меню в DOM, а не его видимость."
 )
 @allure.severity(allure.severity_level.CRITICAL)
-def test_float_menu_page_open(page: Page):
+def test_float_menu_page_open(page: Page,screenshot_dir, debug_print):
     """
     Проверяет открытие страницы Floating Menu.
     Ключевое изменение: мы проверяем наличие меню в DOM, а не его видимость,
@@ -37,7 +37,7 @@ def test_float_menu_page_open(page: Page):
     # --- Шаг 2: Переход на страницу Floating Menu ---
     with allure.step("Клик по ссылке для перехода на страницу Floating Menu"):
         user.click_element(MainPageElms.LINK_FLOATMENU)
-        page.wait_for_load_state("networkidle")
+        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
 
     # --- Шаг 3: Инициализация локаторов ---
     with allure.step("Локализация ключевых элементов страницы"):
@@ -52,7 +52,7 @@ def test_float_menu_page_open(page: Page):
 
         skip_link_locator = page.locator(elms.SKIP_LINK)
         home_link_locator = page.locator(elms.HOME_LINK)
-        footer_locator = page.locator(elms.PAGE_FOOTER)
+        footer_locator = page.locator(elms.FOOTER)
 
     # --- Шаг 4: Валидация URL и базовых элементов ---
     with allure.step("Проверка корректности URL и элементов"):
@@ -137,15 +137,14 @@ def test_float_menu_page_open(page: Page):
             attachment_type=allure.attachment_type.TEXT
         )
 
-    # --- Отладочные принты ---
-    if not os.environ.get('CI'):
-        print(f"\n✅ Страница Floating Menu успешно загружена")
-        print(f"📍 URL: {page.url}")
-        print(f"📄 Заголовок: {header_locator.inner_text()}")
-        print(f"📝 Контент: {content_text[:100]}...")
-        print(f"🔧 Контейнер меню: {'В DOM' if menu_container_locator.count() > 0 else 'НЕ В DOM'}")
-        print(f"📋 Список меню: {'В DOM' if menu_list_locator.count() > 0 else 'НЕ В DOM'}")
-        print(f"👀 Меню видно сразу: {is_menu_visible} (это нормально!)")
-        print(f"🔗 Количество ссылок: {link_count}")
-        print(f"📸 Скриншот: {screenshot_path}")
-        print("✅ Все проверки пройдены")
+    # --- Отладочные принты (только для локального запуска) ---
+    debug_print(f"\n✅ Страница Floating Menu успешно загружена")
+    debug_print(f"📍 URL: {page.url}")
+    debug_print(f"📄 Заголовок: {header_locator.inner_text()}")
+    debug_print(f"📝 Контент: {content_text[:100]}...")
+    debug_print(f"🔧 Контейнер меню: {'В DOM' if menu_container_locator.count() > 0 else 'НЕ В DOM'}")
+    debug_print(f"📋 Список меню: {'В DOM' if menu_list_locator.count() > 0 else 'НЕ В DOM'}")
+    debug_print(f"👀 Меню видно сразу: {is_menu_visible} (это нормально!)")
+    debug_print(f"🔗 Количество ссылок: {link_count}")
+    debug_print(f"📸 Скриншот: {screenshot_path}")
+    debug_print("✅ Все проверки пройдены")

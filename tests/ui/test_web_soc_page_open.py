@@ -1,10 +1,11 @@
 # tests/ui/test_web_soc_page_open.py
-import os
+
 import allure
 from playwright.sync_api import Page
 from base.user_client import User
 from pages.main_page import MainPage, MainPageElms
-from pages.web_soc_page import WebSocPageElms
+from pages.web_soc_page import WebSocPage, WebSocPageElms
+
 
 @allure.feature("WebSocket — Базовый сценарий")
 @allure.story("Навигация на страницу WebSocket и проверка базового контента")
@@ -18,7 +19,7 @@ from pages.web_soc_page import WebSocPageElms
     "5. Фиксацию результатов в отчёте Allure."
 )
 @allure.severity(allure.severity_level.CRITICAL)
-def test_websoc_page_open(page: Page):
+def test_websoc_page_open(page: Page,screenshot_dir, debug_print):
     """
     Проверяет открытие страницы WebSocket:
     - навигацию с главной страницы;
@@ -32,12 +33,12 @@ def test_websoc_page_open(page: Page):
     # --- Шаг 1: Переход на главную страницу ---
     with allure.step("Переход на главную страницу приложения"):
         user.open_page(MainPage.url)
-        user.wait_sec(1)  # Минимальное ожидание для стабилизации страницы
+        user.wait_sec(1) # Стабилизация страницы без лишних задержек
 
     # --- Шаг 2: Переход на страницу WebSocket ---
     with allure.step("Клик по ссылке для перехода на страницу WebSocket"):
         user.click_element(MainPageElms.LINK_WEBSOC)
-        page.wait_for_load_state("networkidle")  # Ждём полной загрузки страницы и скриптов
+        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
 
     # --- Шаг 3: Инициализация локаторов элементов страницы ---
     with allure.step("Локализация ключевых элементов страницы WebSocket"):
@@ -88,11 +89,17 @@ def test_websoc_page_open(page: Page):
 
     # --- Шаг 7: Создание скриншота и прикрепление к отчёту ---
     with allure.step("Создание скриншота страницы"):
-        screenshot_path = "./screenshots/web_soc_page_open.png"
-        page.screenshot(path=screenshot_path)
+        screenshot_dir = PROJECT_ROOT / "reports" / "prtscr"
+        screenshot_dir.mkdir(parents=True, exist_ok=True)
+
+        filename = "web_soc_page_open.png"
+        screenshot_path = screenshot_dir / filename
+
+        page.screenshot(path=str(screenshot_path))
+
         allure.attach.file(
-            screenshot_path,
-            name="Скриншот страницы WebSocket (базовое состояние)",
+            str(screenshot_path),
+            name=f"WebSocket Page Open Screenshot ({filename})",
             attachment_type=allure.attachment_type.PNG
         )
 
@@ -107,14 +114,11 @@ def test_websoc_page_open(page: Page):
             name="Итог проверки базового состояния WebSocket",
             attachment_type=allure.attachment_type.TEXT
         )
-    # В CI/CD эти сообщения подавляются.
-    if not os.environ.get('CI'):
     # --- Отладочные принты (только для локального запуска) ---
-    # Примечание: print оставлен для локального запуска, чтобы видеть логи в терминале
-        print(f"\n✅ Страница WebSocket успешно загружена")
-        print(f"📍 URL: {page.url}")
-        print(f"📄 Заголовок: {header_locator.inner_text()}")
-        print(f"📝 Описание: {description_locator.inner_text()}")
-        print(f"🔌 Статус соединения: {initial_status}")
-        print("⏳ Базовые проверки завершены успешно")
-        print(f"📸 Скриншот сохранён как '{screenshot_path}'")
+    debug_print(f"\n✅ Страница WebSocket успешно загружена")
+    debug_print(f"📍 URL: {page.url}")
+    debug_print(f"📄 Заголовок: {header_locator.inner_text()}")
+    debug_print(f"📝 Описание: {description_locator.inner_text()}")
+    debug_print(f"🔌 Статус соединения: {initial_status}")
+    debug_print("⏳ Базовые проверки завершены успешно")
+    debug_print(f"📸 Скриншот сохранён как '{screenshot_path}'")

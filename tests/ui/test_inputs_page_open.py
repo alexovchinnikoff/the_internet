@@ -1,6 +1,6 @@
 # tests/ui/test_inputs_page_open.py
+
 import allure
-import os
 from playwright.sync_api import Page
 from base.user_client import User
 from pages.main_page import MainPage, MainPageElms
@@ -14,7 +14,7 @@ from pages.inputs_page import InputsPageElms, InputsPage
     "видимость элементов и базовое поведение поля ввода типа number."
 )
 @allure.severity(allure.severity_level.CRITICAL)
-def test_inputs_page_open(page: Page):
+def test_inputs_page_open(page: Page,screenshot_dir, debug_print):
     user = User(page)
 
     # --- Шаг 1: Переход на главную страницу ---
@@ -25,7 +25,7 @@ def test_inputs_page_open(page: Page):
     # --- Шаг 2: Переход на страницу Inputs через меню ---
     with allure.step("2. Переход на страницу Inputs через меню"):
         user.click_element(MainPageElms.LINK_INPUTS)
-        user.wait_sec(2)
+        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
 
     # --- Шаг 3: Инициализация локаторов ---
     with allure.step("3. Локализация ключевых элементов страницы"):
@@ -103,12 +103,11 @@ def test_inputs_page_open(page: Page):
         )
 
     # --- Отладочные принты (только для локального запуска) ---
-    if not os.environ.get('CI'):
-        print("✅ Страница Inputs успешно загружена и проверена")
-        print(f"📍 URL: {page.url}")
-        print(f"📄 Заголовок: {header_text}")
-        print(f"👀 Поле ввода: видно, активно, тип='number'")
-        print(f"🚀 Ввод значения: {test_value} — успешно")
-        print(f"✅ Очистка поля: выполнена")
-        print(f"📸 Скриншот: {screenshot_path}")
-        print("✅ Все проверки пройдены")
+    debug_print("✅ Страница Inputs успешно загружена и проверена")
+    debug_print(f"📍 URL: {page.url}")
+    debug_print(f"📄 Заголовок: {header_text}")
+    debug_print(f"👀 Поле ввода: видно, активно, тип='number'")
+    debug_print(f"🚀 Ввод значения: {test_value} — успешно")
+    debug_print(f"✅ Очистка поля: выполнена")
+    debug_print(f"📸 Скриншот: {screenshot_path}")
+    debug_print("✅ Все проверки пройдены")

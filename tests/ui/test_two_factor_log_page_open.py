@@ -1,10 +1,10 @@
 # tests/ui/test_two_factor_log_page_open.py
-import os
+
 import allure
 from playwright.sync_api import Page
 from base.user_client import User
 from pages.main_page import MainPage, MainPageElms
-from pages.two_factor_log_page import TwoFactorLogPageElms
+from pages.two_factor_log_page import TwoFactorLogPage, TwoFactorLogPageElms
 
 
 @allure.feature("Two-Factor Login Page")
@@ -21,7 +21,7 @@ from pages.two_factor_log_page import TwoFactorLogPageElms
     "Примечание: проверка потока аутентификации (заполнение формы и переход) вынесена в отдельный тест."
 )
 @allure.severity(allure.severity_level.CRITICAL)
-def test_two_factor_log_page_open(page: Page):
+def test_two_factor_log_page_open(page: Page,screenshot_dir, debug_print):
     """
     Проверяет открытие страницы Two-Factor Login:
     - навигацию с главной страницы;
@@ -40,7 +40,7 @@ def test_two_factor_log_page_open(page: Page):
     # --- Шаг 2: Переход на страницу Two-Factor Login ---
     with allure.step("Клик по ссылке для перехода на страницу Two-Factor Login"):
         user.click_element(MainPageElms.LINK_TWOFACTORLOG)
-        page.wait_for_load_state("networkidle")
+        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
 
     # --- Шаг 3: Инициализация локаторов элементов страницы ---
     with allure.step("Локализация ключевых элементов страницы Two-Factor Login"):
@@ -56,7 +56,7 @@ def test_two_factor_log_page_open(page: Page):
         submit_button_locator = page.locator(elms.SUBMIT_BUTTON)
         skip_link_locator = page.locator(elms.SKIP_LINK)
         home_link_locator = page.locator(elms.HOME_LINK)
-        footer_locator = page.locator(elms.PAGE_FOOTER)
+        footer_locator = page.locator(elms.FOOTER)
 
     # --- Шаг 4: Валидация URL и базовых элементов ---
     with allure.step("Проверка корректности URL и видимости базовых элементов"):
@@ -95,6 +95,9 @@ def test_two_factor_log_page_open(page: Page):
 
     # --- Шаг 6: Создание скриншота и прикрепление к отчёту ---
     with allure.step("Создание скриншота страницы"):
+        screenshot_dir = "./screenshots"
+        os.makedirs(screenshot_dir, exist_ok=True)
+
         screenshot_path = "./screenshots/two_factor_log_page_open.png"
         page.screenshot(path=screenshot_path)
         allure.attach.file(
@@ -116,21 +119,18 @@ def test_two_factor_log_page_open(page: Page):
         )
 
     # --- Отладочные принты (только для локального запуска) ---
-    # Примечание: print оставлен для локального запуска, чтобы видеть логи в терминале.
-    # В CI/CD эти сообщения подавляются.
-    if not os.environ.get('CI'):
-        print(f"\n✅ Страница Two-Factor Login успешно загружена")
-        print(f"📍 URL: {page.url}")
-        print(f"📄 Заголовок: {header_locator.inner_text()}")
-        print(f"📝 Подзаголовок: {description_locator.inner_text()}")
-        print(f"🔗 Форма логина: {'найдена' if login_form_locator.is_visible() else 'не найдена'}")
-        print(f"👤 Поле username: {'видно' if username_input_locator.is_visible() else 'не видно'}")
-        print(f"🔑 Поле password: {'видно' if password_input_locator.is_visible() else 'не видно'}")
-        print(f"🔍 Метка username: {'видна' if username_label_locator.is_visible() else 'не видна'}")
-        print(f"🔍 Метка password: {'видна' if password_label_locator.is_visible() else 'не видна'}")
-        print(f"➡️ Кнопка отправки: {'видна' if submit_button_locator.is_visible() else 'не видна'}")
-        print(f"🔗 Skip-link: {'найден' if skip_link_locator.is_visible() else 'не найден'}")
-        print(f"🏠 Home-link: {'найден' if home_link_locator.is_visible() else 'не найден'}")
-        print(f"⛶ Футер: {'найден' if footer_locator.is_visible() else 'не найден'}")
-        print(f"📸 Скриншот: {screenshot_path}")
-        print("✅ Все базовые проверки пройдены")
+    debug_print(f"\n✅ Страница Two-Factor Login успешно загружена")
+    debug_print(f"📍 URL: {page.url}")
+    debug_print(f"📄 Заголовок: {header_locator.inner_text()}")
+    debug_print(f"📝 Подзаголовок: {description_locator.inner_text()}")
+    debug_print(f"🔗 Форма логина: {'найдена' if login_form_locator.is_visible() else 'не найдена'}")
+    debug_print(f"👤 Поле username: {'видно' if username_input_locator.is_visible() else 'не видно'}")
+    debug_print(f"🔑 Поле password: {'видно' if password_input_locator.is_visible() else 'не видно'}")
+    debug_print(f"🔍 Метка username: {'видна' if username_label_locator.is_visible() else 'не видна'}")
+    debug_print(f"🔍 Метка password: {'видна' if password_label_locator.is_visible() else 'не видна'}")
+    debug_print(f"➡️ Кнопка отправки: {'видна' if submit_button_locator.is_visible() else 'не видна'}")
+    debug_print(f"🔗 Skip-link: {'найден' if skip_link_locator.is_visible() else 'не найден'}")
+    debug_print(f"🏠 Home-link: {'найден' if home_link_locator.is_visible() else 'не найден'}")
+    debug_print(f"⛶ Футер: {'найден' if footer_locator.is_visible() else 'не найден'}")
+    debug_print(f"📸 Скриншот: {screenshot_path}")
+    debug_print("✅ Все базовые проверки пройдены")

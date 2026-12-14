@@ -1,4 +1,5 @@
 # pages/locale_tz_page.py
+
 class LocalTZPageElms:
     # --- Заголовок страницы ---
     HEADER = "//h3[contains(text(), 'Locale & Time Zone')]"
@@ -38,3 +39,7 @@ class LocalTZPageElms:
 
     PRICE_LABEL = "//tr[5]/td[1]"
     PRICE_VALUE = "//td[@id='formatted-price']"
+
+
+class LocalTZPage:
+    url = "https://the-internet.herokuapp.com/locale"

@@ -1,4 +1,5 @@
 # pages/redirect_link_page.py
+
 class RedirectLinkPageElms:
         # --- Заголовок страницы ---
         HEADER = "//h3[contains(text(), 'Redirection')]"
@@ -12,4 +13,8 @@ class RedirectLinkPageElms:
         # --- Вспомогательные элементы страницы ---
         SKIP_LINK = "//a[@class='skip-link']"
         HOME_LINK = "//a[@class='home-link']"
-        PAGE_FOOTER = "//div[@id='page-footer']"
+        FOOTER = "//div[@id='page-footer']"
+
+
+class RadioButtonsPage:
+    url = "https://the-internet.herokuapp.com/redirector"

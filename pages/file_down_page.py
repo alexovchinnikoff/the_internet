@@ -1,4 +1,5 @@
 # pages/file_down_page.py
+
 class FileDownPageElms:
     # --- Заголовок страницы ---
     HEADER = "//h3[contains(text(), 'File Downloader')]"
@@ -33,7 +34,7 @@ class FileDownPageElms:
     # --- Вспомогательные элементы страницы ---
     SKIP_LINK = "//a[@class='skip-link']"
     HOME_LINK = "//a[@class='home-link']"
-    PAGE_FOOTER = "//div[@id='page-footer']"
+    FOOTER = "//div[@id='page-footer']"
 
 
 class FileDownPage:

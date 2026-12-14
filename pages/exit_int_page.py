@@ -1,4 +1,5 @@
 # pages/exit_int_page.py
+
 class ExitIntPageElms:
     # --- Заголовок и описание страницы ---
     HEADER = "//h3[contains(text(), 'Exit Intent')]"
@@ -33,7 +34,7 @@ class ExitIntPageElms:
     MAIN_CONTENT = "//div[@class='example']"
 
     # Футер страницы (иногда используется для проверки, что модалка не перекрыла всю страницу)
-    PAGE_FOOTER = "//div[@id='page-footer']"
+    FOOTER = "//div[@id='page-footer']"
 
 
 class ExitIntPage:

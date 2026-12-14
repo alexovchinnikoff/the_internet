@@ -1,3 +1,5 @@
+# pages/adv_shad_DOM_page.py
+
 class AdvShadDOMPageElms:
     # Заголовок и описание страницы
     HEADER = "//h3[contains(text(), 'Advanced Shadow DOM')]"

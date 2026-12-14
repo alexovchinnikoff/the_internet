@@ -1,8 +1,9 @@
 # tests/ui/conftest.py
 import pytest
+import os
 from playwright.sync_api import Browser, BrowserContext, Playwright, sync_playwright
 from typing import Generator
-
+from pathlib import Path
 
 @pytest.fixture(scope="session")
 def playwright_instance() -> Generator[Playwright, None, None]:
@@ -45,6 +46,26 @@ def page(context: BrowserContext) -> Generator:
     yield page
 
 
+@pytest.fixture(scope="function")
+def screenshot_dir():
+    current_dir = Path(__file__).parent  # директория текущего файла теста
+    project_root = current_dir
+
+    while project_root.name != 'the_internet':
+        project_root = project_root.parent
+        if project_root.name == '':  # защита от выхода за пределы файловой системы
+            break
+
+    dir_path = project_root / "screenshots"
+    dir_path.mkdir(parents=True, exist_ok=True)
+    return dir_path
+
+@pytest.fixture(scope="function")
+def debug_print():
+    def _debug_print(message):
+        if not os.environ.get('CI'):  # не выводить в CI
+            print(message)
+    return _debug_print
 '''
 import pytest
 from playwright.sync_api import Browser, Page, BrowserContext, Playwright, sync_playwright

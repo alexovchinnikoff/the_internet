@@ -1,4 +1,5 @@
 # pages/dyna_load_page.py
+
 class DynaLoadPageElms:
     # --- Страница выбора примеров ---
     HEADER = "//h3[contains(text(), 'Dynamically Loaded Page Elements')]"
@@ -32,7 +33,7 @@ class DynaLoadPageElms:
     RESULT_EX2 = "//div[@id='finish']//h4[contains(text(), 'Hello World!')]"
 
     # --- Вспомогательные локаторы ---
-    PAGE_FOOTER = "//div[@id='page-footer']"
+    FOOTER = "//div[@id='page-footer']"
 
 
 class DynaLoadPage:

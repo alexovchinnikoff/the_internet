@@ -1,5 +1,5 @@
 # tests/ui/test_challenging_dom_page_open.py
-import os
+
 import allure
 from playwright.sync_api import Page
 from base.user_client import User
@@ -23,7 +23,7 @@ from pages.chal_dom_page import ChalDomPageElms
     "Примечание: проверка интерактивного поведения (клики, удаление строк, редактирование) вынесена в отдельные тесты."
 )
 @allure.severity(allure.severity_level.CRITICAL)
-def test_chal_dom_page_open(page: Page):
+def test_chal_dom_page_open(page: Page,screenshot_dir, debug_print):
     """
     Проверяет открытие страницы Challenging DOM:
     - навигацию с главной страницы;
@@ -43,7 +43,7 @@ def test_chal_dom_page_open(page: Page):
     # --- Шаг 2: Переход на страницу Challenging DOM ---
     with allure.step("Клик по ссылке для перехода на страницу Challenging DOM"):
         user.click_element(MainPageElms.LINK_CHALDOM)
-        page.wait_for_load_state("networkidle")
+        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
 
     # --- Шаг 3: Инициализация локаторов элементов страницы ---
     with allure.step("Локализация ключевых элементов страницы"):
@@ -84,7 +84,7 @@ def test_chal_dom_page_open(page: Page):
         href_delete_locator = page.locator(elms.HREF_DELETE)
 
         # Канвас
-        canvas_locator = page.locator(elms.PAGE_CANVAS)
+        canvas_locator = page.locator(elms.CANVAS)
 
     # --- Шаг 4: Валидация URL и основных элементов ---
     with allure.step("Проверка корректности URL и видимости основных элементов"):
@@ -202,14 +202,13 @@ def test_chal_dom_page_open(page: Page):
         )
 
     # --- Отладочные принты (только для локального запуска) ---
-    if not os.environ.get('CI'):
-        print(f"\n✅ Страница Challenging DOM успешно загружена")
-        print(f"📍 URL: {page.url}")
-        print(f"📄 Заголовок: {header_locator.inner_text()}")
-        print(f"📝 Описание: {description_locator.inner_text()[:100]}...")
-        print(f"🔘 Кнопок: {buttons_count}")
-        print(f"📊 Таблица: {table_locator.count()} шт., строк: {rows_count}, ячеек: {cells_count}")
-        print(f"🖊️ Ссылок Edit: {edit_count}, Ссылок Delete: {delete_count}")
-        print(f"🎨 Канвас: {'НАЙДЕН И ВИДЕН' if canvas_locator.is_visible() else 'НЕ НАЙДЕН ИЛИ НЕ ВИДЕН'}")
-        print(f"📸 Скриншот сохранён: {screenshot_path}")
-        print("✅ Все базовые проверки пройдены")
+    debug_print(f"\n✅ Страница Challenging DOM успешно загружена")
+    debug_print(f"📍 URL: {page.url}")
+    debug_print(f"📄 Заголовок: {header_locator.inner_text()}")
+    debug_print(f"📝 Описание: {description_locator.inner_text()[:100]}...")
+    debug_print(f"🔘 Кнопок: {buttons_count}")
+    debug_print(f"📊 Таблица: {table_locator.count()} шт., строк: {rows_count}, ячеек: {cells_count}")
+    debug_print(f"🖊️ Ссылок Edit: {edit_count}, Ссылок Delete: {delete_count}")
+    debug_print(f"🎨 Канвас: {'НАЙДЕН И ВИДЕН' if canvas_locator.is_visible() else 'НЕ НАЙДЕН ИЛИ НЕ ВИДЕН'}")
+    debug_print(f"📸 Скриншот сохранён: {screenshot_path}")
+    debug_print("✅ Все базовые проверки пройдены")

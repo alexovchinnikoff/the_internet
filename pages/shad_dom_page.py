@@ -1,4 +1,5 @@
 # pages/shad_dom_page.py
+
 class ShadDomPageElms:
     # --- Заголовок страницы ---
     HEADER = "//h1[text()='Simple template']"
@@ -27,7 +28,7 @@ class ShadDomPageElms:
     # --- Вспомогательные элементы страницы ---
     SKIP_LINK = "//a[@class='skip-link']"
     HOME_LINK = "//a[@class='home-link']"
-    PAGE_FOOTER = "//div[@id='page-footer']"
+    FOOTER = "//div[@id='page-footer']"
 
 
 class ShadDOMPage:

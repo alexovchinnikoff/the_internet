@@ -1,4 +1,5 @@
 # pages/inf_scroll_page.py
+
 class InfScrollPageElms:
     # --- Заголовок страницы ---
     HEADER = "//h3[contains(text(), 'Infinite Scroll')]"
@@ -15,7 +16,7 @@ class InfScrollPageElms:
     # --- Вспомогательные элементы страницы ---
     SKIP_LINK = "//a[@class='skip-link']"
     HOME_LINK = "//a[@class='home-link']"
-    PAGE_FOOTER = "//div[@id='page-footer']"
+    FOOTER = "//div[@id='page-footer']"
 
 
 class InfScrollPage:

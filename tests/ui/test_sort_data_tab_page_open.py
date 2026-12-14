@@ -1,7 +1,6 @@
 # tests/ui/test_sort_data_page_open.py
 
 import allure
-import os
 from playwright.sync_api import Page
 from base.user_client import User
 from pages.main_page import MainPage, MainPageElms
@@ -16,7 +15,7 @@ from pages.sort_data_tab_page import SortDataTabPageElms
     "корректность URL, наличие обеих таблиц, заголовков и базовых данных."
 )
 @allure.severity(allure.severity_level.CRITICAL)
-def test_sort_data_tab_page_open(page: Page):
+def test_sort_data_tab_page_open(page: Page,screenshot_dir, debug_print):
     """
     Базовый сценарий проверки страницы Data Tables:
     - переход с главной страницы;
@@ -35,7 +34,7 @@ def test_sort_data_tab_page_open(page: Page):
     # --- Шаг 2: Переход на страницу Data Tables через меню ---
     with allure.step("2. Переход на страницу Data Tables через меню"):
         user.click_element(MainPageElms.LINK_SORTDATA)
-        user.wait_sec(1)
+        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
 
     # --- Шаг 3: Инициализация локаторов ---
     with allure.step("3. Локализация ключевых элементов страницы"):
@@ -127,8 +126,7 @@ def test_sort_data_tab_page_open(page: Page):
         )
 
     # --- Отладочные принты (только для локального запуска) ---
-    if not os.environ.get('CI'):
-        print("✅ Страница Data Tables успешно загружена")
+    debug_print("✅ Страница Data Tables успешно загружена")
         print(f"📍 URL: {page.url}")
         print(f"📄 Заголовок: {header_locator.inner_text()}")
         print(f"📝 Описание: {desc_locator.inner_text()}")

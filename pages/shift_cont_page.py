@@ -1,4 +1,5 @@
 # pages/shift_cont_page.py
+
 class ShiftContPageElms:
     # --- Заголовок страницы ---
     HEADER = "//h3[contains(text(), 'Shifting Content')]"
@@ -12,4 +13,8 @@ class ShiftContPageElms:
     # --- Вспомогательные элементы страницы ---
     SKIP_LINK = "//a[@class='skip-link']"
     HOME_LINK = "//a[@class='home-link']"
-    PAGE_FOOTER = "//div[@id='page-footer']"
+    FOOTER = "//div[@id='page-footer']"
+
+
+class ShiftContPage:
+    url = "https://the-internet.herokuapp.com/shifting_content"

@@ -20,7 +20,7 @@ from pages.adv_ifr_page import AdvIfrPageElms
     "7. Фиксацию результатов в отчёте Allure."
 )
 @allure.severity(allure.severity_level.CRITICAL)
-def test_adv_ifr_page_open(page: Page):
+def test_adv_ifr_page_open(page: Page,screenshot_dir, debug_print):
     """
     Проверяет работу с iframe на странице Advanced Iframes:
     - навигацию с главной страницы;
@@ -35,12 +35,12 @@ def test_adv_ifr_page_open(page: Page):
     # --- Шаг 1: Переход на главную страницу ---
     with allure.step("Переход на главную страницу приложения"):
         user.open_page(MainPage.url)
-        user.wait_sec(1)  # Минимальное ожидание для стабилизации страницы
+        user.wait_sec(1)
 
     # --- Шаг 2: Переход на страницу Advanced Iframes ---
     with allure.step("Клик по ссылке для перехода на страницу Advanced Iframes"):
         user.click_element(MainPageElms.LINK_ADVIFR)  # Исправлено: было LINK_ABTEST
-        user.wait_sec(3)  # Увеличенное время для загрузки страницы с iframe
+        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
 
     # --- Шаг 3: Инициализация локаторов элементов страницы ---
     with allure.step("Локализация ключевых элементов страницы Advanced Iframes"):
@@ -144,13 +144,12 @@ def test_adv_ifr_page_open(page: Page):
         )
 
     # --- Отладочные принты (только для локального запуска) ---
-    # Примечание: print оставлен для локального запуска, чтобы видеть логи в терминале
-    print(f"\n✅ Страница успешно загружена")
-    print(f"📍 Текущий URL: {page.url}")
-    print(f"📄 Заголовок страницы: {header_locator.inner_text()}")
-    print(f"🔐 Sandboxed iframe: изоляция подтверждена")
-    print(f"📝 Srcdoc iframe: текст корректен, ввод данных работает")
-    print(f"⚫ Shadow DOM iframe: найден (count={count}), видим, загружен")
-    print(f"🌐 Src iframe: {src_attr}")
-    print("⏳ Ожидание завершено, все проверки пройдены")
-    print(f"📸 Скриншот сохранён как '{screenshot_path}'")
+    debug_print(f"\n✅ Страница успешно загружена")
+    debug_print(f"📍 Текущий URL: {page.url}")
+    debug_print(f"📄 Заголовок страницы: {header_locator.inner_text()}")
+    debug_print(f"🔐 Sandboxed iframe: изоляция подтверждена")
+    debug_print(f"📝 Srcdoc iframe: текст корректен, ввод данных работает")
+    debug_print(f"⚫ Shadow DOM iframe: найден (count={count}), видим, загружен")
+    debug_print(f"🌐 Src iframe: {src_attr}")
+    debug_print("⏳ Ожидание завершено, все проверки пройдены")
+    debug_print(f"📸 Скриншот сохранён как '{screenshot_path}'")

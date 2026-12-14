@@ -1,4 +1,5 @@
 # tests/ui/test_status_codes_page_open.py
+
 import allure
 from playwright.sync_api import Page
 from base.user_client import User
@@ -10,7 +11,7 @@ from pages.status_codes_page import StatusCodesPageElms
 @allure.title("Тест: Переход на страницу статус‑кодов и валидация контента")
 @allure.description("Проверяет переход на страницу, наличие списка кодов, ссылок и корректность URL.")
 @allure.severity(allure.severity_level.CRITICAL)
-def test_status_codes_page_open(page: Page):
+def test_status_codes_page_open(page: Page,screenshot_dir, debug_print):
     user = User(page)
 
     # --- Шаг 1: Переход на главную ---
@@ -21,7 +22,7 @@ def test_status_codes_page_open(page: Page):
     # --- Шаг 2: Переход на страницу статус‑кодов через меню ---
     with allure.step("2. Переход на страницу статус‑кодов"):
         user.click_element(MainPageElms.LINK_STATUSCODES)
-        user.wait_sec(1)
+        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
 
     # --- Шаг 3: Инициализация локаторов ---
     with allure.step("3. Локализация элементов страницы"):
@@ -83,3 +84,5 @@ def test_status_codes_page_open(page: Page):
             name="Результат проверки",
             attachment_type=allure.attachment_type.TEXT
         )
+    # --- Отладочные принты (только для локального запуска) ---
+    debug_print

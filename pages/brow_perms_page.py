@@ -1,4 +1,5 @@
 # pages/browser_permissions_page.py
+
 class BrowPermsPageElms:
     # Заголовок и описание
     HEADER = "//h3[contains(text(), 'Browser Permissions')]"

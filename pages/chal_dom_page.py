@@ -1,4 +1,5 @@
 # pages/chal_dom_page.py
+
 class ChalDomPageElms:
     HEADER = "xpath=//div[@class='example']/h3[contains(text(), 'Challenging DOM')]"
     DESCRIPTION = "xpath=//div[@class='example']/p[contains(text(), 'The hardest part in automated web testing')]"
@@ -24,7 +25,7 @@ class ChalDomPageElms:
     HREF_EDIT = "xpath=//a[contains(text(), 'edit')]"
     HREF_DELETE = "xpath=//a[contains(text(), 'delete')]"
 
-    PAGE_CANVAS = 'xpath=//div//canvas[@width="599" and @height="200"]'
+    CANVAS = 'xpath=//div//canvas[@width="599" and @height="200"]'
 
 
 class ChalDomPage:

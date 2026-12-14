@@ -1,4 +1,5 @@
 # pages/file_upload_page.py
+
 class FileUploadPageElms:
     # --- Заголовок страницы ---
     HEADER = "//h3[contains(text(), 'File Uploader')]"
@@ -26,7 +27,7 @@ class FileUploadPageElms:
     # --- Вспомогательные элементы страницы ---
     SKIP_LINK = "//a[@class='skip-link']"
     HOME_LINK = "//a[@class='home-link']"
-    PAGE_FOOTER = "//div[@id='page-footer']"
+    FOOTER = "//div[@id='page-footer']"
 
 
 class FileUploadPage:

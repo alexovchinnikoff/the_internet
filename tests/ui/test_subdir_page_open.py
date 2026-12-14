@@ -1,4 +1,5 @@
 # tests/ui/test_subdir_page_open.py
+
 import allure
 from playwright.sync_api import Page
 from base.user_client import User
@@ -14,7 +15,7 @@ from pages.subdir_page import SubdirPageElms
     "корректность URL и наличие ключевых элементов страницы."
 )
 @allure.severity(allure.severity_level.CRITICAL)
-def test_subdir_page_open(page: Page):
+def test_subdir_page_open(page: Page,screenshot_dir, debug_print):
     """
     Базовый сценарий проверки страницы поддиректорий:
     - переход с главной страницы;
@@ -33,7 +34,7 @@ def test_subdir_page_open(page: Page):
     # --- Шаг 2: Переход на страницу поддиректорий ---
     with allure.step("2. Переход на страницу поддиректорий"):
         user.click_element(MainPageElms.LINK_SUBDIR)
-        user.wait_sec(1)  # Даём время на загрузку страницы
+        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
 
     # --- Шаг 3: Инициализация локаторов и проверка ключевых элементов ---
     with allure.step("3. Локализация и проверка видимости основных элементов страницы"):
@@ -93,3 +94,5 @@ def test_subdir_page_open(page: Page):
             name="Итог базовой проверки страницы",
             attachment_type=allure.attachment_type.TEXT
         )
+    # --- Отладочные принты (только для локального запуска) ---
+    debug_print

@@ -1,4 +1,5 @@
 # pages/entry_ad_page.py
+
 class EntryAdPageElms:
     # --- Заголовок и описание страницы ---
     HEADER = "//h3[contains(text(), 'Entry Ad')]"
@@ -17,7 +18,7 @@ class EntryAdPageElms:
 
     # --- Вспомогательные элементы страницы ---
     MAIN_CONTENT = "//div[@class='example']"  # Основной контент страницы
-    PAGE_FOOTER = "//div[@id='page-footer']"  # Футер страницы
+    FOOTER = "//div[@id='page-footer']"  # Футер страницы
 
 
 class EntryAdPage:

@@ -1,7 +1,6 @@
 # tests/ui/test_forgot_pass_page_open.py
-# tests/ui/test_forgot_pass_page_open.py
+
 import allure
-import os
 from playwright.sync_api import Page
 from base.user_client import User
 from pages.main_page import MainPage, MainPageElms
@@ -15,7 +14,7 @@ from pages.forgot_pass_page import ForgotPassPageElms, ForgotPassPage
     "видимость заголовка, формы и её ключевых элементов."
 )
 @allure.severity(allure.severity_level.CRITICAL)
-def test_forgot_pass_page_open(page: Page):
+def test_forgot_pass_page_open(page: Page,screenshot_dir, debug_print):
     user = User(page)
 
     # --- Шаг 1: Переход на главную страницу ---
@@ -26,7 +25,7 @@ def test_forgot_pass_page_open(page: Page):
     # --- Шаг 2: Переход на страницу Forgot Password через меню ---
     with allure.step("2. Переход на страницу Forgot Password через меню"):
         user.click_element(MainPageElms.LINK_FORGOTPASS)
-        user.wait_sec(2)
+        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
 
     # --- Шаг 3: Инициализация локаторов элементов страницы ---
     with allure.step("3. Локализация элементов страницы"):
@@ -107,13 +106,10 @@ def test_forgot_pass_page_open(page: Page):
         )
 
     # --- Отладочные принты (только для локального запуска) ---
-    if not os.environ.get('CI'):
-        print("\n" + "=" * 60)
-        print("✅ Страница Forgot Password успешно загружена и проверена")
-        print(f"📍 URL: {page.url}")
-        print(f"📄 Заголовок: {header_text}")
-        print(f"📁 Форма восстановления пароля: видна")
-        print(f"📧 Поле email: видно")
-        print(f"🔗 Кнопка отправки: видна")
-        print(f"📸 Скриншот: {screenshot_path}")
-        print("=" * 60 + "\n")
+    debug_print("✅ Страница Forgot Password успешно загружена и проверена")
+    debug_print(f"📍 URL: {page.url}")
+    debug_print(f"📄 Заголовок: {header_text}")
+    debug_print(f"📁 Форма восстановления пароля: видна")
+    debug_print(f"📧 Поле email: видно")
+    debug_print(f"🔗 Кнопка отправки: видна")
+    debug_print(f"📸 Скриншот: {screenshot_path}")

@@ -1,5 +1,5 @@
 # tests/ui/test_cust_drop_page_open.py
-import os
+
 import allure
 from playwright.sync_api import Page
 from base.user_client import User
@@ -19,7 +19,7 @@ from pages.cust_drop_page import CustDropPage, CustDropPageElms
     "Примечание: проверка интерактивного поведения вынесена в отдельные тесты."
 )
 @allure.severity(allure.severity_level.CRITICAL)
-def test_cust_drop_page_open(page: Page):
+def test_cust_drop_page_open(page: Page,screenshot_dir, debug_print):
     """
     Проверяет открытие страницы Custom Dropdown:
     - навигацию с главной страницы;
@@ -37,7 +37,7 @@ def test_cust_drop_page_open(page: Page):
     # --- Шаг 2: Переход на страницу Custom Dropdown ---
     with allure.step("Клик по ссылке для перехода на страницу Custom Dropdown"):
         user.click_element(MainPageElms.LINK_CUSDROP)
-        page.wait_for_load_state("networkidle")
+        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
 
     # --- Шаг 3: Инициализация локаторов элементов страницы ---
     with allure.step("Локализация ключевых элементов страницы"):
@@ -121,13 +121,12 @@ def test_cust_drop_page_open(page: Page):
         )
 
     # --- Отладочные принты (только для локального запуска) ---
-    if not os.environ.get('CI'):
-        print(f"\n✅ Страница Custom Dropdown успешно загружена")
-        print(f"📍 URL: {page.url}")
-        print(f"📄 Заголовок: {header_locator.inner_text()}")
-        print(f"🔽 Комбо‑бокс: {'ВИДЕН' if combo_box_locator.is_visible() else 'НЕ ВИДЕН'}")
-        print(f"📋 Список опций: {'ПРИСУТСТВУЕТ' if listbox_locator.count() > 0 else 'ОТСУТСТВУЕТ'}")
-        print(f"📊 Количество опций: {options_count}")
-        print(f"🖨️ Элемент результата: {'ПРИСУТСТВУЕТ' if result_locator.count() > 0 else 'ОТСУТСТВУЕТ'}")
-        print(f"📸 Скриншот сохранён: {screenshot_path}")
-        print("✅ Все базовые проверки пройдены")
+    debug_print(f"\n✅ Страница Custom Dropdown успешно загружена")
+    debug_print(f"📍 URL: {page.url}")
+    debug_print(f"📄 Заголовок: {header_locator.inner_text()}")
+    debug_print(f"🔽 Комбо‑бокс: {'ВИДЕН' if combo_box_locator.is_visible() else 'НЕ ВИДЕН'}")
+    debug_print(f"📋 Список опций: {'ПРИСУТСТВУЕТ' if listbox_locator.count() > 0 else 'ОТСУТСТВУЕТ'}")
+    debug_print(f"📊 Количество опций: {options_count}")
+    debug_print(f"🖨️ Элемент результата: {'ПРИСУТСТВУЕТ' if result_locator.count() > 0 else 'ОТСУТСТВУЕТ'}")
+    debug_print(f"📸 Скриншот сохранён: {screenshot_path}")
+    debug_print("✅ Все базовые проверки пройдены")

@@ -1,6 +1,6 @@
 # tests/ui/test_inf_scroll_page_open.py
+
 import allure
-import os
 from playwright.sync_api import Page
 from base.user_client import User
 from pages.main_page import MainPage, MainPageElms
@@ -15,7 +15,7 @@ from pages.inf_scroll_page import InfScrollPageElms, InfScrollPage
     "и наличие рабочей ссылки 'next page'."
 )
 @allure.severity(allure.severity_level.CRITICAL)
-def test_inf_scroll_page_open(page: Page):
+def test_inf_scroll_page_open(page: Page,screenshot_dir, debug_print):
     user = User(page)
 
     # --- Шаг 1: Переход на главную страницу ---
@@ -26,7 +26,7 @@ def test_inf_scroll_page_open(page: Page):
     # --- Шаг 2: Переход на страницу Infinite Scroll ---
     with allure.step("2. Переход на страницу Infinite Scroll через меню"):
         user.click_element(MainPageElms.LINK_INFSCROLL)
-        user.wait_sec(2)
+        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
 
     # --- Шаг 3: Инициализация локаторов ---
     with allure.step("3. Локализация элементов"):
@@ -110,13 +110,11 @@ def test_inf_scroll_page_open(page: Page):
             attachment_type=allure.attachment_type.TEXT
         )
 
-    # --- Отладочные принты ---
-    if not os.environ.get('CI'):
-        print("\n" + "=" * 60)
-        print("✅ Тест Infinite Scroll пройден успешно")
-        print(f"📍 URL: {page.url}")
-        print(f"📄 Заголовок: {header_text}")
-        print(f"👀 Контейнер прокрутки: виден")
-        print(f"🔗 Ссылка next page: активна ({href})")
-        print(f"📸 Скриншот: {screenshot_path}")
-        print("=" * 60 + "\n")
+    # --- Отладочные принты (только для локального запуска) ---
+    debug_print("✅ Тест Infinite Scroll пройден успешно")
+    debug_print(f"📍 URL: {page.url}")
+    debug_print(f"📄 Заголовок: {header_text}")
+    debug_print(f"👀 Контейнер прокрутки: виден")
+    debug_print(f"🔗 Ссылка next page: активна ({href})")
+    debug_print(f"📸 Скриншот: {screenshot_path}")
+    debug_print("=" * 60 + "\n")

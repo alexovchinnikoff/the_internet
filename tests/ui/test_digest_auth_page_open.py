@@ -1,9 +1,10 @@
 # tests/ui/test_digest_auth_page_open.py
-import os
+
 import allure
 import pytest
 from playwright.sync_api import Page
 from base.user_client import User
+from pages.main_page import MainPage, MainPageElms
 from pages.digest_auth_page import DigestAuthPage, DigestAuthPageElms
 
 
@@ -21,7 +22,7 @@ from pages.digest_auth_page import DigestAuthPage, DigestAuthPageElms
     "Примечание: Таймаут увеличен до 90 000 мс из‑за особенностей сервера Heroku (может просыпаться до 60–70 секунд)."
 )
 @allure.severity(allure.severity_level.CRITICAL)
-def test_digest_auth_page_open(page: Page):
+def test_digest_auth_page_open(page: Page,screenshot_dir, debug_print):
     """
     Проверяет открытие страницы Digest Auth:
     - переход на страницу с автоматической авторизацией;
@@ -31,15 +32,16 @@ def test_digest_auth_page_open(page: Page):
     """
     user = User(page)
     elms = DigestAuthPageElms()
-    base_url = DigestAuthPage.url
 
-    # --- Шаг 1: Переход на страницу (авторизация применяется автоматически) ---
-    with allure.step("Переход на страницу Digest Auth (авторизация через контекст браузера)"):
-        # Увеличенный таймаут (90 000 мс = 90 секунд) необходим,
-        # потому что сервер Heroku на бесплатном тарифе засыпает
-        # и может просыпаться до 60–70 секунд. Стандартный таймаут (30 с) недостаточен.
-        page.goto(base_url, wait_until="domcontentloaded", timeout=90000)
+    # --- Шаг 1: Переход на главную страницу ---
+    with allure.step("Переход на главную страницу приложения"):
+        user.open_page(MainPage.url)
         user.wait_sec(1)
+
+    # --- Шаг 2: Переход на страницу Date & Time Pickers ---
+    with allure.step("Клик по ссылке для перехода на страницу Date & Time Pickers"):
+        user.click_element(MainPageElms.LINK_DIGESTAUTH)
+        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
 
     # --- Шаг 2: Инициализация локаторов элементов страницы ---
     with allure.step("Локализация ключевых элементов страницы"):
@@ -97,10 +99,9 @@ def test_digest_auth_page_open(page: Page):
         )
 
     # --- Отладочные принты (только для локального запуска) ---
-    if not os.environ.get('CI'):
-        print(f"\n✅ Страница Digest Auth успешно загружена")
-        print(f"📍 URL: {page.url}")
-        print(f"📄 Заголовок: {page_header.inner_text()}")
-        print(f"📝 Текст: {page_text.inner_text()}")
-        print(f"📸 Скриншот сохранён: {screenshot_path}")
-        print("✅ Все базовые проверки пройдены")
+    debug_print(f"\n✅ Страница Digest Auth успешно загружена")
+    debug_print(f"📍 URL: {page.url}")
+    debug_print(f"📄 Заголовок: {page_header.inner_text()}")
+    debug_print(f"📝 Текст: {page_text.inner_text()}")
+    debug_print(f"📸 Скриншот сохранён: {screenshot_path}")
+    debug_print("✅ Все базовые проверки пройдены")

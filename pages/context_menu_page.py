@@ -1,4 +1,5 @@
 # context_menu_page.py
+
 class ContextMenuPageElms:
     HEADER = "xpath=//h3[contains(text(), 'Context Menu')]"
     DESCRIPTION_UPPER = "xpath=//p[contains(text(), 'Context menu items are custom')]"

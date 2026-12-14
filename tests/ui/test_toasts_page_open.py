@@ -1,10 +1,10 @@
 # tests/ui/test_toasts_page_open.py
-import os
+
 import allure
 from playwright.sync_api import Page
 from base.user_client import User
 from pages.main_page import MainPage, MainPageElms
-from pages.toasts_page import ToastsPageElms
+from pages.toasts_page import ToastsPage, ToastsPageElms
 
 
 @allure.feature("Toasts Page")
@@ -21,7 +21,7 @@ from pages.toasts_page import ToastsPageElms
     "так как пустой контейнер может считаться невидимым браузером."
 )
 @allure.severity(allure.severity_level.CRITICAL)
-def test_toasts_page_open(page: Page):
+def test_toasts_page_open(page: Page,screenshot_dir, debug_print):
     """
     Проверяет открытие страницы Toasts:
     - навигацию с главной страницы;
@@ -39,7 +39,7 @@ def test_toasts_page_open(page: Page):
     # --- Шаг 2: Переход на страницу Toasts ---
     with allure.step("Клик по ссылке для перехода на страницу Toasts"):
         user.click_element(MainPageElms.LINK_TOASTS)
-        page.wait_for_load_state("networkidle")
+        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
 
     # --- Шаг 3: Инициализация локаторов элементов страницы ---
     with allure.step("Локализация ключевых элементов страницы Toasts"):
@@ -54,7 +54,7 @@ def test_toasts_page_open(page: Page):
         toast_count_locator = page.locator(elms.TOAST_COUNT)
         skip_link_locator = page.locator(elms.SKIP_LINK)
         home_link_locator = page.locator(elms.HOME_LINK)
-        footer_locator = page.locator(elms.PAGE_FOOTER)
+        footer_locator = page.locator(elms.FOOTER)
 
         # Контейнер #toasts нужен только для диагностики, не для ассертов
         toasts_container_locator = page.locator(elms.TOASTS_CONTAINER)
@@ -116,6 +116,9 @@ def test_toasts_page_open(page: Page):
 
     # --- Шаг 7: Создание скриншота и прикрепление к отчёту ---
     with allure.step("Создание скриншота страницы"):
+        screenshot_dir = "./screenshots"
+        os.makedirs(screenshot_dir, exist_ok=True)
+
         screenshot_path = "./screenshots/toasts_page_open.png"
         page.screenshot(path=screenshot_path)
         allure.attach.file(
@@ -138,8 +141,7 @@ def test_toasts_page_open(page: Page):
         )
 
     # --- Отладочные принты (только для локального запуска) ---
-    if not os.environ.get('CI'):
-        print(f"\n✅ Страница Toasts успешно загружена")
+    debug_print(f"\n✅ Страница Toasts успешно загружена")
         print(f"📍 URL: {page.url}")
         print(f"📄 Заголовок: {header_locator.inner_text()}")
         print(f"📝 Описание: {description_locator.inner_text()}")

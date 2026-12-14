@@ -1,4 +1,5 @@
 # pages/js_onload_event_err_page.py
+
 class JsOnloadEventErrPageElms:
     # --- Основной контент страницы ---
     # ИСПРАВЛЕНО: ищем параграф с описанием ошибки, так как заголовка <h3> нет

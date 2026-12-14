@@ -1,4 +1,5 @@
 # pages/slow_fail_api_page.py
+
 class SlowFailApiPageElms:
     # --- Заголовок и описание страницы ---
     HEADER = "//h3[contains(text(), 'Slow & Failing API')]"
@@ -26,4 +27,8 @@ class SlowFailApiPageElms:
     # --- Вспомогательные элементы страницы ---
     SKIP_LINK = "//a[@class='skip-link']"
     HOME_LINK = "//a[@class='home-link']"
-    PAGE_FOOTER = "//div[@id='page-footer']"
+    FOOTER = "//div[@id='page-footer']"
+
+
+class SlowFailApiPage:
+    url = "https://the-internet.herokuapp.com/slow_api"

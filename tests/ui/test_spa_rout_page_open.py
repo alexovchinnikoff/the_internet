@@ -1,7 +1,6 @@
 # tests/ui/test_spa_rout_page_open.py
 
 import allure
-import os
 from playwright.sync_api import Page
 from base.user_client import User
 from pages.main_page import MainPage, MainPageElms
@@ -16,7 +15,7 @@ from pages.spa_rout_page import SpaRoutPageElms
     "корректность URL, видимость ключевых элементов и начальное состояние."
 )
 @allure.severity(allure.severity_level.CRITICAL)
-def test_spa_rout_page_open(page: Page):
+def test_spa_rout_page_open(page: Page,screenshot_dir, debug_print):
     user = User(page)
 
     # --- Шаг 1: Переход на главную страницу ---
@@ -27,7 +26,7 @@ def test_spa_rout_page_open(page: Page):
     # --- Шаг 2: Переход на SPA‑страницу через меню ---
     with allure.step("2. Переход на страницу SPA Routing через меню"):
         user.click_element(MainPageElms.LINK_SPAROUT)
-        user.wait_sec(1)
+        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
 
     # --- Шаг 3: Инициализация локаторов ---
     with allure.step("3. Локализация ключевых элементов SPA‑страницы"):
@@ -91,8 +90,7 @@ def test_spa_rout_page_open(page: Page):
         )
 
     # --- Отладочные принты (только для локального запуска) ---
-    if not os.environ.get('CI'):
-        print("✅ Страница SPA успешно загружена")
+    debug_print("✅ Страница SPA успешно загружена")
         print(f"📍 URL: {page.url}")
         print(f"📄 Заголовок страницы: {header_locator.inner_text()}")
         print(f"📝 Описание страницы: {desc_locator.inner_text()}")

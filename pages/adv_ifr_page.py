@@ -1,3 +1,5 @@
+# pages/adv_ifr_page.py
+
 class AdvIfrPageElms:
     # Элементы страницы (вне iframe)
     HEADER = "//h3[contains(text(), 'Advanced Iframes')]"

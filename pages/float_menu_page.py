@@ -1,4 +1,5 @@
 # pages/float_menu_page.py
+
 class FloatMenuPageElms:
     # --- Заголовок страницы ---
     HEADER = "//h3[contains(text(), 'Floating Menu')]"
@@ -24,7 +25,7 @@ class FloatMenuPageElms:
     # --- Вспомогательные элементы страницы ---
     SKIP_LINK = "//a[@class='skip-link']"
     HOME_LINK = "//a[@class='home-link']"
-    PAGE_FOOTER = "//div[@id='page-footer']"
+    FOOTER = "//div[@id='page-footer']"
 
 
 class FloatMenuPage:

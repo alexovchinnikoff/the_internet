@@ -19,7 +19,7 @@ from pages.add_remove_page import AddRemovePageElms
     "6. Фиксация состояния в отчёте Allure."
 )
 @allure.severity(allure.severity_level.CRITICAL)
-def test_add_remove_elms_page_open(page: Page):
+def test_add_remove_elms_page_open(page: Page,screenshot_dir, debug_print):
     """
     Проверяет открытие страницы Add/Remove Elements:
     - навигацию с главной страницы;
@@ -33,12 +33,12 @@ def test_add_remove_elms_page_open(page: Page):
     # --- Шаг 1: Переход на главную страницу ---
     with allure.step("Переход на главную страницу приложения"):
         user.open_page(MainPage.url)
-        user.wait_sec(1)  # Минимальное ожидание для стабилизации страницы
+        user.wait_sec(1)
 
     # --- Шаг 2: Переход на страницу Add/Remove Elements ---
     with allure.step("Клик по ссылке для перехода на страницу Add/Remove Elements"):
         user.click_element(MainPageElms.LINK_ADDREMOVEELMS)
-        user.wait_sec(2)  # Увеличенное время для загрузки страницы
+        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
 
     # --- Шаг 3: Инициализация локаторов элементов страницы ---
     with allure.step("Локализация ключевых элементов страницы Add/Remove Elements"):
@@ -98,11 +98,10 @@ def test_add_remove_elms_page_open(page: Page):
         )
 
     # --- Отладочные принты (только для локального запуска) ---
-    # Примечание: print оставлен для локального запуска, чтобы видеть логи в терминале
-    print(f"\n✅ Страница успешно загружена")
-    print(f"📍 Текущий URL: {page.url}")
-    print(f"📄 Виден заголовок страницы: {header_text}")
-    print(f"📄 Количество кнопок Add: {add_count}")
-    print(f"📄 Количество кнопок Delete: {delete_count}")
-    print("⏳ Ожидание завершено, все проверки пройдены")
-    print(f"📸 Скриншот сохранён как '{screenshot_path}'")
+    debug_print(f"\n✅ Страница успешно загружена")
+    debug_print(f"📍 Текущий URL: {page.url}")
+    debug_print(f"📄 Виден заголовок страницы: {header_text}")
+    debug_print(f"📄 Количество кнопок Add: {add_count}")
+    debug_print(f"📄 Количество кнопок Delete: {delete_count}")
+    debug_print("⏳ Ожидание завершено, все проверки пройдены")
+    debug_print(f"📸 Скриншот сохранён как '{screenshot_path}'")

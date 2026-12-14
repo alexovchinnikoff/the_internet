@@ -1,5 +1,5 @@
 # tests/ui/test_checkboxes_page_open.py
-import os
+
 import allure
 from playwright.sync_api import Page
 from base.user_client import User
@@ -19,7 +19,7 @@ from pages.context_menu_page import ContextMenuPage, ContextMenuPageElms
     "Примечание: проверка интерактивного поведения (правый клик, вызов меню) вынесена в отдельные тесты."
 )
 @allure.severity(allure.severity_level.CRITICAL)
-def test_context_menu_page_open(page: Page):
+def test_context_menu_page_open(page: Page,screenshot_dir, debug_print):
     """
     Проверяет открытие страницы Context Menu:
     - навигацию с главной страницы;
@@ -39,7 +39,7 @@ def test_context_menu_page_open(page: Page):
     # --- Шаг 2: Переход на страницу Context Menu ---
     with allure.step("Клик по ссылке для перехода на страницу Context Menu"):
         user.click_element(MainPageElms.LINK_CONTEXTMENU)
-        page.wait_for_load_state("networkidle")
+        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
 
     # --- Шаг 3: Инициализация локаторов элементов страницы ---
     with allure.step("Локализация ключевых элементов страницы"):
@@ -110,12 +110,11 @@ def test_context_menu_page_open(page: Page):
         )
 
     # --- Отладочные принты (только для локального запуска) ---
-    if not os.environ.get('CI'):
-        print(f"\n✅ Страница Context Menu успешно загружена")
-        print(f"📍 URL: {page.url}")
-        print(f"📄 Заголовок: {header_locator.inner_text()}")
-        print(f"📝 Верхний текст: {description_upper_locator.inner_text()[:100]}...")
-        print(f"📝 Нижний текст: {description_lower_locator.inner_text()[:100]}...")
-        print(f"🖥️ Бокс для меню: {'ВИДЕН' if box_locator.is_visible() else 'НЕ ВИДЕН'}")
-        print(f"📸 Скриншот сохранён: {screenshot_path}")
-        print("✅ Все базовые проверки пройдены")
+    debug_print(f"\n✅ Страница Context Menu успешно загружена")
+    debug_print(f"📍 URL: {page.url}")
+    debug_print(f"📄 Заголовок: {header_locator.inner_text()}")
+    debug_print(f"📝 Верхний текст: {description_upper_locator.inner_text()[:100]}...")
+    debug_print(f"📝 Нижний текст: {description_lower_locator.inner_text()[:100]}...")
+    debug_print(f"🖥️ Бокс для меню: {'ВИДЕН' if box_locator.is_visible() else 'НЕ ВИДЕН'}")
+    debug_print(f"📸 Скриншот сохранён: {screenshot_path}")
+    debug_print("✅ Все базовые проверки пройдены")

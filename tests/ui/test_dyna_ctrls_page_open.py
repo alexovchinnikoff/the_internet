@@ -1,5 +1,5 @@
 # tests/ui/test_dyna_cont_page_open.py
-import os
+
 import allure
 from playwright.sync_api import Page
 from base.user_client import User
@@ -20,7 +20,7 @@ from pages.dyna_ctrls_page import DynaCtrlsPageElms, DynaCtrlsPage
     "Примечание: проверка кликов и динамического поведения вынесена в отдельные тесты."
 )
 @allure.severity(allure.severity_level.CRITICAL)
-def test_dyna_ctrls_page_open(page: Page):
+def test_dyna_ctrls_page_open(page: Page,screenshot_dir, debug_print):
     """
     Проверяет открытие страницы Dynamic Controls.
     Локатор описания изменен на структурный (following-sibling), чтобы избежать ошибок
@@ -36,7 +36,7 @@ def test_dyna_ctrls_page_open(page: Page):
     # --- Шаг 2: Переход на страницу Dynamic Controls ---
     with allure.step("Переход на страницу Dynamic Controls"):
         user.click_element(MainPageElms.LINK_DYNACTRLS)
-        page.wait_for_load_state("networkidle")
+        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
 
     # --- Шаг 3: Инициализация локаторов ---
     with allure.step("Локализация элементов"):
@@ -140,16 +140,15 @@ def test_dyna_ctrls_page_open(page: Page):
             attachment_type=allure.attachment_type.TEXT
         )
 
-    # --- Отладочные принты (только локально) ---
-    if not os.environ.get('CI'):
-        print(f"\n✅ Тест пройден!")
-        print(f"📍 URL: {page.url}")
-        print(f"📄 Заголовок: {header_locator.inner_text()}")
-        print(f"📝 Описание: {desc_text[:100]}...")
-        print(f"🔳 Чекбокс: {'ВИДЕН' if checkbox_locator.is_visible() else 'НЕТ'}")
-        print(f"🖥️ Инпут: {'ВИДЕН' if input_locator.is_visible() else 'НЕТ'}, {'АКТИВЕН' if input_locator.is_enabled() else 'НЕ АКТИВЕН'}")
-        print(f"🔗 Skip-link: {'НАЙДЕН' if skip_link_locator.count() > 0 else 'НЕ НАЙДЕН'}")
-        print(f"🏠 Home-link: {'НАЙДЕН' if home_link_locator.count() > 0 else 'НЕ НАЙДЕН'}")
-        print(f"⛰️ Футер: {'НАЙДЕН' if footer_locator.count() > 0 else 'НЕ НАЙДЕН'}")
-        print(f"📸 Скриншот сохранен: {screenshot_path}")
-        print("✅ Все базовые проверки пройдены")
+    # --- Отладочные принты (только для локального запуска) ---
+    debug_print(f"\n✅ Тест пройден!")
+    debug_print(f"📍 URL: {page.url}")
+    debug_print(f"📄 Заголовок: {header_locator.inner_text()}")
+    debug_print(f"📝 Описание: {desc_text[:100]}...")
+    debug_print(f"🔳 Чекбокс: {'ВИДЕН' if checkbox_locator.is_visible() else 'НЕТ'}")
+    debug_print(f"🖥️ Инпут: {'ВИДЕН' if input_locator.is_visible() else 'НЕТ'}, {'АКТИВЕН' if input_locator.is_enabled() else 'НЕ АКТИВЕН'}")
+    debug_print(f"🔗 Skip-link: {'НАЙДЕН' if skip_link_locator.count() > 0 else 'НЕ НАЙДЕН'}")
+    debug_print(f"🏠 Home-link: {'НАЙДЕН' if home_link_locator.count() > 0 else 'НЕ НАЙДЕН'}")
+    debug_print(f"⛰️ Футер: {'НАЙДЕН' if footer_locator.count() > 0 else 'НЕ НАЙДЕН'}")
+    debug_print(f"📸 Скриншот сохранен: {screenshot_path}")
+    debug_print("✅ Все базовые проверки пройдены")

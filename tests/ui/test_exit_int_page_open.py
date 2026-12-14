@@ -1,83 +1,113 @@
 # tests/ui/test_exit_int_page_open.py
+
 import allure
 from playwright.sync_api import Page
 from base.user_client import User
 from pages.main_page import MainPage, MainPageElms
 from pages.exit_int_page import ExitIntPageElms, ExitIntPage
 
-
-@allure.feature("Exit Intent")
-@allure.story("Проверка модального окна при уходе курсора")
-@allure.title("Тест: Закрытие модального окна Exit Intent")
-def test_exit_intent_modal_close(page: Page):
+@allure.feature("Exit Intent Page")
+@allure.story("Навигация и проверка базовой структуры страницы")
+@allure.title("Тест: Открытие страницы Exit Intent и проверка контента")
+def test_exit_int_page_open(page: Page, screenshot_dir, debug_print):
     user = User(page)
 
-    with allure.step("1. Открытие главной страницы"):
+    # --- Шаг 1: Открытие главной страницы ---
+    with allure.step("Открытие главной страницы"):
         user.open_page(MainPage.url)
         user.wait_sec(1)
 
-    with allure.step("2. Переход на страницу A/B теста"):
+    # --- Шаг 2: Переход на страницу Exit Intent ---
+    with allure.step("Переход на страницу Exit Intent"):
         user.click_element(MainPageElms.LINK_EXITINT)
-        user.wait_sec(1)
+        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
 
-    with allure.step("3. Локализация элементов на странице A/B теста"):
+    # --- Шаг 3: Локализация элементов страницы Exit Intent ---
+    with allure.step("Локализация элементов на странице Exit Intent"):
         elms = ExitIntPageElms()
+        header_locator = page.locator(elms.HEADER)
+        description_locator = page.locator(elms.DESCRIPTION)
+        modal_container = page.locator(elms.MODAL_CONTAINER)
+        main_content = page.locator(elms.MAIN_CONTENT)
+        footer_locator = page.locator(elms.FOOTER)
 
-    # 1. Переход на страницу
-    page.goto(ExitIntPage.url)
-    page.wait_for_load_state("networkidle")
+    # --- Шаг 4: Проверка URL ---
+    with allure.step("Проверка корректности URL"):
+        assert ExitIntPage.url in page.url, f"Ожидаемый URL: {ExitIntPage.url}, но получен: {page.url}"
 
-    # 2. Проверка начального состояния
-    assert page.locator(elms.HEADER).is_visible(), "Заголовок не виден"
-    assert page.locator(elms.DESCRIPTION).is_visible(), "Описание не видно"
+    # --- Шаг 5: Проверка видимости базовых элементов страницы ---
+    with allure.step("Проверка видимости заголовка и описания"):
+        assert header_locator.is_visible(), "Заголовок страницы не виден"
+        assert description_locator.is_visible(), "Описание страницы не видно"
 
-    # Проверяем, что модалка существует в DOM, но скрыта
-    modal_container = page.locator(elms.MODAL_CONTAINER)
-    assert modal_container.is_visible() is False, "Модалка не должна быть видна сразу после загрузки"
-    # Проверка через CSS свойство (более надежно для display:none)
-    assert modal_container.get_attribute("style") == "display:none;" or modal_container.get_attribute(
-        "style") == "display: none;"
+    # --- Шаг 6: Проверка основного контента ---
+    with allure.step("Проверка наличия основного контента"):
+        assert main_content.is_visible(), "Основной контент страницы не виден"
 
-    # --- ВАЖНО: Эмуляция ухода курсора ---
-    # В Playwright нет прямого метода "увести курсор за пределы браузера".
-    # В реальных тестах эту страницу часто пропускают или используют headless=False
-    # и пытаются кликнуть в угол, но это нестабильно.
-    # Вместо этого, мы можем проверить, что если бы модалка появилась, мы умеем её закрыть.
+    # --- Шаг 7: Проверка футера ---
+    with allure.step("Проверка видимости футера"):
+        assert footer_locator.is_visible(), "Футер страницы не виден"
 
-    # Для демонстрации предположим, что модалка каким-то образом появилась (например, через хак или в другом окружении).
-    # Мы проверим, что элементы внутри неё существуют.
-    assert page.locator(elms.MODAL_TITLE).is_visible() is False, "Заголовок модалки не должен быть виден"
-    assert page.locator(elms.MODAL_CLOSE_BTN).is_visible() is False, "Кнопка Close не должна быть видна"
+    # --- Шаг 8: Проверка состояния модального окна ---
+    with allure.step("Проверка состояния модального окна"):
+        # Проверяем, что контейнер модалки есть в DOM
+        assert modal_container.count() > 0, "Контейнер модалки отсутствует в DOM"
 
-    # 3. Проверка закрытия модалки (если бы она была открыта)
-    # Допустим, мы каким-то образом активировали модалку (в реальном тесте это может быть сложно).
-    # Здесь мы просто проверяем, что локаторы работают и элемент можно найти.
-    # Если модалка открыта, клик по фону должен её закрыть.
-    # Так как мы не можем вызвать появление модалки надежно в Playwright,
-    # этот тест скорее валидирует структуру DOM и готовность к закрытию.
+        # Модалка должна быть скрыта при загрузке
+        assert not modal_container.is_visible(), "Модалка видна сразу после загрузки"
 
-    # В реальном CI/CD такие тесты часто помечают как "smoke" или используют специфические флаги браузера.
-    # Но проверка структуры обязательна.
+        # Проверяем CSS-стиль (более надёжно, чем is_visible())
+        style = modal_container.get_attribute("style")
+        assert style in ("display:none;", "display: none;"), f"Неожиданный стиль модалки: {style}"
 
-    with allure.step("4. Валидация URL и контента"):
-        assert "/abtest" in page.url, "Неверный URL: страница не перешла на /abtest"
+    # --- Шаг 9: Фиксация результатов в отчёте Allure ---
+    with allure.step("Фиксация результатов проверки"):
+        allure.attach(
+            f"URL страницы: {page.url}\n"
+            f"Заголовок виден: {header_locator.is_visible()}\n"
+            f"Описание видно: {description_locator.is_visible()}\n"
+            f"Основной контент виден: {main_content.is_visible()}\n"
+            f"Футер виден: {footer_locator.is_visible()}\n"
+            f"Модалка в DOM: {modal_container.count() > 0}\n"
+            f"Модалка видна: {modal_container.is_visible()}\n"
+            f"Стиль модалки: {style}",
+            name="Детали проверки страницы Exit Intent",
+            attachment_type=allure.attachment_type.TEXT
+        )
 
-        header_text = header_locator.inner_text()
-        text_text = text_locator.inner_text()
+    # --- Шаг 10: Создание скриншота и прикрепление к отчёту ---
+    with allure.step("Создание скриншота страницы"):
+        screenshot_path = screenshot_dir / "exit_int_page_open.png"
+        page.screenshot(path=str(screenshot_path))
+        allure.attach.file(
+            str(screenshot_path),
+            name="Exit Intent Page Screenshot",
+            attachment_type=allure.attachment_type.PNG
+        )
 
-    # 4. Фиксация результата
-    allure.attach(
-        f"URL: {page.url}\n"
-        f"Статус модалки: {'Видима' if modal_container.is_visible() else 'Скрыта'}\n"
-        f"Стиль модалки: {modal_container.get_attribute('style')}",
-        name="Детали проверки Exit Intent",
-        attachment_type=allure.attachment_type.TEXT
-    )
+    # --- Шаг 11: Финальная фиксация успешного прохождения теста ---
+    with allure.step("Тест завершён успешно: все базовые проверки пройдены"):
+        allure.attach(
+            "✓ Страница Exit Intent загружена корректно\n"
+            "✓ URL соответствует ожидаемому\n"
+            "✓ Заголовок и описание видны\n"
+            "✓ Основной контент присутствует\n"
+            "✓ Футер виден\n"
+            "✓ Модалка скрыта (как ожидается)\n"
+            "⚠️ Примечание: Эмуляция ухода курсора в Playwright невозможна — проверяется только структура DOM",
+            name="Итог проверки открытия страницы Exit Intent",
+            attachment_type=allure.attachment_type.TEXT
+        )
 
-    # Скриншот полезен, чтобы увидеть, появилась ли модалка (если тест запущен в headed режиме)
-    page.screenshot(path="./screenshots/exit_intent_page.png")
-    allure.attach.file(
-        "./screenshots/exit_intent_page.png",
-        name="Exit Intent Page Screenshot",
-        attachment_type=allure.attachment_type.PNG
-    )
+    # --- Отладочные принты (только для локального запуска) ---
+    debug_print(f"✅ Страница Exit Intent успешно загружена")
+    debug_print(f"📍 URL: {page.url}")
+    debug_print(f"📄 Заголовок виден: {header_locator.is_visible()}")
+    debug_print(f"📝 Описание видно: {description_locator.is_visible()}")
+    debug_print(f"📚 Основной контент виден: {main_content.is_visible()}")
+    debug_print(f"⚖️ Футер виден: {footer_locator.is_visible()}")
+    debug_print(f"\n🔍 Состояние модалки:")
+    debug_print(f"   - В DOM: {modal_container.count() > 0}")
+    debug_print(f"   - Видна: {modal_container.is_visible()}")
+    debug_print(f"   - Стиль: {style}")
+    debug_print("\n✅ Все базовые проверки пройдены")

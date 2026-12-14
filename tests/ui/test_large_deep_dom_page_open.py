@@ -1,6 +1,6 @@
 # tests/ui/test_large_deep_dom_page_open.py
+
 import allure
-import os
 from playwright.sync_api import Page
 from base.user_client import User
 from pages.main_page import MainPage, MainPageElms
@@ -14,7 +14,7 @@ from pages.large_deep_dom_page import LargeDeepDomPageElms, LargeDeepDomPage
     "корректность URL, видимость заголовка, описания и ключевых элементов."
 )
 @allure.severity(allure.severity_level.CRITICAL)
-def test_large_deep_dom_page_open(page: Page):
+def test_large_deep_dom_page_open(page: Page,screenshot_dir, debug_print):
     user = User(page)
 
     # --- Шаг 1: Переход на главную страницу ---
@@ -25,7 +25,7 @@ def test_large_deep_dom_page_open(page: Page):
     # --- Шаг 2: Переход на страницу Large & Deep DOM через меню ---
     with allure.step("2. Переход на страницу Large & Deep DOM через меню"):
         user.click_element(MainPageElms.LINK_LARGEDEEPDOM)
-        user.wait_sec(2)  # Даём время на загрузку сложной страницы
+        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
 
     # --- Шаг 3: Инициализация локаторов ---
     with allure.step("3. Локализация ключевых элементов страницы"):
@@ -104,14 +104,13 @@ def test_large_deep_dom_page_open(page: Page):
         )
 
     # --- Отладочные принты (только для локального запуска) ---
-    if not os.environ.get('CI'):
-        print("✅ Страница Large & Deep DOM успешно загружена")
-        print(f"📍 URL: {page.url}")
-        print(f"📄 Заголовок: {header_locator.inner_text()}")
-        print(f"📝 Описание: {desc_locator.inner_text()}")
-        print(f"🌳 Глубоко вложенный элемент: найден ('No siblings')")
-        print(f"👥 Sibling-элемент: найден ('1.1')")
-        print(f"📊 Большая таблица: видна")
-        print(f"⚙️ Вспомогательные элементы: все найдены")
-        print(f"📸 Скриншот: {screenshot_path}")
-        print("✅ Все проверки пройдены")
+    debug_print("✅ Страница Large & Deep DOM успешно загружена")
+    debug_print(f"📍 URL: {page.url}")
+    debug_print(f"📄 Заголовок: {header_locator.inner_text()}")
+    debug_print(f"📝 Описание: {desc_locator.inner_text()}")
+    debug_print(f"🌳 Глубоко вложенный элемент: найден ('No siblings')")
+    debug_print(f"👥 Sibling-элемент: найден ('1.1')")
+    debug_print(f"📊 Большая таблица: видна")
+    debug_print(f"⚙️ Вспомогательные элементы: все найдены")
+    debug_print(f"📸 Скриншот: {screenshot_path}")
+    debug_print("✅ Все проверки пройдены")

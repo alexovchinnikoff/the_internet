@@ -1,6 +1,6 @@
 # tests/ui/test_redirect_link_page_open.py
+
 import allure
-import os
 from playwright.sync_api import Page
 from base.user_client import User
 from pages.main_page import MainPage, MainPageElms
@@ -15,7 +15,7 @@ from pages.read_only_inputs_page import ReadOnlyInputsPageElms
     "корректность URL, видимость заголовка, описания и ключевых элементов формы."
 )
 @allure.severity(allure.severity_level.CRITICAL)
-def test_read_only_inputs_page_open(page: Page):
+def test_read_only_inputs_page_open(page: Page,screenshot_dir, debug_print):
     user = User(page)
 
     # --- Шаг 1: Переход на главную страницу ---
@@ -27,7 +27,7 @@ def test_read_only_inputs_page_open(page: Page):
     with allure.step("2. Переход на страницу Read-only Inputs через меню"):
         # ИСПРАВЛЕНО: Используем корректный локатор ссылки
         user.click_element(MainPageElms.LINK_READONIN)
-        user.wait_sec(1)
+        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
 
     # --- Шаг 3: Инициализация локаторов ---
     with allure.step("3. Локализация ключевых элементов страницы"):
@@ -109,8 +109,7 @@ def test_read_only_inputs_page_open(page: Page):
         )
 
     # --- Отладочные принты (только для локального запуска) ---
-    if not os.environ.get('CI'):
-        print("✅ Страница Read-only Inputs успешно загружена")
+    debug_print("✅ Страница Read-only Inputs успешно загружена")
         print(f"📍 URL: {page.url}")
         print(f"📄 Заголовок: {header_locator.inner_text()}")
         print(f"📝 Textfield: '{initial_textfield_value}' (редактируемый)")

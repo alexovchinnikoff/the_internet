@@ -1,4 +1,5 @@
 # pages/modern_file_download_page.py
+
 class ModernFileDownloadPageElms:
     # --- Заголовок страницы ---
     HEADER = "//h3[contains(text(), 'Modern File Download')]"
@@ -25,3 +26,7 @@ class ModernFileDownloadPageElms:
     UTF8_FILE_LINK = "//a[contains(@href, '/download_modern/file/utf8')]"
     SPACES_FILE_LINK = "//a[contains(@href, '/download_modern/file/spaces')]"
     NO_NAME_FILE_LINK = "//a[contains(@href, '/download_modern/file/no_name')]"
+
+
+class ModernFileDownloadPage:
+    url = "https://the-internet.herokuapp.com/download_modern"

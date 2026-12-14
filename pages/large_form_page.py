@@ -1,4 +1,5 @@
 # pages/large_form_page.py
+
 class LargeFormPageElms:
     # --- Заголовок страницы ---
     HEADER = "//h3[contains(text(), 'Large Form')]"
@@ -67,3 +68,7 @@ class LargeFormPageElms:
 
     # --- Скрытые поля ---
     FORM_ID_INPUT = "//input[@name='form_id']"
+
+
+class LargeFormPage:
+    url = "https://the-internet.herokuapp.com/large_form"

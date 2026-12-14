@@ -23,3 +23,7 @@ class MultiSelectDropdownPageElms:
 
     # --- Шаблон для поиска опции по тексту ---
     OPTION_BY_TEXT = "//option[text()='{}']"
+
+
+class StaleElmPage:
+    url = "https://the-internet.herokuapp.com/multiple_dropdown"

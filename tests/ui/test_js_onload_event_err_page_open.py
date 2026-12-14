@@ -1,6 +1,6 @@
 # tests/ui/test_js_onload_event_err_page_open.py
+
 import allure
-import os
 from playwright.sync_api import Page
 from base.user_client import User
 from pages.main_page import MainPage, MainPageElms
@@ -15,7 +15,7 @@ from pages.js_onload_event_err_page import JsOnloadEventErrPageElms, JsOnloadEve
     "и факт возникновения ожидаемой JS‑ошибки в консоли браузера."
 )
 @allure.severity(allure.severity_level.CRITICAL)
-def test_js_onload_event_err_page_open(page: Page):
+def test_js_onload_event_err_page_open(page: Page,screenshot_dir, debug_print):
     user = User(page)
 
     # --- Шаг 1: Переход на главную страницу ---
@@ -26,7 +26,7 @@ def test_js_onload_event_err_page_open(page: Page):
     # --- Шаг 2: Переход на страницу JS onload error через меню ---
     with allure.step("2. Переход на страницу JS onload error через меню"):
         user.click_element(MainPageElms.LINK_JSONLOADEVENTERR)
-        user.wait_sec(2)
+        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
 
     # --- Шаг 3: Инициализация локаторов ---
     with allure.step("3. Локализация ключевых элементов страницы"):
@@ -120,12 +120,11 @@ def test_js_onload_event_err_page_open(page: Page):
         )
 
     # --- Отладочные принты (только для локального запуска) ---
-    if not os.environ.get('CI'):
-        print("✅ Страница с JS‑ошибкой успешно загружена и проверена")
-        print(f"📍 URL: {page.url}")
-        print(f"📝 Описание в DOM: {content_text}")
-        print(f"🐛 Статус проверки: {error_report}")
-        print(f"⚠️ Всего ошибок в консоли найдено: {len(errors)}")
-        print(f"👀 Вспомогательные элементы: все видны")
-        print(f"📸 Скриншот: {screenshot_path}")
-        print("✅ Все проверки пройдены")
+    debug_print("✅ Страница с JS‑ошибкой успешно загружена и проверена")
+    debug_print(f"📍 URL: {page.url}")
+    debug_print(f"📝 Описание в DOM: {content_text}")
+    debug_print(f"🐛 Статус проверки: {error_report}")
+    debug_print(f"⚠️ Всего ошибок в консоли найдено: {len(errors)}")
+    debug_print(f"👀 Вспомогательные элементы: все видны")
+    debug_print(f"📸 Скриншот: {screenshot_path}")
+    debug_print("✅ Все проверки пройдены")

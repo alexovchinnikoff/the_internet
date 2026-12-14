@@ -1,4 +1,5 @@
 # tests/ui/test_stale_elm_page_open.py
+
 import allure
 from playwright.sync_api import Page
 from base.user_client import User
@@ -14,7 +15,7 @@ from pages.stale_elm_page import StaleElmPageElms
     "корректность URL и наличие ключевых элементов."
 )
 @allure.severity(allure.severity_level.CRITICAL)
-def test_stale_elm_page_open(page: Page):
+def test_stale_elm_page_open(page: Page,screenshot_dir, debug_print):
     """
     Базовый сценарий:
     - Переход с главной страницы.
@@ -31,7 +32,7 @@ def test_stale_elm_page_open(page: Page):
     # --- Шаг 2: Переход на страницу Stale Element ---
     with allure.step("2. Переход на страницу Stale Element через меню"):
         user.click_element(MainPageElms.LINK_STALEELM)
-        user.wait_sec(1)
+        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
 
     # --- Шаг 3: Инициализация локаторов ---
     with allure.step("3. Локализация ключевых элементов страницы"):
@@ -89,3 +90,5 @@ def test_stale_elm_page_open(page: Page):
             name="Итог проверки",
             attachment_type=allure.attachment_type.TEXT
         )
+    # --- Отладочные принты (только для локального запуска) ---
+    debug_print

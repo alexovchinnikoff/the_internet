@@ -79,5 +79,6 @@ class MainPageElms:
     LINK_WEBSOC = "//a[contains(text(), 'WebSocket')]"
     LINK_WYSIWYG = "//a[contains(text(), 'WYSIWYG Editor')]"
 
+
 class MainPage:
     url = "https://the-internet.herokuapp.com"

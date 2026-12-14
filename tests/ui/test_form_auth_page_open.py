@@ -1,6 +1,6 @@
 # tests/ui/test_form_auth_page_open.py
+
 import allure
-import os
 from playwright.sync_api import Page
 from base.user_client import User
 from pages.main_page import MainPage, MainPageElms
@@ -14,7 +14,7 @@ from pages.form_auth_page import FormAuthPageElms, FormAuthPage
     "видимость заголовка, описания, формы и её ключевых элементов."
 )
 @allure.severity(allure.severity_level.CRITICAL)
-def test_form_auth_page_open(page: Page):
+def test_form_auth_page_open(page: Page,screenshot_dir, debug_print):
     user = User(page)
 
     # --- Шаг 1: Переход на главную страницу ---
@@ -25,7 +25,7 @@ def test_form_auth_page_open(page: Page):
     # --- Шаг 2: Переход на страницу авторизации через меню ---
     with allure.step("2. Переход на страницу авторизации через меню"):
         user.click_element(MainPageElms.LINK_FORMAUTH)
-        user.wait_sec(2)
+        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
 
     # --- Шаг 3: Инициализация локаторов элементов страницы ---
     with allure.step("3. Локализация элементов страницы"):
@@ -101,13 +101,12 @@ def test_form_auth_page_open(page: Page):
         )
 
     # --- Отладочные принты (только для локального запуска) ---
-    if not os.environ.get('CI'):
-        print("✅ Страница авторизации успешно загружена и проверена")
-        print(f"📍 URL: {page.url}")
-        print(f"📄 Заголовок: {header_text}")
-        print(f"📝 Описание: {description_text}")
-        print(f"📁 Форма авторизации: видна")
-        print(f"🔧 Поля ввода: видны")
-        print(f"🔗 Кнопка 'Login': видна")
-        print(f"📢 Контейнер сообщений: виден")
-        print(f"📸 Скриншот: {screenshot_path}")
+    debug_print("✅ Страница авторизации успешно загружена и проверена")
+    debug_print(f"📍 URL: {page.url}")
+    debug_print(f"📄 Заголовок: {header_text}")
+    debug_print(f"📝 Описание: {description_text}")
+    debug_print(f"📁 Форма авторизации: видна")
+    debug_print(f"🔧 Поля ввода: видны")
+    debug_print(f"🔗 Кнопка 'Login': видна")
+    debug_print(f"📢 Контейнер сообщений: виден")
+    debug_print(f"📸 Скриншот: {screenshot_path}")

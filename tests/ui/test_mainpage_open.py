@@ -1,5 +1,5 @@
 # tests/ui/test_main_page_open.py
-import pytest
+
 import allure
 from playwright.sync_api import Page
 from base.user_client import User

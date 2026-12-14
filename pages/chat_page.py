@@ -1,4 +1,5 @@
 # pages/chat_page.py
+
 class ChatPageElms:
     # Заголовок и описание
     HEADER = "//h3[contains(text(), 'Chat')]"

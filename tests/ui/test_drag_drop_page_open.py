@@ -1,5 +1,5 @@
 # tests/ui/test_drag_drop_page_open.py
-import os
+
 import allure
 from playwright.sync_api import Page
 from base.user_client import User
@@ -19,7 +19,7 @@ from pages.drag_drop_page import DragNDropPageElms
     "Примечание: проверка функционала перетаскивания (drag & drop) вынесена в отдельные тесты."
 )
 @allure.severity(allure.severity_level.CRITICAL)
-def test_drag_drop_page_open(page: Page):
+def test_drag_drop_page_open(page: Page,screenshot_dir, debug_print):
     """
     Проверяет открытие страницы Drag and Drop:
     - навигацию с главной страницы;
@@ -39,7 +39,7 @@ def test_drag_drop_page_open(page: Page):
     # --- Шаг 2: Переход на страницу Drag and Drop ---
     with allure.step("Клик по ссылке для перехода на страницу Drag and Drop"):
         user.click_element(MainPageElms.LINK_DRAGNDROP)
-        page.wait_for_load_state("networkidle")
+        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
 
     # --- Шаг 3: Инициализация локаторов элементов страницы ---
     with allure.step("Локализация ключевых элементов страницы Drag and Drop"):
@@ -103,12 +103,11 @@ def test_drag_drop_page_open(page: Page):
         )
 
     # --- Отладочные принты (только для локального запуска) ---
-    if not os.environ.get('CI'):
-        print(f"\n✅ Страница Drag and Drop успешно загружена")
-        print(f"📍 URL: {page.url}")
-        print(f"📄 Заголовок: {header_locator.inner_text()}")
-        print(f"🔽 Контейнер‑цель A (слева): {'ВИДЕН' if left_target_locator.is_visible() else 'НЕ ВИДЕН'}")
-        print(f"🔽 Контейнер‑цель B (справа): {'ВИДЕН' if right_target_locator.is_visible() else 'НЕ ВИДЕН'}")
-        print(f"⚙️ Количество контейнеров: {containers_count}")
-        print(f"📸 Скриншот сохранён: {screenshot_path}")
-        print("✅ Все базовые проверки пройдены")
+    debug_print(f"\n✅ Страница Drag and Drop успешно загружена")
+    debug_print(f"📍 URL: {page.url}")
+    debug_print(f"📄 Заголовок: {header_locator.inner_text()}")
+    debug_print(f"🔽 Контейнер‑цель A (слева): {'ВИДЕН' if left_target_locator.is_visible() else 'НЕ ВИДЕН'}")
+    debug_print(f"🔽 Контейнер‑цель B (справа): {'ВИДЕН' if right_target_locator.is_visible() else 'НЕ ВИДЕН'}")
+    debug_print(f"⚙️ Количество контейнеров: {containers_count}")
+    debug_print(f"📸 Скриншот сохранён: {screenshot_path}")
+    debug_print("✅ Все базовые проверки пройдены")

@@ -1,10 +1,11 @@
 # tests/ui/test_vis_diff_page_open.py
-import os
+
 import allure
 from playwright.sync_api import Page
 from base.user_client import User
 from pages.main_page import MainPage, MainPageElms
-from pages.vis_diff_page import VisDiffPageElms
+from pages.vis_diff_page import VisDiffPage, VisDiffPageElms
+
 
 @allure.feature("Visual Differences — Полный тест")
 @allure.story("Полная проверка открытия страницы Visual Differences")
@@ -18,7 +19,7 @@ from pages.vis_diff_page import VisDiffPageElms
     "5. Фиксацию результатов и скриншот."
 )
 @allure.severity(allure.severity_level.CRITICAL)
-def test_vis_diff_page_open(page: Page):
+def test_vis_diff_page_open(page: Page,screenshot_dir, debug_print):
     user = User(page)
 
     # Шаг 1: Переход на главную страницу
@@ -29,7 +30,7 @@ def test_vis_diff_page_open(page: Page):
     # Шаг 2: Переход на страницу Visual Differences
     with allure.step("Переход на страницу Visual Differences"):
         user.click_element(MainPageElms.LINK_VISDIFF)
-        page.wait_for_load_state("networkidle")
+        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
 
     # Шаг 3: Инициализация локаторов
     with allure.step("Локализация элементов страницы"):
@@ -64,16 +65,16 @@ def test_vis_diff_page_open(page: Page):
     # Шаг 6: Проверка базового состояния
     with allure.step("Проверка базового состояния (отсутствие активных изменений)"):
         active_changes_text = active_changes_locator.text_content()
-        is_no_changes = (
-            "none" in active_changes_text.lower() or
-            "no active" in active_changes_text.lower() or
-            "no changes" in active_changes_text.lower()
-        )
+        is_no_changes = "none" in active_changes_text.lower()
+
         assert is_no_changes, f"Ожидалось отсутствие активных изменений, но получено: {active_changes_text}"
 
     # Шаг 7: Создание скриншота
     with allure.step("Создание скриншота страницы"):
-        screenshot_path = "./screenshots/vis_diff_page_full.png"
+        screenshot_dir = "./screenshots"
+        os.makedirs(screenshot_dir, exist_ok=True)
+        screenshot_path = "./screenshots/vis_diff_page_open.png"
+
         page.screenshot(path=screenshot_path)
         allure.attach.file(
             screenshot_path,
@@ -93,14 +94,11 @@ def test_vis_diff_page_open(page: Page):
             name="Полный результат теста",
             attachment_type=allure.attachment_type.TEXT
         )
-    # В CI/CD эти сообщения подавляются.
-    if not os.environ.get('CI'):
     # --- Отладочные принты (только для локального запуска) ---
-    # Примечание: print оставлен для локального запуска, чтобы видеть логи в терминале
-        print(f"\n✅ Страница Visual Differences успешно загружена")
-        print(f"📍 URL: {page.url}")
-        print(f"📄 Заголовок страницы: {header_locator.inner_text()}")
-        print(f"📝 Описание страницы: {description_locator.inner_text()}")
-        print(f"🔄 Статус активных изменений: {active_changes_text}")
-        print("⏳ Все проверки завершены успешно")
-        print(f"📸 Скриншот сохранён как: {screenshot_path}")
+    debug_print(f"\n✅ Страница Visual Differences успешно загружена")
+    debug_print(f"📍 URL: {page.url}")
+    debug_print(f"📄 Заголовок страницы: {header_locator.inner_text()}")
+    debug_print(f"📝 Описание страницы: {description_locator.inner_text()}")
+    debug_print(f"🔄 Статус активных изменений: {active_changes_text}")
+    debug_print("⏳ Все проверки завершены успешно")
+    debug_print(f"📸 Скриншот сохранён как: {screenshot_path}")

@@ -1,4 +1,5 @@
 # pages/nested_frames_page.py
+
 class NestedFramesPageElms:
     # --- Элементы frameset-контейнера ---
     FRAMESET = "//frameset"
@@ -17,3 +18,7 @@ class NestedFramesPageElms:
 
     # --- Вспомогательные элементы (вне фреймов) ---
     NOFRAMES_CONTENT = "//noframes"
+
+
+class NestedFramesPage:
+    url = "https://the-internet.herokuapp.com/nested_frames"

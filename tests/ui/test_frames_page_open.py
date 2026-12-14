@@ -1,7 +1,6 @@
 # tests/ui/test_frames_page_open.py
-# tests/ui/test_frames_page_open.py
+
 import allure
-import os
 from playwright.sync_api import Page
 from base.user_client import User
 from pages.main_page import MainPage, MainPageElms
@@ -15,7 +14,7 @@ from pages.frames_page import FramesPageElms, FramesPage
     "видимость заголовка, контейнера контента и ключевых ссылок."
 )
 @allure.severity(allure.severity_level.CRITICAL)
-def test_frames_page_open(page: Page):
+def test_frames_page_open(page: Page,screenshot_dir, debug_print):
     user = User(page)
 
     # --- Шаг 1: Переход на главную страницу ---
@@ -26,7 +25,7 @@ def test_frames_page_open(page: Page):
     # --- Шаг 2: Переход на страницу Frames через меню ---
     with allure.step("2. Переход на страницу Frames через меню"):
         user.click_element(MainPageElms.LINK_FRAMES)
-        user.wait_sec(2)
+        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
 
     # --- Шаг 3: Инициализация локаторов элементов страницы ---
     with allure.step("3. Локализация элементов страницы"):
@@ -89,11 +88,10 @@ def test_frames_page_open(page: Page):
         )
 
     # --- Отладочные принты (только для локального запуска) ---
-    if not os.environ.get('CI'):
-        print("✅ Страница Frames успешно загружена и проверена")
-        print(f"📍 URL: {page.url}")
-        print(f"📄 Заголовок: {header_text}")
-        print(f"📁 Контейнер контента: виден")
-        print(f"🔗 Ссылка 'Nested Frames': видна")
-        print(f"🔗 Ссылка 'iFrame': видна")
-        print(f"📸 Скриншот: {screenshot_path}")
+    debug_print("✅ Страница Frames успешно загружена и проверена")
+    debug_print(f"📍 URL: {page.url}")
+    debug_print(f"📄 Заголовок: {header_text}")
+    debug_print(f"📁 Контейнер контента: виден")
+    debug_print(f"🔗 Ссылка 'Nested Frames': видна")
+    debug_print(f"🔗 Ссылка 'iFrame': видна")
+    debug_print(f"📸 Скриншот: {screenshot_path}")

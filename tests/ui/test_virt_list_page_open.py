@@ -1,10 +1,10 @@
 # tests/ui/test_virt_list_page_open.py
-import os
+
 import allure
 from playwright.sync_api import Page
 from base.user_client import User
 from pages.main_page import MainPage, MainPageElms
-from pages.virt_list_page import VirtListPageElms
+from pages.virt_list_page import VirtListPage, VirtListPageElms
 
 
 @allure.feature("Virtualized List")
@@ -19,7 +19,7 @@ from pages.virt_list_page import VirtListPageElms
     "5. Фиксацию результатов в отчёте Allure и скриншот."
 )
 @allure.severity(allure.severity_level.CRITICAL)
-def test_virt_list_page_open(page: Page):
+def test_virt_list_page_open(page: Page,screenshot_dir, debug_print):
     """
     Проверяет открытие страницы Virtualized List:
     - навигацию с главной страницы;
@@ -37,7 +37,7 @@ def test_virt_list_page_open(page: Page):
     # --- Шаг 2: Переход на страницу Virtualized List ---
     with allure.step("Клик по ссылке для перехода на страницу Virtualized List"):
         user.click_element(MainPageElms.LINK_VIRTLIST)
-        page.wait_for_load_state("networkidle")
+        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
 
     # --- Шаг 3: Инициализация локаторов элементов страницы ---
     with allure.step("Локализация ключевых элементов страницы Virtualized List"):
@@ -74,6 +74,9 @@ def test_virt_list_page_open(page: Page):
 
     # --- Шаг 6: Создание скриншота и прикрепление к отчёту ---
     with allure.step("Создание скриншота страницы"):
+        screenshot_dir = "./screenshots"
+        os.makedirs(screenshot_dir, exist_ok=True)
+
         screenshot_path = "./screenshots/virt_list_page_open.png"
         page.screenshot(path=screenshot_path)
         allure.attach.file(
@@ -95,13 +98,10 @@ def test_virt_list_page_open(page: Page):
         )
 
     # --- Отладочные принты (только для локального запуска) ---
-    # Примечание: print оставлен для локального запуска, чтобы видеть логи в терминале.
-    # В CI/CD эти сообщения подавляются.
-    if not os.environ.get('CI'):
-        print(f"\n✅ Страница Virtualized List успешно открыта")
-        print(f"📍 URL: {page.url}")
-        print(f"📄 Заголовок: {header_locator.inner_text()}")
-        print(f"📝 Описание: {description_locator.inner_text()}")
-        print(f"📊 Текущий диапазон строк: {rendered_range_locator.text_content()}")
-        print(f"📸 Скриншот: {screenshot_path}")
-        print("✅ Все базовые проверки пройдены")
+    debug_print(f"\n✅ Страница Virtualized List успешно открыта")
+    debug_print(f"📍 URL: {page.url}")
+    debug_print(f"📄 Заголовок: {header_locator.inner_text()}")
+    debug_print(f"📝 Описание: {description_locator.inner_text()}")
+    debug_print(f"📊 Текущий диапазон строк: {rendered_range_locator.text_content()}")
+    debug_print(f"📸 Скриншот: {screenshot_path}")
+    debug_print("✅ Все базовые проверки пройдены")

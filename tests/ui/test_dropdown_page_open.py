@@ -1,5 +1,5 @@
 # tests/ui/test_dropdown_page_open.py
-import os
+
 import allure
 from playwright.sync_api import Page
 from base.user_client import User
@@ -19,7 +19,7 @@ from pages.dropdown_page import DropDownPageElms, DropDownPage
     "6. Фиксация результатов и скриншот."
 )
 @allure.severity(allure.severity_level.CRITICAL)
-def test_dropdown_page_open(page: Page):
+def test_dropdown_page_open(page: Page,screenshot_dir, debug_print):
     user = User(page)
 
     # --- Шаг 1: Переход на главную страницу ---
@@ -30,7 +30,7 @@ def test_dropdown_page_open(page: Page):
     # --- Шаг 2: Переход на страницу Dropdown ---
     with allure.step("Клик по ссылке на Native Dropdown"):
         user.click_element(MainPageElms.LINK_DROPDOWN)
-        page.wait_for_load_state("networkidle")
+        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
 
     # --- Шаг 3: Инициализация локаторов элементов страницы ---
     with allure.step("Локализация ключевых элементов"):
@@ -105,14 +105,13 @@ def test_dropdown_page_open(page: Page):
             attachment_type=allure.attachment_type.TEXT
         )
 
-    # --- Отладочные принты ---
-    if not os.environ.get('CI'):
-        print(f"\n✅ Тест пройден!")
-        print(f"📍 URL: {page.url}")
-        print(f"📄 Заголовок: {header_locator.inner_text()}")
-        print(f"🔽 Селект: {'ВИДЕН' if dropdown_locator.is_visible() else 'НЕ ВИДЕН'}")
-        print(f"📝 Значение (value): '{current_value}'")
-        print(f"💬 Текст опции по умолчанию: '{default_option_text}'")
-        print(f"⚙️ Опций в списке: {options_count}")
-        print(f"📸 Скриншот: {screenshot_path}")
-        print("✅ Все проверки пройдены")
+    # --- Отладочные принты (только для локального запуска) ---
+    debug_print(f"\n✅ Тест пройден!")
+    debug_print(f"📍 URL: {page.url}")
+    debug_print(f"📄 Заголовок: {header_locator.inner_text()}")
+    debug_print(f"🔽 Селект: {'ВИДЕН' if dropdown_locator.is_visible() else 'НЕ ВИДЕН'}")
+    debug_print(f"📝 Значение (value): '{current_value}'")
+    debug_print(f"💬 Текст опции по умолчанию: '{default_option_text}'")
+    debug_print(f"⚙️ Опций в списке: {options_count}")
+    debug_print(f"📸 Скриншот: {screenshot_path}")
+    debug_print("✅ Все проверки пройдены")

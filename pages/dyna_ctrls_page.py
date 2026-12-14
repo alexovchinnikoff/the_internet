@@ -1,4 +1,5 @@
 # pages/dyna_ctrls_page.py
+
 class DynaCtrlsPageElms:
     # --- Заголовок и описание страницы ---
     HEADER = "//h4[contains(text(), 'Dynamic Controls')]"
@@ -43,7 +44,7 @@ class DynaCtrlsPageElms:
     HOME_LINK = "//a[contains(@class, 'home-link')]"
     FLASH_MESSAGES = "//div[@id='flash-messages']"
     MAIN_CONTENT = "//div[@id='content' and @role='main']"
-    PAGE_FOOTER = "//div[@id='page-footer']"
+    FOOTER = "//div[@id='page-footer']"
 
 
 class DynaCtrlsPage:

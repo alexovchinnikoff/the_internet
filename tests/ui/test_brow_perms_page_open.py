@@ -1,5 +1,5 @@
 # tests/ui/test_brow_perms_page_open.py
-import os
+
 import allure
 from playwright.sync_api import Page
 from base.user_client import User
@@ -21,7 +21,7 @@ from pages.brow_perms_page import BrowPermsPageElms
     "Примечание: проверка интерактивного поведения вынесена в отдельные тесты."
 )
 @allure.severity(allure.severity_level.CRITICAL)
-def test_brow_perms_page_open(page: Page):
+def test_brow_perms_page_open(page: Page,screenshot_dir, debug_print):
     """
     Проверяет открытие страницы Browser Permissions.
     """
@@ -35,7 +35,7 @@ def test_brow_perms_page_open(page: Page):
     # --- Шаг 2: Переход на страницу Browser Permissions ---
     with allure.step("Клик по ссылке для перехода на страницу Browser Permissions"):
         user.click_element(MainPageElms.LINK_BROWPERMS)
-        page.wait_for_load_state("networkidle")
+        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
 
     # --- Шаг 3: Инициализация локаторов элементов страницы ---
     with allure.step("Локализация ключевых элементов страницы"):
@@ -179,17 +179,16 @@ def test_brow_perms_page_open(page: Page):
         )
 
     # --- Отладочные принты (только для локального запуска) ---
-    if not os.environ.get('CI'):
-        print(f"\n✅ Страница Browser Permissions успешно загружена")
-        print(f"📍 URL: {page.url}")
-        print(f"📄 Заголовок: {header_locator.inner_text()}")
-        print(f"📝 Описание: {description_locator.inner_text()[:100]}...")
-        print(f"📊 Таблица: {rows_count} строк, заголовки: {actual_headers}")
-        print(f"🔘 Кнопки: Уведомления={btn_notif_locator.is_visible()}, "
+    debug_print(f"\n✅ Страница Browser Permissions успешно загружена")
+    debug_print(f"📍 URL: {page.url}")
+    debug_print(f"📄 Заголовок: {header_locator.inner_text()}")
+    debug_print(f"📝 Описание: {description_locator.inner_text()[:100]}...")
+    debug_print(f"📊 Таблица: {rows_count} строк, заголовки: {actual_headers}")
+    debug_print(f"🔘 Кнопки: Уведомления={btn_notif_locator.is_visible()}, "
               f"Копирование={btn_copy_locator.is_visible()}, Вставка={btn_paste_locator.is_visible()}, "
               f"Камера ON={btn_camera_on_locator.is_visible()}, Камера OFF={btn_camera_off_locator.is_visible()}")
-        print(f"📂 Секции: Уведомления={section_notif_header.is_visible()}, "
+    debug_print(f"📂 Секции: Уведомления={section_notif_header.is_visible()}, "
               f"Буфер={section_clipboard_header.is_visible()}, Камера={section_camera_header.is_visible()}")
-        print(f"📋 Состояния разрешений: {permission_states}")
-        print(f"📸 Скриншот сохранён: {screenshot_path}")
-        print("✅ Все базовые проверки пройдены")
+    debug_print(f"📋 Состояния разрешений: {permission_states}")
+    debug_print(f"📸 Скриншот сохранён: {screenshot_path}")
+    debug_print("✅ Все базовые проверки пройдены")

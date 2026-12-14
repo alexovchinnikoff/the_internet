@@ -1,4 +1,5 @@
 # pages/disapp_elms_page.py
+
 class DisAppElmsPageElms:
     # Заголовок страницы
     HEADER = "//h3[contains(text(), 'Disappearing Elements')]"
@@ -18,4 +19,8 @@ class DisAppElmsPageElms:
 
     # Вспомогательные элементы (если нужны для стабильности)
     SKIP_LINK = "//a[@class='skip-link']"
-    PAGE_FOOTER = "//div[@id='page-footer']"
+    FOOTER = "//div[@id='page-footer']"
+
+
+class DisAppElmsPage:
+    url = "https://the-internet.herokuapp.com/disappearing_elements"

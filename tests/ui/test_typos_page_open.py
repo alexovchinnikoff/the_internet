@@ -1,10 +1,10 @@
 # tests/ui/test_typos_page_open.py
-import os
+
 import allure
 from playwright.sync_api import Page
 from base.user_client import User
 from pages.main_page import MainPage, MainPageElms
-from pages.typos_page import TyposPageElms
+from pages.typos_page import TyposPage, TyposPageElms
 
 
 @allure.feature("Typos Page")
@@ -20,7 +20,7 @@ from pages.typos_page import TyposPageElms
     "Примечание: проверка случайного появления опечаток вынесена в отдельный тест."
 )
 @allure.severity(allure.severity_level.CRITICAL)
-def test_typos_page_open(page: Page):
+def test_typos_page_open(page: Page,screenshot_dir, debug_print):
     """
     Проверяет открытие страницы Typos:
     - навигацию с главной страницы;
@@ -39,7 +39,7 @@ def test_typos_page_open(page: Page):
     # --- Шаг 2: Переход на страницу Typos ---
     with allure.step("Клик по ссылке для перехода на страницу Typos"):
         user.click_element(MainPageElms.LINK_TYPOS)
-        page.wait_for_load_state("networkidle")
+        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
 
     # --- Шаг 3: Инициализация локаторов элементов страницы ---
     with allure.step("Локализация ключевых элементов страницы Typos"):
@@ -49,7 +49,7 @@ def test_typos_page_open(page: Page):
         description_locator = page.locator(elms.DESCRIPTION)
         skip_link_locator = page.locator(elms.SKIP_LINK)
         home_link_locator = page.locator(elms.HOME_LINK)
-        footer_locator = page.locator(elms.PAGE_FOOTER)
+        footer_locator = page.locator(elms.FOOTER)
 
     # --- Шаг 4: Валидация URL и базовых элементов ---
     with allure.step("Проверка корректности URL и видимости базовых элементов"):
@@ -76,6 +76,9 @@ def test_typos_page_open(page: Page):
 
     # --- Шаг 6: Создание скриншота и прикрепление к отчёту ---
     with allure.step("Создание скриншота страницы"):
+        screenshot_dir = "./screenshots"
+        os.makedirs(screenshot_dir, exist_ok=True)
+
         screenshot_path = "./screenshots/typos_page_open.png"
         page.screenshot(path=screenshot_path)
         allure.attach.file(
@@ -96,15 +99,12 @@ def test_typos_page_open(page: Page):
         )
 
     # --- Отладочные принты (только для локального запуска) ---
-    # Примечание: print оставлен для локального запуска, чтобы видеть логи в терминале.
-    # В CI/CD эти сообщения подавляются.
-    if not os.environ.get('CI'):
-        print(f"\n✅ Страница Typos успешно загружена")
-        print(f"📍 URL: {page.url}")
-        print(f"📄 Заголовок: {header_locator.inner_text()}")
-        print(f"📝 Описание: {description_locator.inner_text()}")
-        print(f"🔗 Skip-link: {'найден' if skip_link_locator.is_visible() else 'не найден'}")
-        print(f"🏠 Home-link: {'найден' if home_link_locator.is_visible() else 'не найден'}")
-        print(f"⛶ Футер: {'найден' if footer_locator.is_visible() else 'не найден'}")
-        print(f"📸 Скриншот: {screenshot_path}")
-        print("✅ Все базовые проверки пройдены")
+    debug_print(f"\n✅ Страница Typos успешно загружена")
+    debug_print(f"📍 URL: {page.url}")
+    debug_print(f"📄 Заголовок: {header_locator.inner_text()}")
+    debug_print(f"📝 Описание: {description_locator.inner_text()}")
+    debug_print(f"🔗 Skip-link: {'найден' if skip_link_locator.is_visible() else 'не найден'}")
+    debug_print(f"🏠 Home-link: {'найден' if home_link_locator.is_visible() else 'не найден'}")
+    debug_print(f"⛶ Футер: {'найден' if footer_locator.is_visible() else 'не найден'}")
+    debug_print(f"📸 Скриншот: {screenshot_path}")
+    debug_print("✅ Все базовые проверки пройдены")

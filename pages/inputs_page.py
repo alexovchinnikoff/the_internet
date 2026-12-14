@@ -1,4 +1,5 @@
 # pages/inputs_page.py
+
 class InputsPageElms:
     # --- Заголовок страницы ---
     HEADER = "//h3[contains(text(), 'Inputs')]"
@@ -14,7 +15,7 @@ class InputsPageElms:
     # --- Вспомогательные элементы страницы ---
     SKIP_LINK = "//a[@class='skip-link']"
     HOME_LINK = "//a[@class='home-link']"
-    PAGE_FOOTER = "//div[@id='page-footer']"
+    FOOTER = "//div[@id='page-footer']"
 
 
 class InputsPage:

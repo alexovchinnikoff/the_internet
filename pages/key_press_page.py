@@ -1,4 +1,5 @@
 # pages/key_press_page.py
+
 class KeyPressPageElms:
     # --- Заголовок страницы ---
     HEADER = "//h3[contains(text(), 'Key Presses')]"
@@ -14,7 +15,7 @@ class KeyPressPageElms:
     # --- Вспомогательные элементы страницы ---
     SKIP_LINK = "//a[@class='skip-link']"
     HOME_LINK = "//a[@class='home-link']"
-    PAGE_FOOTER = "//div[@id='page-footer']"
+    FOOTER = "//div[@id='page-footer']"
 
 
 class KeyPressPage:

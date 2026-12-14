@@ -1,5 +1,5 @@
 # tests/ui/test_basic_auth_page_open.py
-import os
+
 import pytest
 import allure
 from playwright.sync_api import Page
@@ -27,7 +27,7 @@ from pages.basic_auth_page import BasicAuthPage, BasicAuthPageElms
 )
 @allure.severity(allure.severity_level.CRITICAL)
 
-def test_basic_auth_page_open(page: Page):
+def test_basic_auth_page_open(page: Page,screenshot_dir, debug_print):
     """
     Проверяет открытие страницы Basic Auth:
     - навигацию с главной страницы;
@@ -105,10 +105,9 @@ def test_basic_auth_page_open(page: Page):
         )
 
     # --- Отладочные принты (только для локального запуска) ---
-    if not os.environ.get('CI'):
-        print(f"\n✅ Страница Basic Auth успешно загружена")
-        print(f"📍 URL: {page.url}")
-        print(f"📄 Заголовок: {header_locator.inner_text()}")
-        print(f"📝 Описание: {description_locator.inner_text()[:100]}...")
-        print(f"📸 Скриншот сохранён: {screenshot_path}")
-        print("✅ Все базовые проверки пройдены")
+    debug_print(f"\n✅ Страница Basic Auth успешно загружена")
+    debug_print(f"📍 URL: {page.url}")
+    debug_print(f"📄 Заголовок: {header_locator.inner_text()}")
+    debug_print(f"📝 Описание: {description_locator.inner_text()[:100]}...")
+    debug_print(f"📸 Скриншот сохранён: {screenshot_path}")
+    debug_print("✅ Все базовые проверки пройдены")

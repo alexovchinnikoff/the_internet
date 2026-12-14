@@ -1,7 +1,6 @@
 # tests/ui/test_js_alerts_page_open.py
-# tests/ui/test_js_alerts_page_open.py
+
 import allure
-import os
 from playwright.sync_api import Page, Dialog
 from base.user_client import User
 from pages.main_page import MainPage, MainPageElms
@@ -15,7 +14,7 @@ from pages.js_alerts_page import JsAlertsPageElms, JsAlertsPage
     "видимость ключевых элементов и базовую работу с JS‑диалогами (Alert, Confirm, Prompt)."
 )
 @allure.severity(allure.severity_level.CRITICAL)
-def test_js_alerts_page_open(page: Page):
+def test_js_alerts_page_open(page: Page,screenshot_dir, debug_print):
     user = User(page)
 
     # --- Шаг 1: Переход на главную страницу ---
@@ -26,7 +25,7 @@ def test_js_alerts_page_open(page: Page):
     # --- Шаг 2: Переход на страницу JavaScript Alerts через меню ---
     with allure.step("2. Переход на страницу JavaScript Alerts через меню"):
         user.click_element(MainPageElms.LINK_JSALERTS)
-        user.wait_sec(2)
+        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
 
     # --- Шаг 3: Инициализация локаторов ---
     with allure.step("3. Локализация ключевых элементов страницы"):
@@ -135,14 +134,13 @@ def test_js_alerts_page_open(page: Page):
         )
 
     # --- Отладочные принты (только для локального запуска) ---
-    if not os.environ.get('CI'):
-        print("✅ Страница JavaScript Alerts успешно загружена и проверена")
-        print(f"📍 URL: {page.url}")
-        print(f"📄 Заголовок: {header_text}")
-        print(f"📝 Результат Alert: {alert_result}")
-        print(f"📝 Результат Confirm (Cancel): {confirm_cancel_result}")
-        print(f"📝 Результат Confirm (OK): {confirm_ok_result}")
-        print(f"📝 Результат Prompt: {prompt_result}")
-        print(f"👀 Вспомогательные элементы: все видны")
-        print(f"📸 Скриншот: {screenshot_path}")
-        print("✅ Все сценарии пройдены")
+    debug_print("✅ Страница JavaScript Alerts успешно загружена и проверена")
+    debug_print(f"📍 URL: {page.url}")
+    debug_print(f"📄 Заголовок: {header_text}")
+    debug_print(f"📝 Результат Alert: {alert_result}")
+    debug_print(f"📝 Результат Confirm (Cancel): {confirm_cancel_result}")
+    debug_print(f"📝 Результат Confirm (OK): {confirm_ok_result}")
+    debug_print(f"📝 Результат Prompt: {prompt_result}")
+    debug_print(f"👀 Вспомогательные элементы: все видны")
+    debug_print(f"📸 Скриншот: {screenshot_path}")
+    debug_print("✅ Все сценарии пройдены")

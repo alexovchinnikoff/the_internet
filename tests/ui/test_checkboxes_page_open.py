@@ -1,5 +1,5 @@
 # tests/ui/test_checkboxes_page_open.py
-import os
+
 import allure
 from playwright.sync_api import Page
 from base.user_client import User
@@ -19,7 +19,7 @@ from pages.checkboxes_page import CheckBoxesPage, CheckBoxesPageElms
     "Примечание: проверка интерактивного поведения (установка/снятие галочек) вынесена в отдельные тесты."
 )
 @allure.severity(allure.severity_level.CRITICAL)
-def test_checkboxes_page_open(page: Page):
+def test_checkboxes_page_open(page: Page,screenshot_dir, debug_print):
     """
     Проверяет открытие страницы Checkboxes:
     - навигацию с главной страницы;
@@ -39,7 +39,7 @@ def test_checkboxes_page_open(page: Page):
     # --- Шаг 2: Переход на страницу Checkboxes ---
     with allure.step("Клик по ссылке для перехода на страницу Checkboxes"):
         user.click_element(MainPageElms.LINK_CHECKBOXES)
-        page.wait_for_load_state("networkidle")
+        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
 
     # --- Шаг 3: Инициализация локаторов элементов страницы ---
     with allure.step("Локализация ключевых элементов страницы"):
@@ -108,12 +108,11 @@ def test_checkboxes_page_open(page: Page):
         )
 
     # --- Отладочные принты (только для локального запуска) ---
-    if not os.environ.get('CI'):
-        print(f"\n✅ Страница Checkboxes успешно загружена")
-        print(f"📍 URL: {page.url}")
-        print(f"📄 Заголовок: {header_locator.inner_text()}")
-        print(f"🔘 Количество чекбоксов: {checkboxes_count}")
-        print(f"🔘 Верхний чекбокс: {'НАЙДЕН' if upper_checkbox_locator.count() == 1 else 'НЕ НАЙДЕН'}")
-        print(f"🔘 Нижний чекбокс: {'НАЙДЕН' if lower_checkbox_locator.count() == 1 else 'НЕ НАЙДЕН'}")
-        print(f"📸 Скриншот сохранён: {screenshot_path}")
-        print("✅ Все базовые проверки пройдены")
+    debug_print(f"\n✅ Страница Checkboxes успешно загружена")
+    debug_print(f"📍 URL: {page.url}")
+    debug_print(f"📄 Заголовок: {header_locator.inner_text()}")
+    debug_print(f"🔘 Количество чекбоксов: {checkboxes_count}")
+    debug_print(f"🔘 Верхний чекбокс: {'НАЙДЕН' if upper_checkbox_locator.count() == 1 else 'НЕ НАЙДЕН'}")
+    debug_print(f"🔘 Нижний чекбокс: {'НАЙДЕН' if lower_checkbox_locator.count() == 1 else 'НЕ НАЙДЕН'}")
+    debug_print(f"📸 Скриншот сохранён: {screenshot_path}")
+    debug_print("✅ Все базовые проверки пройдены")

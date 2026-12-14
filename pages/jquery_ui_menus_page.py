@@ -1,4 +1,5 @@
 # pages/jquery_ui_menus_page.py
+
 class JqueryUiMenusPageElms:
     # --- Заголовок страницы ---
     # ИСПРАВЛЕНО: Текст в HTML: "JQueryUI - Menu", а не "JQuery UI Menus"
@@ -26,7 +27,7 @@ class JqueryUiMenusPageElms:
     # --- Вспомогательные элементы страницы ---
     SKIP_LINK = "//a[@class='skip-link']"
     HOME_LINK = "//a[@class='home-link']"
-    PAGE_FOOTER = "//div[@id='page-footer']"
+    FOOTER = "//div[@id='page-footer']"
 
 
 class JqueryUiMenusPage:

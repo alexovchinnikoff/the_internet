@@ -1,7 +1,6 @@
 # tests/ui/test_shift_cont_page_open.py
 
 import allure
-import os
 from playwright.sync_api import Page
 from base.user_client import User
 from pages.main_page import MainPage, MainPageElms
@@ -15,7 +14,7 @@ from pages.shift_cont_page import ShiftContPageElms
     "корректность URL, видимость заголовка, описания и ссылок на примеры."
 )
 @allure.severity(allure.severity_level.CRITICAL)
-def test_shift_cont_page_open(page: Page):
+def test_shift_cont_page_open(page: Page,screenshot_dir, debug_print):
     user = User(page)
 
     # --- Шаг 1: Переход на главную страницу ---
@@ -26,7 +25,7 @@ def test_shift_cont_page_open(page: Page):
     # --- Шаг 2: Переход на страницу Shifting Content через меню ---
     with allure.step("2. Переход на страницу Shifting Content через меню"):
         user.click_element(MainPageElms.LINK_SHIFTCONT)
-        user.wait_sec(1)
+        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
 
     # --- Шаг 3: Инициализация локаторов ---
     with allure.step("3. Локализация ключевых элементов страницы"):
@@ -86,8 +85,7 @@ def test_shift_cont_page_open(page: Page):
         )
 
     # --- Отладочные принты (только для локального запуска) ---
-    if not os.environ.get('CI'):
-        print("✅ Страница Shifting Content успешно загружена")
+    debug_print("✅ Страница Shifting Content успешно загружена")
         print(f"📍 URL: {page.url}")
         print(f"📄 Заголовок: {header_locator.inner_text()}")
         print(f"📝 Описание: {desc_locator.inner_text()}")

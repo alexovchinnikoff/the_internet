@@ -1,4 +1,5 @@
 # pages/svg_page.py
+
 class SvgPageElms:
     # --- Заголовок страницы ---
     HEADER = "//h3[contains(text(), 'SVG')]"
@@ -31,4 +32,8 @@ class SvgPageElms:
     # --- Вспомогательные элементы страницы ---
     SKIP_LINK = "//a[@class='skip-link']"
     HOME_LINK = "//a[@class='home-link']"
-    PAGE_FOOTER = "//div[@id='page-footer']"
+    FOOTER = "//div[@id='page-footer']"
+
+
+class SvgPage:
+    url = "https://the-internet.herokuapp.com/svg"

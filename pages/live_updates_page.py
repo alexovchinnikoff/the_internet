@@ -1,4 +1,5 @@
 # pages/live_updates_page.py
+
 class LiveUpdatesPageElms:
     # --- Заголовок страницы ---
     HEADER = "//h3[contains(text(), 'Live Updates')]"
@@ -29,3 +30,7 @@ class LiveUpdatesPageElms:
     CONNECTED_STATUS = "//p[@id='connection' and contains(text(), 'Connected, waiting for updates')]"
     DONE_STATUS = "//p[@id='connection' and contains(text(), 'Done: the server sent all updates')]"
     CONNECTION_CLOSED_STATUS = "//p[@id='connection' and text()='Connection closed']"
+
+
+class LiveUpdatesPage:
+    url = "https://the-internet.herokuapp.com/live_updates"

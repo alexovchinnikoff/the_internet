@@ -11,7 +11,7 @@ from pages.abtest_page import ABTestPageElms
 @allure.title("Тест: Переход на страницу A/B теста и валидация базового контента")
 @allure.description("Проверяет корректность перехода на страницу A/B теста, загрузку контента и наличие ключевых элементов.")
 @allure.severity(allure.severity_level.CRITICAL)
-def test_abtest_page_open(page: Page):
+def test_abtest_page_open(page: Page,screenshot_dir, debug_print):
     """
     Проверяет полный сценарий открытия страницы A/B теста:
     - переход с главной страницы;
@@ -25,12 +25,12 @@ def test_abtest_page_open(page: Page):
     # --- Шаг 1: Переход на главную страницу ---
     with allure.step("Переход на главную страницу приложения"):
         user.open_page(MainPage.url)
-        user.wait_sec(1)  # Минимальное ожидание для стабилизации страницы
+        user.wait_sec(1)
 
     # --- Шаг 2: Переход на страницу A/B теста ---
     with allure.step("Клик по ссылке для перехода на страницу A/B теста"):
         user.click_element(MainPageElms.LINK_ABTEST)
-        user.wait_sec(2)  # Увеличенное время для загрузки A/B страницы и рендеринга контента
+        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
 
     # --- Шаг 3: Инициализация локаторов элементов A/B страницы ---
     with allure.step("Локализация ключевых элементов страницы A/B теста"):
@@ -65,7 +65,7 @@ def test_abtest_page_open(page: Page):
 
     # --- Шаг 5: Фиксация визуального состояния страницы ---
     with allure.step("Создание скриншота и прикрепление к отчёту"):
-        screenshot_path = "./screenshots/abtest_page_screenshot.png"  # Относительный путь — безопаснее
+        screenshot_path = ".the_internet/reports/screenshots/abtest_page_screenshot.png"  # Относительный путь — безопаснее
         page.screenshot(path=screenshot_path)
         allure.attach.file(
             screenshot_path,
@@ -83,11 +83,11 @@ def test_abtest_page_open(page: Page):
             name="Итог проверки страницы A/B теста",
             attachment_type=allure.attachment_type.TEXT
         )
-# --- Отладочные принты (только для локального запуска) ---
-    # Примечание: print оставлен для локального запуска, чтобы видеть логи в терминале
-    print(f"\n✅ Страница успешно загружена")
-    print(f"📍 Текущий URL: {page.url}")
-    print(f"📄 Виден заголовок страницы: {header_text}")
-    print(f"📄 Текст описания: {description_text}")
-    print("⏳ Ожидание завершено, все проверки пройдены")
-    print(f"📸 Скриншот сохранён как '{screenshot_path}'")
+
+    # --- Отладочные принты (только для локального запуска) ---
+    debug_print(f"\n✅ Страница успешно загружена")
+    debug_print(f"📍 Текущий URL: {page.url}")
+    debug_print(f"📄 Виден заголовок страницы: {header_text}")
+    debug_print(f"📄 Текст описания: {description_text}")
+    debug_print("⏳ Ожидание завершено, все проверки пройдены")
+    debug_print(f"📸 Скриншот сохранён как '{screenshot_path}'")
