@@ -7,7 +7,7 @@ class MultiSelectDropdownPageElms:
     # --- Вспомогательные элементы страницы ---
     SKIP_LINK = "//a[@class='skip-link']"
     HOME_LINK = "//a[@class='home-link']"
-    PAGE_FOOTER = "//div[@id='page-footer']"
+    FOOTER = "//div[@id='page-footer']"
 
     # --- Выпадающий список с множественным выбором ---
     MULTIPLE_DROPDOWN = "//select[@id='multiple-dropdown' and @multiple]"

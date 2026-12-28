@@ -71,7 +71,7 @@ def test_horizon_slider_page_open(page: Page,screenshot_dir, debug_print):
 
     # --- Шаг 8: Создание скриншота ---
     with allure.step("8. Создание скриншота страницы"):
-        screenshot_path = "./screenshots/horizon_slider_page.png"
+        screenshot_path = screenshot_dir /"horizon_slider_page.png"
         page.screenshot(path=screenshot_path)
         allure.attach.file(
             screenshot_path,

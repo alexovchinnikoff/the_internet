@@ -95,10 +95,7 @@ def test_two_factor_log_page_open(page: Page,screenshot_dir, debug_print):
 
     # --- Шаг 6: Создание скриншота и прикрепление к отчёту ---
     with allure.step("Создание скриншота страницы"):
-        screenshot_dir = "./screenshots"
-        os.makedirs(screenshot_dir, exist_ok=True)
-
-        screenshot_path = "./screenshots/two_factor_log_page_open.png"
+        screenshot_path = screenshot_dir /"two_factor_log_page_open.png"
         page.screenshot(path=screenshot_path)
         allure.attach.file(
             screenshot_path,

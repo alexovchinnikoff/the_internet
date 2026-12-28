@@ -58,7 +58,7 @@ def test_jquery_ui_menu_page_open(page: Page,screenshot_dir, debug_print):
 
     # --- Шаг 8: Фиксация визуального состояния (Скриншот) ---
     with allure.step("8. Создание скриншота страницы"):
-        screenshot_path = "./screenshots/jquery_ui_menu_basic.png"
+        screenshot_path = screenshot_dir /"jquery_ui_menu_basic.png"
         page.screenshot(path=screenshot_path)
         allure.attach.file(
             screenshot_path,

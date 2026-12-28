@@ -37,7 +37,7 @@ def test_redirect_link_page_open(page: Page,screenshot_dir, debug_print):
         redirect_link_locator = page.locator(elms.REDIRECT_LINK)
         skip_link_locator = page.locator(elms.SKIP_LINK)
         home_link_locator = page.locator(elms.HOME_LINK)
-        footer_locator = page.locator(elms.PAGE_FOOTER)
+        footer_locator = page.locator(elms.FOOTER)
 
     # --- Шаг 4: Валидация URL исходной страницы ---
     with allure.step("4. Проверка корректности URL страницы редиректа"):
@@ -102,8 +102,8 @@ def test_redirect_link_page_open(page: Page,screenshot_dir, debug_print):
 
     # --- Отладочные принты (только для локального запуска) ---
     debug_print("✅ Тест Redirection пройден успешно")
-        print(f"📍 Исходный переход: на страницу /redirector")
-        print(f"🔗 Ссылка для редиректа: найдена и кликнута")
-        print(f"🎯 Целевой URL: {page.url}")
-        print(f"📸 Скриншот: {screenshot_path}")
-        print("✅ Все проверки пройдены")
+    debug_print(f"📍 Исходный переход: на страницу /redirector")
+    debug_print(f"🔗 Ссылка для редиректа: найдена и кликнута")
+    debug_print(f"🎯 Целевой URL: {page.url}")
+    debug_print(f"📸 Скриншот: {screenshot_path}")
+    debug_print("✅ Все проверки пройдены")

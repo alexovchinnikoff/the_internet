@@ -8,7 +8,7 @@ class LocalTZPageElms:
     # --- Вспомогательные элементы страницы ---
     SKIP_LINK = "//a[@class='skip-link']"
     HOME_LINK = "//a[@class='home-link']"
-    PAGE_FOOTER = "//div[@id='page-footer']"
+    FOOTER = "//div[@id='page-footer']"
 
     # --- Секция «From the server» ---
     GREETING_TEXT = "//p[@id='greeting']"

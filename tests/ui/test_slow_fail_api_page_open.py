@@ -38,7 +38,7 @@ def test_slow_fail_api_page_open(page: Page,screenshot_dir, debug_print):
         attempts_list_locator = page.locator(elms.ATTEMPTS_LIST)
         skip_link_locator = page.locator(elms.SKIP_LINK)
         home_link_locator = page.locator(elms.HOME_LINK)
-        footer_locator = page.locator(elms.PAGE_FOOTER)
+        footer_locator = page.locator(elms.FOOTER)
 
     # --- Шаг 4: Валидация URL ---
     with allure.step("4. Проверка корректности URL"):
@@ -67,7 +67,7 @@ def test_slow_fail_api_page_open(page: Page,screenshot_dir, debug_print):
 
     # --- Шаг 9: Фиксация визуального состояния (Скриншот) ---
     with allure.step("9. Создание скриншота страницы"):
-        screenshot_path = "./screenshots/slow_fail_api_page.png"
+        screenshot_path = screenshot_dir /"slow_fail_api_page.png"
         page.screenshot(path=screenshot_path)
         allure.attach.file(
             screenshot_path,
@@ -91,12 +91,11 @@ def test_slow_fail_api_page_open(page: Page,screenshot_dir, debug_print):
 
     # --- Отладочные принты (только для локального запуска) ---
     debug_print("✅ Страница Slow & Failing API успешно загружена")
-        print(f"📍 URL: {page.url}")
-        print(f"📄 Заголовок: {header_locator.inner_text()}")
-        print(f"📝 Описание: {desc_locator.inner_text()}")
-        print(f"⚙️ Начальный статус API: {initial_status}")
-        print(f"📊 Форма настроек API: видна")
-        print(f"⚙️ Вспомогательные элементы: все найдены")
-        print(f"📸 Скриншот: {screenshot_path}")
-        print("✅ Все проверки пройдены")
-        print("="*50 + "\n")
+    debug_print(f"📍 URL: {page.url}")
+    debug_print(f"📄 Заголовок: {header_locator.inner_text()}")
+    debug_print(f"📝 Описание: {desc_locator.inner_text()}")
+    debug_print(f"⚙️ Начальный статус API: {initial_status}")
+    debug_print(f"📊 Форма настроек API: видна")
+    debug_print(f"⚙️ Вспомогательные элементы: все найдены")
+    debug_print(f"📸 Скриншот: {screenshot_path}")
+    debug_print("✅ Все проверки пройдены")

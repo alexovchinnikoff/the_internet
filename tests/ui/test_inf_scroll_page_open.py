@@ -49,72 +49,74 @@ def test_inf_scroll_page_open(page: Page,screenshot_dir, debug_print):
         header_text = header_locator.inner_text()
 
     # --- Шаг 6: Проверка контейнера прокрутки ---
-
     with allure.step("6. Проверка контейнера прокрутки"):
         example_locator = page.locator("div.example")
         example_locator.wait_for(state="visible", timeout=5000)
         assert example_locator.is_visible(), "Основной контейнер (.example) не виден"
 
-        # Ищем контейнер прокрутки внутри .example
         scroll_container_locator = example_locator.locator(".scroll")
         scroll_container_locator.wait_for(state="visible", timeout=3000)
         assert scroll_container_locator.is_visible(), "Контейнер прокрутки (.scroll) не виден"
-        print("✅ Контейнер прокрутки найден и видим.")
 
-    # --- Шаг 7: Проверка ссылки 'next page' ---
+        debug_print("✅ Контейнер прокрутки найден и видим.")
+        # --- Шаг 7: Проверка работы подгрузки (Скролл) ---
+        with allure.step("7. Проверка подгрузки контента при скролле"):
+            # Ищем все блоки контента внутри контейнера прокрутки
+            content_blocks_locator = scroll_container_locator.locator("div.jscroll-added")
 
-    with allure.step("7. Проверка ссылки 'next page'"):
-        # Ждём контейнер прокрутки
-        scroll_container_locator = page.locator("div.example div.scroll")
-        scroll_container_locator.wait_for(state="visible", timeout=5000)
-        assert scroll_container_locator.is_visible(), "Контейнер .scroll не виден"
+            count_before = content_blocks_locator.count()
+            debug_print(f"📉 Блоков контента до скролла: {count_before}")
 
-        # Ищем ссылку внутри контейнера
-        next_page_link_locator = scroll_container_locator.locator("a[href*='/infinite_scroll/1']")
+            # Прокручиваем страницу вниз
+            page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
 
-        # Ждём появления ссылки в DOM и её видимости
-        next_page_link_locator.wait_for(state="visible", timeout=10000)
-        assert next_page_link_locator.is_visible(), "Ссылка 'next page' не видна"
+            # Ждём подгрузки контента (3–5 секунд обычно достаточно)
+            page.wait_for_timeout(3000)
 
-        # Проверяем атрибуты
-        href = next_page_link_locator.get_attribute("href")
-        assert href is not None, "У ссылки отсутствует атрибут href"
-        assert "/infinite_scroll/1" in href, f"Неверный href: {href}"
+            # Считаем блоки после скролла
+            count_after = content_blocks_locator.count()
+            debug_print(f"📈 Блоков контента после скролла: {count_after}")
 
-        print(f"✅ Ссылка 'next page' найдена: {href}")
+            # Проверяем, что количество увеличилось
+            assert count_after > count_before, (
+                f"Не произошло подгрузки новых элементов! Было: {count_before}, стало: {count_after}. "
+                "Возможно, скрипт подгрузки не сработал или время ожидания слишком мало."
+            )
+            debug_print("✅ Контент успешно подгрузился при скролле!")
 
+        # --- Шаг 8: Проверка вспомогательных элементов ---
+        with allure.step("8. Проверка вспомогательных элементов"):
+            assert skip_link_locator.is_visible(), "Skip link не виден"
+            assert home_link_locator.is_visible(), "Home link не виден"
 
-    # --- Шаг 8: Проверка вспомогательных элементов ---
-    with allure.step("8. Проверка вспомогательных элементов"):
-        assert skip_link_locator.is_visible(), "Skip link не виден"
-        assert home_link_locator.is_visible(), "Home link не виден"
+        # --- Шаг 9: Скриншот ---
+        with allure.step("9. Создание скриншота"):
+            screenshot_path = screenshot_dir / "inf_scroll_page.png"
+            page.screenshot(path=str(screenshot_path))
+            allure.attach.file(
+                str(screenshot_path),
+                name="Infinite Scroll Screenshot",
+                attachment_type=allure.attachment_type.PNG
+            )
 
-    # --- Шаг 9: Скриншот ---
-    with allure.step("9. Создание скриншота"):
-        screenshot_path = "./screenshots/inf_scroll_page.png"
-        page.screenshot(path=screenshot_path)
-        allure.attach.file(screenshot_path, name="Infinite Scroll Screenshot",
-                           attachment_type=allure.attachment_type.PNG)
+        # --- Шаг 10: Отчёт ---
+        with allure.step("10. Формирование отчёта"):
+            allure.attach(
+                f"URL: {page.url}\n"
+                f"Заголовок: {header_text}\n"
+                f"Контейнер прокрутки: ✅\n"
+                f"Подгрузка контента: ✅ (было {count_before}, стало {count_after})\n"
+                f"Вспомогательные элементы: ✅\n"
+                f"Скриншот: {screenshot_path}",
+                name="Итог проверки Infinite Scroll",
+                attachment_type=allure.attachment_type.TEXT
+            )
 
-    # --- Шаг 10: Отчет ---
-    with allure.step("10. Формирование отчета"):
-        allure.attach(
-            f"URL: {page.url}\n"
-            f"Заголовок: {header_text}\n"
-            f"Контейнер прокрутки: ✅ (виден)\n"
-            f"Ссылка next page: ✅ (видна, href={href})\n"
-            f"Структура: ✅ (ссылка внутри контейнера)\n"
-            f"Вспомогательные элементы: ✅\n"
-            f"Скриншот: {screenshot_path}",
-            name="Итог проверки Infinite Scroll",
-            attachment_type=allure.attachment_type.TEXT
-        )
+    # --- Отладочные принты ---
 
-    # --- Отладочные принты (только для локального запуска) ---
-    debug_print("✅ Тест Infinite Scroll пройден успешно")
+    debug_print(f"✅ Тест Infinite Scroll пройден успешно")
     debug_print(f"📍 URL: {page.url}")
     debug_print(f"📄 Заголовок: {header_text}")
-    debug_print(f"👀 Контейнер прокрутки: виден")
-    debug_print(f"🔗 Ссылка next page: активна ({href})")
+    debug_print(f"📉 Элементов до скролла: {count_before}")
+    debug_print(f"📈 Элементов после скролла: {count_after}")
     debug_print(f"📸 Скриншот: {screenshot_path}")
-    debug_print("=" * 60 + "\n")

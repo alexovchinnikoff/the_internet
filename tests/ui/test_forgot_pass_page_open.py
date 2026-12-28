@@ -82,7 +82,7 @@ def test_forgot_pass_page_open(page: Page,screenshot_dir, debug_print):
 
     # --- Шаг 9: Создание скриншота ---
     with allure.step("9. Создание скриншота страницы"):
-        screenshot_path = "./screenshots/forgot_password_page.png"
+        screenshot_path = screenshot_dir /"forgot_password_page.png"
         page.screenshot(path=screenshot_path)
         allure.attach.file(
             screenshot_path,

@@ -77,7 +77,7 @@ def test_nested_frames_page_open(page: Page,screenshot_dir, debug_print):
 
     # --- Шаг 9: Фиксация визуального состояния (Скриншот) ---
     with allure.step("9. Создание скриншота страницы"):
-        screenshot_path = "./screenshots/nested_frames_page.png"
+        screenshot_path = screenshot_dir /"nested_frames_page.png"
         page.screenshot(path=screenshot_path)
         allure.attach.file(
             screenshot_path,
@@ -101,10 +101,10 @@ def test_nested_frames_page_open(page: Page,screenshot_dir, debug_print):
 
     # --- Отладочные принты (только для локального запуска) ---
     debug_print("✅ Страница Nested Frames успешно загружена")
-        print(f"📍 URL: {page.url}")
-        print(f"🖼️ Frameset: найден")
-        print(f"📄 Левый фрейм: текст подтверждён")
-        print(f"📄 Средний фрейм: текст подтверждён")
-        print(f"📄 Правый фрейм: текст подтверждён")
-        print(f"📸 Скриншот: {screenshot_path}")
-        print("✅ Все проверки пройдены")
+    debug_print(f"📍 URL: {page.url}")
+    debug_print(f"🖼️ Frameset: найден")
+    debug_print(f"📄 Левый фрейм: текст подтверждён")
+    debug_print(f"📄 Средний фрейм: текст подтверждён")
+    debug_print(f"📄 Правый фрейм: текст подтверждён")
+    debug_print(f"📸 Скриншот: {screenshot_path}")
+    debug_print("✅ Все проверки пройдены")

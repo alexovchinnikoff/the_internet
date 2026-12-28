@@ -70,7 +70,7 @@ def test_spa_rout_page_open(page: Page,screenshot_dir, debug_print):
 
     # --- Шаг 6: Фиксация визуального состояния (Скриншот) ---
     with allure.step("6. Создание скриншота SPA‑страницы"):
-        screenshot_path = "./screenshots/spa_rout_page.png"
+        screenshot_path = screenshot_dir /"spa_rout_page.png"
         page.screenshot(path=screenshot_path)
         allure.attach.file(
             screenshot_path,
@@ -91,11 +91,11 @@ def test_spa_rout_page_open(page: Page,screenshot_dir, debug_print):
 
     # --- Отладочные принты (только для локального запуска) ---
     debug_print("✅ Страница SPA успешно загружена")
-        print(f"📍 URL: {page.url}")
-        print(f"📄 Заголовок страницы: {header_locator.inner_text()}")
-        print(f"📝 Описание страницы: {desc_locator.inner_text()}")
-        print(f"🏠 Заголовок вида (View Title): {view_title_locator.inner_text()}")
-        print(f"💬 Текст вида (View Text): {view_text_locator.inner_text()}")
-        print(f"📊 Счётчик навигаций: {page_loads_locator.inner_text()}")
-        print(f"📸 Скриншот сохранён: {screenshot_path}")
-        print("✅ Все проверки пройдены")
+    debug_print(f"📍 URL: {page.url}")
+    debug_print(f"📄 Заголовок страницы: {header_locator.inner_text()}")
+    debug_print(f"📝 Описание страницы: {desc_locator.inner_text()}")
+    debug_print(f"🏠 Заголовок вида (View Title): {view_title_locator.inner_text()}")
+    debug_print(f"💬 Текст вида (View Text): {view_text_locator.inner_text()}")
+    debug_print(f"📊 Счётчик навигаций: {page_loads_locator.inner_text()}")
+    debug_print(f"📸 Скриншот сохранён: {screenshot_path}")
+    debug_print("✅ Все проверки пройдены")

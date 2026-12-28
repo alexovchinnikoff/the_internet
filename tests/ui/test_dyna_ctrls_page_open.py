@@ -56,7 +56,7 @@ def test_dyna_ctrls_page_open(page: Page,screenshot_dir, debug_print):
 
         skip_link_locator = page.locator(elms.SKIP_LINK)
         home_link_locator = page.locator(elms.HOME_LINK)
-        footer_locator = page.locator(elms.PAGE_FOOTER)
+        footer_locator = page.locator(elms.FOOTER)
 
     # --- Шаг 4: Валидация URL и базовых элементов ---
     with allure.step("Проверка URL и базовых элементов"):
@@ -118,7 +118,7 @@ def test_dyna_ctrls_page_open(page: Page,screenshot_dir, debug_print):
 
     # --- Шаг 7: Скриншот ---
     with allure.step("Создание скриншота"):
-        screenshot_path = "./screenshots/dyna_ctrls_page_open.png"
+        screenshot_path = screenshot_dir /"dyna_ctrls_page_open.png"
         page.screenshot(path=screenshot_path)
         allure.attach.file(
             screenshot_path,

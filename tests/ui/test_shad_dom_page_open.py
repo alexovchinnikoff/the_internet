@@ -35,7 +35,7 @@ def test_shad_dom_page_open(page: Page,screenshot_dir, debug_print):
         custom_element_locator = page.locator(elms.CUSTOM_ELEMENT)
         skip_link_locator = page.locator(elms.SKIP_LINK)
         home_link_locator = page.locator(elms.HOME_LINK)
-        footer_locator = page.locator(elms.PAGE_FOOTER)
+        footer_locator = page.locator(elms.FOOTER)
 
     # --- Шаг 4: Валидация URL ---
     with allure.step("4. Проверка корректности URL"):
@@ -59,7 +59,7 @@ def test_shad_dom_page_open(page: Page,screenshot_dir, debug_print):
 
     # --- Шаг 8: Фиксация визуального состояния (Скриншот) ---
     with allure.step("8. Создание скриншота страницы"):
-        screenshot_path = "./screenshots/simple_template_page.png"
+        screenshot_path = screenshot_dir /"simple_template_page.png"
         page.screenshot(path=screenshot_path)
         allure.attach.file(
             screenshot_path,
@@ -81,10 +81,9 @@ def test_shad_dom_page_open(page: Page,screenshot_dir, debug_print):
 
     # --- Отладочные принты (только для локального запуска) ---
     debug_print("✅ Страница Simple Template успешно загружена")
-        print(f"📍 URL: {page.url}")
-        print(f"📄 Заголовок: {header_locator.inner_text()}")
-        print(f"⚙️ Кастомных элементов: {custom_elements_count}")
-        print(f"⚙️ Вспомогательные элементы: все найдены")
-        print(f"📸 Скриншот: {screenshot_path}")
-        print("✅ Все проверки пройдены")
-        print("="*50 + "\n")
+    debug_print(f"📍 URL: {page.url}")
+    debug_print(f"📄 Заголовок: {header_locator.inner_text()}")
+    debug_print(f"⚙️ Кастомных элементов: {custom_elements_count}")
+    debug_print(f"⚙️ Вспомогательные элементы: все найдены")
+    debug_print(f"📸 Скриншот: {screenshot_path}")
+    debug_print("✅ Все проверки пройдены")

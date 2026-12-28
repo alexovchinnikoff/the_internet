@@ -40,7 +40,7 @@ def test_modern_file_download_page_open(page: Page,screenshot_dir, debug_print):
         nothing_downloaded_locator = page.locator(elms.NOTHING_DOWNLOADED_STATUS)
         skip_link_locator = page.locator(elms.SKIP_LINK)
         home_link_locator = page.locator(elms.HOME_LINK)
-        footer_locator = page.locator(elms.PAGE_FOOTER)
+        footer_locator = page.locator(elms.FOOTER)
         # --- Шаг 4: Валидация URL ---
         with allure.step("4. Проверка корректности URL"):
             assert "/download_modern" in page.url, f"Ожидался URL с '/download_modern', но получен: {page.url}"
@@ -92,7 +92,7 @@ def test_modern_file_download_page_open(page: Page,screenshot_dir, debug_print):
 
         # --- Шаг 10: Фиксация визуального состояния (Скриншот) ---
         with allure.step("10. Создание скриншота страницы"):
-            screenshot_path = "./screenshots/modern_file_download_page.png"
+            screenshot_path = screenshot_dir /"modern_file_download_page.png"
             page.screenshot(path=screenshot_path)
             allure.attach.file(
                 screenshot_path,
@@ -117,11 +117,11 @@ def test_modern_file_download_page_open(page: Page,screenshot_dir, debug_print):
 
     # --- Отладочные принты (только для локального запуска) ---
     debug_print("✅ Страница Modern File Download успешно загружена")
-            print(f"📍 URL: {page.url}")
-            print(f"📄 Заголовок: {header_locator.inner_text()}")
-            print(f"📝 Описание: {desc_text}")
-            print(f"🔽 Элементы скачивания: все найдены")
-            print(f"🌐 Серверные ссылки: все доступны")
-            print(f"⚙️ Вспомогательные элементы: все найдены")
-            print(f"📸 Скриншот: {screenshot_path}")
-            print("✅ Все проверки пройдены")
+    debug_print(f"📍 URL: {page.url}")
+    debug_print(f"📄 Заголовок: {header_locator.inner_text()}")
+    debug_print(f"📝 Описание: {desc_text}")
+    debug_print(f"🔽 Элементы скачивания: все найдены")
+    debug_print(f"🌐 Серверные ссылки: все доступны")
+    debug_print(f"⚙️ Вспомогательные элементы: все найдены")
+    debug_print(f"📸 Скриншот: {screenshot_path}")
+    debug_print("✅ Все проверки пройдены")

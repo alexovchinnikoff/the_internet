@@ -87,7 +87,7 @@ def test_dyna_cont_page_open(page: Page,screenshot_dir, debug_print):
 
     # --- Шаг 6: Создание скриншота и прикрепление к отчёту ---
     with allure.step("Создание скриншота страницы"):
-        screenshot_path = "./screenshots/dyna_cont_page_open.png"
+        screenshot_path = screenshot_dir /"dyna_cont_page_open.png"
         page.screenshot(path=screenshot_path)
         allure.attach.file(
             screenshot_path,

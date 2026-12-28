@@ -65,7 +65,7 @@ def test_status_codes_page_open(page: Page,screenshot_dir, debug_print):
 
     # --- Шаг 7: Скриншот и отчёт ---
     with allure.step("7. Фиксация результата (Скриншот)"):
-        screenshot_path = "./screenshots/status_codes_page.png"
+        screenshot_path = screenshot_dir /"status_codes_page.png"
         page.screenshot(path=screenshot_path)
         allure.attach.file(
             screenshot_path,
@@ -85,4 +85,17 @@ def test_status_codes_page_open(page: Page,screenshot_dir, debug_print):
             attachment_type=allure.attachment_type.TEXT
         )
     # --- Отладочные принты (только для локального запуска) ---
-    debug_print
+    debug_print(f"✅ Страница успешно загружена")
+    debug_print(f"📍 URL: {page.url}")
+    debug_print(f"📄 Заголовок: '{header_locator.inner_text().strip()}'")
+    debug_print(
+        f"📝 Описание содержит фразу 'Some standard status codes': {'ДА' if 'Some standard status codes' in desc_text else 'НЕТ'}")
+    debug_print(f"🔗 Ссылка IANA видна: {iana_link.is_visible()}")
+
+    debug_print("\n🔍 Проверка ссылок на коды:")
+    for locator, code in status_codes:
+        link = page.locator(locator)
+        href = link.get_attribute("href")
+        debug_print(f"   - Статус {code}: {'✅ ВИДНА' if link.is_visible() else '❌ НЕ ВИДНА'} | URL: {href}")
+
+    debug_print("\n🆗 Статус: Все базовые проверки пройдены")

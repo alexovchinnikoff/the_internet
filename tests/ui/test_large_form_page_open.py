@@ -38,7 +38,7 @@ def test_large_form_page_open(page: Page,screenshot_dir, debug_print):
         reset_btn_locator = page.locator(elms.RESET_BUTTON)
         skip_link_locator = page.locator(elms.SKIP_LINK)
         home_link_locator = page.locator(elms.HOME_LINK)
-        footer_locator = page.locator(elms.PAGE_FOOTER)
+        footer_locator = page.locator(elms.FOOTER)
 
     # --- Шаг 4: Валидация URL ---
     with allure.step("4. Проверка корректности URL"):
@@ -73,7 +73,7 @@ def test_large_form_page_open(page: Page,screenshot_dir, debug_print):
 
     # --- Шаг 9: Фиксация визуального состояния (Скриншот) ---
     with allure.step("9. Создание скриншота страницы"):
-        screenshot_path = "./screenshots/large_form_page.png"
+        screenshot_path = screenshot_dir /"large_form_page.png"
         page.screenshot(path=screenshot_path)
         allure.attach.file(
             screenshot_path,

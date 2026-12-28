@@ -87,10 +87,7 @@ def test_svg_page_open(page: Page,screenshot_dir, debug_print):
 
     # --- Шаг 7: Создание скриншота ---
     with allure.step("Создание скриншота страницы"):
-        screenshot_dir = "./screenshots"
-        os.makedirs(screenshot_dir, exist_ok=True)
-
-        screenshot_path = "./screenshots/svg_page_open.png"
+        screenshot_path = screenshot_dir /"svg_page_open.png"
         page.screenshot(path=screenshot_path)
         allure.attach.file(
             screenshot_path,
@@ -112,10 +109,10 @@ def test_svg_page_open(page: Page,screenshot_dir, debug_print):
 
     # --- Отладочные принты (только для локального запуска) ---
     debug_print(f"\n✅ Страница SVG успешно загружена")
-        print(f"📍 URL: {page.url}")
-        print(f"📄 Заголовок: {header_locator.inner_text()}")
-        print(f"📝 Описание: {description_locator.inner_text()}")
-        print(f"🎨 SVG Заголовок: {svg_title_locator.text_content()}")
-        print(f"📊 Результат: {initial_result_text}")
-        print(f"📸 Скриншот: {screenshot_path}")
-        print("✅ Все проверки пройдены")
+    debug_print(f"📍 URL: {page.url}")
+    debug_print(f"📄 Заголовок: {header_locator.inner_text()}")
+    debug_print(f"📝 Описание: {description_locator.inner_text()}")
+    debug_print(f"🎨 SVG Заголовок: {svg_title_locator.text_content()}")
+    debug_print(f"📊 Результат: {initial_result_text}")
+    debug_print(f"📸 Скриншот: {screenshot_path}")
+    debug_print("✅ Все проверки пройдены")

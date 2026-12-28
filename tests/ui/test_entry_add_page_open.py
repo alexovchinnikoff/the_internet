@@ -79,7 +79,7 @@ def test_entry_ad_page_open(page: Page,screenshot_dir, debug_print):
 
     # --- Шаг 6: Проверка футера (с диагностикой) ---
     with allure.step("Проверка наличия футера на странице"):
-        footer_locator = page.locator(elms.PAGE_FOOTER)
+        footer_locator = page.locator(elms.FOOTER)
 
         # Сначала проверяем, есть ли элемент в DOM вообще
         footer_count = footer_locator.count()
@@ -112,7 +112,7 @@ def test_entry_ad_page_open(page: Page,screenshot_dir, debug_print):
 
     # --- Шаг 8: Создание скриншота и прикрепление к отчёту ---
     with allure.step("Создание скриншота страницы"):
-        screenshot_path = "./screenshots/entry_ad_page_open.png"
+        screenshot_path = screenshot_dir /"entry_ad_page_open.png"
         page.screenshot(path=screenshot_path)
         allure.attach.file(
             screenshot_path,

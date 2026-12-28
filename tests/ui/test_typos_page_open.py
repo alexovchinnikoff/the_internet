@@ -34,7 +34,7 @@ def test_typos_page_open(page: Page,screenshot_dir, debug_print):
     # --- Шаг 1: Переход на главную страницу ---
     with allure.step("Переход на главную страницу приложения"):
         user.open_page(MainPage.url)
-        user.wait_sec(1)
+        user.wait_sec(1) # Стабилизация страницы без лишних задержек
 
     # --- Шаг 2: Переход на страницу Typos ---
     with allure.step("Клик по ссылке для перехода на страницу Typos"):
@@ -76,10 +76,7 @@ def test_typos_page_open(page: Page,screenshot_dir, debug_print):
 
     # --- Шаг 6: Создание скриншота и прикрепление к отчёту ---
     with allure.step("Создание скриншота страницы"):
-        screenshot_dir = "./screenshots"
-        os.makedirs(screenshot_dir, exist_ok=True)
-
-        screenshot_path = "./screenshots/typos_page_open.png"
+        screenshot_path = screenshot_dir /"typos_page_open.png"
         page.screenshot(path=screenshot_path)
         allure.attach.file(
             screenshot_path,

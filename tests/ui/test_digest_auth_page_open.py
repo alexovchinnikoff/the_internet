@@ -74,11 +74,7 @@ def test_digest_auth_page_open(page: Page,screenshot_dir, debug_print):
 
     # --- Шаг 5: Создание скриншота и прикрепление к отчёту ---
     with allure.step("Создание скриншота страницы"):
-        # Используем относительный путь для переносимости теста (CI/CD, другие машины)
-        screenshot_dir = "./screenshots"
-        os.makedirs(screenshot_dir, exist_ok=True)
-        screenshot_path = os.path.join(screenshot_dir, "digest_auth_page_open.png")
-
+        screenshot_path = screenshot_dir/"digest_auth_page_open.png"
         page.screenshot(path=screenshot_path)
         allure.attach.file(
             screenshot_path,

@@ -27,7 +27,7 @@ def test_wysiwyg_ed_page_open(page: Page, screenshot_dir, debug_print):
     # --- Шаг 1: Переход на главную страницу ---
     with allure.step("Переход на главную страницу приложения"):
         user.open_page(MainPage.url)
-        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
+        user.wait_sec(1) # Стабилизация страницы без лишних задержек
 
     # --- Шаг 2: Переход на страницу WYSIWYG Editor ---
     with allure.step("Клик по ссылке для перехода на страницу WYSIWYG Editor"):

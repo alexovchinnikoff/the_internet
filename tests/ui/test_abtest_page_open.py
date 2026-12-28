@@ -27,12 +27,12 @@ def test_abtest_page_open(page: Page,screenshot_dir, debug_print):
         user.open_page(MainPage.url)
         user.wait_sec(1)
 
-    # --- Шаг 2: Переход на страницу A/B теста ---
+    # --- Шаг 2: Переход на страницу ABTEST ---
     with allure.step("Клик по ссылке для перехода на страницу A/B теста"):
         user.click_element(MainPageElms.LINK_ABTEST)
         page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
 
-    # --- Шаг 3: Инициализация локаторов элементов A/B страницы ---
+    # --- Шаг 3: Инициализация локаторов элементов страницы ---
     with allure.step("Локализация ключевых элементов страницы A/B теста"):
         elms = ABTestPageElms()
         header_locator = page.locator(elms.HEADER)
@@ -63,9 +63,8 @@ def test_abtest_page_open(page: Page,screenshot_dir, debug_print):
             attachment_type=allure.attachment_type.TEXT
         )
 
-    # --- Шаг 5: Фиксация визуального состояния страницы ---
     with allure.step("Создание скриншота и прикрепление к отчёту"):
-        screenshot_path = ".the_internet/reports/screenshots/abtest_page_screenshot.png"  # Относительный путь — безопаснее
+        screenshot_path = screenshot_dir/"abtest_page_screenshot.png"  # Относительный путь — безопаснее
         page.screenshot(path=screenshot_path)
         allure.attach.file(
             screenshot_path,

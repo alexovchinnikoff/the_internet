@@ -36,7 +36,7 @@ def test_resp_lay_page_open(page: Page,screenshot_dir, debug_print):
         brand_locator = page.locator(elms.BRAND_NAME)
         skip_link_locator = page.locator(elms.SKIP_LINK)
         home_link_locator = page.locator(elms.HOME_LINK)
-        footer_locator = page.locator(elms.PAGE_FOOTER)
+        footer_locator = page.locator(elms.FOOTER)
         cards_container_locator = page.locator(elms.CARDS_CONTAINER)
 
     # --- Шаг 4: Валидация URL ---
@@ -85,11 +85,11 @@ def test_resp_lay_page_open(page: Page,screenshot_dir, debug_print):
 
     # --- Отладочные принты (только для локального запуска) ---
     debug_print("✅ Страница /responsive успешно загружена")
-        print(f"📍 URL: {page.url}")
-        print(f"📄 Заголовок: {header_locator.inner_text()}")
-        print(f"📝 Описание: {desc_locator.inner_text()}")
-        print(f"⚙️ Бренд: виден")
-        print(f"⚙️ Контейнер карточек: виден")
-        print(f"⚙️ Вспомогательные элементы: все найдены")
-        print(f"📸 Скриншот: {screenshot_path}")
-        print("✅ Все проверки пройдены")
+    debug_print(f"📍 URL: {page.url}")
+    debug_print(f"📄 Заголовок: {header_locator.inner_text()}")
+    debug_print(f"📝 Описание: {desc_locator.inner_text()}")
+    debug_print(f"⚙️ Бренд: виден")
+    debug_print(f"⚙️ Контейнер карточек: виден")
+    debug_print(f"⚙️ Вспомогательные элементы: все найдены")
+    debug_print(f"📸 Скриншот: {screenshot_path}")
+    debug_print("✅ Все проверки пройдены")

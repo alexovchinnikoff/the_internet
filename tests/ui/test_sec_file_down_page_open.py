@@ -1,51 +1,97 @@
 # tests/ui/test_sec_file_down_page_open.py
+# tests/ui/test_sec_file_down_page_open.py
 
+import os
 import allure
+import pytest
 from playwright.sync_api import Page
 from base.user_client import User
 from pages.main_page import MainPage, MainPageElms
 from pages.sec_file_down_page import SecFileDownPageElms
 
-def test_sec_file_down_page_open(page: Page,screenshot_dir, debug_print):
+@pytest.mark.usefixtures("context")
+@pytest.mark.parametrize("context", [{"username": "admin", "password": "admin"}], indirect=True)
+@allure.feature("Secure File Downloader")
+@allure.story("Проверка страницы загрузки файлов (с авторизацией)")
+@allure.title("Тест: Авторизация и открытие страницы Secure File Downloader")
+@allure.description(
+    "Проверяет авторизацию пользователя (admin/admin), переход на страницу Secure File Downloader, "
+    "корректность URL, наличие заголовка и списка ссылок для скачивания."
+)
+@allure.severity(allure.severity_level.CRITICAL)
+def test_sec_file_down_page_open(page: Page, screenshot_dir, debug_print):
     user = User(page)
 
-    with allure.step("1. Открытие главной страницы"):
+    # --- Шаг 1: Переход на главную страницу ---
+    with allure.step("1. Переход на главную страницу приложения"):
         user.open_page(MainPage.url)
         user.wait_sec(1)
 
-    with allure.step("2. Переход на страницу A/B теста"):
+    # --- Шаг 2: Переход на страницу Secure File Downloader ---
+    with allure.step("2. Переход на страницу Secure File Downloader"):
         user.click_element(MainPageElms.LINK_SECFILE)
-        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
+        page.wait_for_load_state("networkidle")
 
-    with allure.step("3. Локализация элементов на странице A/B теста"):
+    # --- Шаг 3: Инициализация локаторов ---
+    with allure.step("3. Локализация ключевых элементов страницы"):
         elms = SecFileDownPageElms()
+        header_locator = page.locator(elms.HEADER)
+        download_links_locator = page.locator(elms.ALL_DOWNLOAD_LINKS)
+        footer_locator = page.locator(elms.FOOTER)
+        flash_messages_locator = page.locator(elms.FLASH_MESSAGES)
 
-    # локаторы к переменные
-    page_header = page.locator(elms.PAGE_HEADER)
-    page_text = page.locator(elms.PAGE_TEXT)
-    example_1 = page.locator(elms.EXAMPLE_1)
-    example_2 = page.locator(elms.EXAMPLE_2)
+    # --- Шаг 4: Валидация URL ---
+    with allure.step("4. Проверка корректности URL"):
+        assert "/download_secure" in page.url, f"Ожидался URL с '/download_secure', но получен: {page.url}"
 
-    with allure.step("4. Валидация URL и контента"):
-        assert "/abtest" in page.url, "Неверный URL: страница не перешла на /abtest"
+    # --- Шаг 5: Проверка видимости и наличия элементов ---
+    with allure.step("5. Проверка видимости основных элементов и наличия ссылок"):
+        assert header_locator.is_visible(), "Заголовок страницы не виден"
+        assert flash_messages_locator.count() == 1, "Блок flash-сообщений отсутствует"
+        assert footer_locator.is_visible(), "Футер страницы не виден"
 
-        header_text = header_locator.inner_text()
-        text_text = text_locator.inner_text()
+        # Получаем ВСЕ ссылки для скачивания через общий локатор
+        download_links_locator = page.locator(elms.ALL_DOWNLOAD_LINKS)
+        links_count = download_links_locator.count()
 
-    # проверки
-    user.make_screenshot("dyna_load_page_open")
-    assert "/dynamic_loading" in page.url, "Урл корректный"
-    assert page_header.is_visible(), "Заголовок виден"
-    assert page_text.is_visible(), "Текст виден"
-    assert example_1.count() == 1, "Чекбокс"
-    assert example_2.count() == 1, "Кнопка удалить"
+        # ГЛАВНОЕ: Проверяем, что есть хоть какие-то ссылки
+        assert links_count > 0, f"Не найдено ни одной ссылки для скачивания. Найдено: {links_count}"
 
-    # --- Отладочные принты (только для локального запуска) ---
-    debug_print(f"\n✅ Страница успешно загружена")
-    print(f"📍 Текущий URL: {page.url}")
-    print(f"📄 Виден заголовок страницы: {page_header.inner_text()}")
-    print("⏳ Ожидание 1,5 секунд...")
+        # Для отладки можно вывести количество найденных ссылок
+        debug_print(f"✅ Найдено ссылок на файлы: {links_count} (список динамический)")
 
-    # Скриншот
-    page.screenshot(path="D:/Projects/the_internet/prtscr/open_dyna_cont_page_screenshot.png")
-    print("📸 Скриншот сохранен как 'open_dropdown_page_screenshot.png'")
+        allure.attach(
+            f"URL: {page.url}\n"
+            f"Заголовок: {header_locator.inner_text()}\n"
+            f"Количество ссылок на скачивание: {links_count}",
+            name="Детали проверки страницы",
+            attachment_type=allure.attachment_type.TEXT
+        )
+
+        # --- Шаг 6: Фиксация визуального состояния (Скриншот) ---
+    with allure.step("6. Создание скриншота страницы"):
+        screenshot_path = screenshot_dir / "sec_file_down_page.png"
+        page.screenshot(path=str(screenshot_path))
+        allure.attach.file(
+            str(screenshot_path),
+            name="Скриншот страницы Secure File Downloader",
+            attachment_type=allure.attachment_type.PNG
+        )
+
+    # --- Шаг 7: Финальный отчёт об успехе ---
+    with allure.step("7. Тест завершён успешно"):
+        allure.attach(
+            "✓ Авторизация выполнена (admin/admin)\n"
+            "✓ Страница загружена корректно\n"
+            "✓ URL соответствует ожидаемому (/download_secure)\n"
+            "✓ Заголовок и ссылки на файлы присутствуют\n"
+            "✓ Скриншот сохранён",
+            name="Итог проверки",
+            attachment_type=allure.attachment_type.TEXT
+        )
+
+    # --- Отладочные принты ---
+    debug_print(f"✅ Страница успешно загружена")
+    debug_print(f"📍 URL: {page.url}")
+    debug_print(f"📄 Заголовок: '{header_locator.inner_text().strip()}'")
+    debug_print(f"📂 Количество ссылок для скачивания: {links_count}")

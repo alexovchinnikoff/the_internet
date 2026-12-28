@@ -50,7 +50,7 @@ def test_local_tz_page_open(page: Page,screenshot_dir, debug_print):
 
         skip_link_locator = page.locator(elms.SKIP_LINK)
         home_link_locator = page.locator(elms.HOME_LINK)
-        footer_locator = page.locator(elms.PAGE_FOOTER)
+        footer_locator = page.locator(elms.FOOTER)
 
     # --- Шаг 4: Валидация URL ---
     with allure.step("4. Проверка корректности URL"):
@@ -106,7 +106,7 @@ def test_local_tz_page_open(page: Page,screenshot_dir, debug_print):
 
     # --- Шаг 10: Фиксация визуального состояния (Скриншот) ---
     with allure.step("10. Создание скриншота страницы"):
-        screenshot_path = "./screenshots/locale_tz_page.png"
+        screenshot_path = screenshot_dir /"locale_tz_page.png"
         page.screenshot(path=screenshot_path)
         allure.attach.file(
             screenshot_path,

@@ -8,7 +8,7 @@ class LiveUpdatesPageElms:
     # --- Вспомогательные элементы страницы ---
     SKIP_LINK = "//a[@class='skip-link']"
     HOME_LINK = "//a[@class='home-link']"
-    PAGE_FOOTER = "//div[@id='page-footer']"
+    FOOTER = "//div[@id='page-footer']"
 
     # --- Кнопка запуска обновлений ---
     START_BUTTON = "//button[@id='start' and @class='button']"

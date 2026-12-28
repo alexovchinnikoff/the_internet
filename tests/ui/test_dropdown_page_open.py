@@ -41,7 +41,7 @@ def test_dropdown_page_open(page: Page,screenshot_dir, debug_print):
         options_locator = page.locator(elms.DROPDOWN_OPTIONS)
         skip_link_locator = page.locator(elms.SKIP_LINK)
         home_link_locator = page.locator(elms.HOME_LINK)
-        footer_locator = page.locator(elms.PAGE_FOOTER)
+        footer_locator = page.locator(elms.FOOTER)
 
     # --- Шаг 4: Валидация URL и базовых элементов ---
     with allure.step("Проверка корректности URL и видимости элементов"):
@@ -84,7 +84,7 @@ def test_dropdown_page_open(page: Page,screenshot_dir, debug_print):
 
     # --- Шаг 7: Создание скриншота ---
     with allure.step("Создание скриншота"):
-        screenshot_path = "./screenshots/dropdown_page_open.png"
+        screenshot_path = screenshot_dir /"dropdown_page_open.png"
         page.screenshot(path=screenshot_path)
         allure.attach.file(
             screenshot_path,

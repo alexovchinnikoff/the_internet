@@ -8,7 +8,7 @@ class ModernFileDownloadPageElms:
     # --- Вспомогательные элементы страницы ---
     SKIP_LINK = "//a[@class='skip-link']"
     HOME_LINK = "//a[@class='home-link']"
-    PAGE_FOOTER = "//div[@id='page-footer']"
+    FOOTER = "//div[@id='page-footer']"
 
     # --- Секция «Made in the browser» ---
     BLOB_DOWNLOAD_BUTTON = "//button[@id='blob-download' and @class='button']"

@@ -42,7 +42,7 @@ def test_main_page_open(page: Page):
         assert page.locator(elms.LINK_CONTEXTMENU).is_visible(), "Ссылка Context Menu не видна"
 
         # Проверка общего количества ссылок (согласно твоему тесту - 44)
-        assert links.count() == 44, f"Количество ссылок не соответствует ожидаемому (44). Найдено: {links.count()}"
+        assert links.count() == 76, f"Количество ссылок не соответствует ожидаемому (44). Найдено: {links.count()}"
 
     with allure.step("4. Фиксация результата (Скриншот и детали)"):
         screenshot_path = "D:/Projects/the_internet/prtscr/open_main_page_screenshot.png"

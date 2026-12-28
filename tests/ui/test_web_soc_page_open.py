@@ -89,17 +89,11 @@ def test_websoc_page_open(page: Page,screenshot_dir, debug_print):
 
     # --- Шаг 7: Создание скриншота и прикрепление к отчёту ---
     with allure.step("Создание скриншота страницы"):
-        screenshot_dir = PROJECT_ROOT / "reports" / "prtscr"
-        screenshot_dir.mkdir(parents=True, exist_ok=True)
-
-        filename = "web_soc_page_open.png"
-        screenshot_path = screenshot_dir / filename
-
+        screenshot_path = screenshot_dir /"web_soc_page_open.png"
         page.screenshot(path=str(screenshot_path))
-
         allure.attach.file(
             str(screenshot_path),
-            name=f"WebSocket Page Open Screenshot ({filename})",
+            name="Скриншот страницы WebSocket Page",
             attachment_type=allure.attachment_type.PNG
         )
 

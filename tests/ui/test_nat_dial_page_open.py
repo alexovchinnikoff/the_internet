@@ -39,7 +39,7 @@ def test_nat_dial_page_open(page: Page,screenshot_dir, debug_print):
         result_text_locator = page.locator(elms.RESULT_TEXT)
         skip_link_locator = page.locator(elms.SKIP_LINK)
         home_link_locator = page.locator(elms.HOME_LINK)
-        footer_locator = page.locator(elms.PAGE_FOOTER)
+        footer_locator = page.locator(elms.FOOTER)
 
     # --- Шаг 4: Валидация URL ---
     with allure.step("4. Проверка корректности URL"):
@@ -79,7 +79,7 @@ def test_nat_dial_page_open(page: Page,screenshot_dir, debug_print):
 
     # --- Шаг 9: Фиксация визуального состояния (Скриншот) ---
     with allure.step("9. Создание скриншота страницы"):
-        screenshot_path = "./screenshots/native_dialog_page.png"
+        screenshot_path = screenshot_dir /"native_dialog_page.png"
         page.screenshot(path=screenshot_path)
         allure.attach.file(
             screenshot_path,
@@ -102,11 +102,11 @@ def test_nat_dial_page_open(page: Page,screenshot_dir, debug_print):
 
     # --- Отладочные принты (только для локального запуска) ---
     debug_print("✅ Страница Native Dialog успешно загружена")
-        print(f"📍 URL: {page.url}")
-        print(f"📄 Заголовок: {header_locator.inner_text()}")
-        print(f"📝 Описание: {desc_text}")
-        print(f"🔘 Кнопки управления: все найдены")
-        print(f"📝 Результат: '{initial_result}'")
-        print(f"⚙️ Вспомогательные элементы: все найдены")
-        print(f"📸 Скриншот: {screenshot_path}")
-        print("✅ Все проверки пройдены")
+    debug_print(f"📍 URL: {page.url}")
+    debug_print(f"📄 Заголовок: {header_locator.inner_text()}")
+    debug_print(f"📝 Описание: {desc_text}")
+    debug_print(f"🔘 Кнопки управления: все найдены")
+    debug_print(f"📝 Результат: '{initial_result}'")
+    debug_print(f"⚙️ Вспомогательные элементы: все найдены")
+    debug_print(f"📸 Скриншот: {screenshot_path}")
+    debug_print("✅ Все проверки пройдены")

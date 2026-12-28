@@ -116,7 +116,7 @@ def test_float_menu_page_open(page: Page,screenshot_dir, debug_print):
 
     # --- Шаг 7: Создание скриншота ---
     with allure.step("Создание скриншота страницы"):
-        screenshot_path = "./screenshots/float_menu_page_open.png"
+        screenshot_path = screenshot_dir /"float_menu_page_open.png"
         page.screenshot(path=screenshot_path)
         allure.attach.file(
             screenshot_path,

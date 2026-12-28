@@ -80,7 +80,7 @@ def test_inputs_page_open(page: Page,screenshot_dir, debug_print):
 
     # --- Шаг 11: Фиксация визуального состояния (Скриншот) ---
     with allure.step("11. Создание скриншота страницы"):
-        screenshot_path = "./screenshots/inputs_page.png"
+        screenshot_path = screenshot_dir /"inputs_page.png"
         page.screenshot(path=screenshot_path)
         allure.attach.file(
             screenshot_path,

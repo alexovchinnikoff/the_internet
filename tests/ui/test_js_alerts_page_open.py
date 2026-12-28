@@ -110,7 +110,7 @@ def test_js_alerts_page_open(page: Page,screenshot_dir, debug_print):
 
     # --- Шаг 12: Фиксация визуального состояния (Скриншот) ---
     with allure.step("12. Создание скриншота страницы"):
-        screenshot_path = "./screenshots/js_alerts_page.png"
+        screenshot_path = screenshot_dir /"js_alerts_page.png"
         page.screenshot(path=screenshot_path)
         allure.attach.file(
             screenshot_path,

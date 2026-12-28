@@ -36,7 +36,7 @@ def test_key_press_page_open(page: Page,screenshot_dir, debug_print):
         result_log_locator = page.locator(elms.RESULT_LOG)
         skip_link_locator = page.locator(elms.SKIP_LINK)
         home_link_locator = page.locator(elms.HOME_LINK)
-        footer_locator = page.locator(elms.PAGE_FOOTER)
+        footer_locator = page.locator(elms.FOOTER)
 
     # --- Шаг 4: Валидация URL ---
     with allure.step("4. Проверка корректности URL"):
@@ -68,7 +68,7 @@ def test_key_press_page_open(page: Page,screenshot_dir, debug_print):
 
     # --- Шаг 8: Фиксация визуального состояния (Скриншот) ---
     with allure.step("8. Создание скриншота страницы"):
-        screenshot_path = "./screenshots/key_press_page.png"
+        screenshot_path = screenshot_dir /"key_press_page.png"
         page.screenshot(path=screenshot_path)
         allure.attach.file(
             screenshot_path,

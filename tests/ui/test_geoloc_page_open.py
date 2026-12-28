@@ -64,7 +64,7 @@ def test_geoloc_page_open(page: Page,screenshot_dir, debug_print):
 
     # --- Шаг 8: Создание скриншота ---
     with allure.step("8. Создание скриншота страницы"):
-        screenshot_path = "./screenshots/geoloc_page.png"
+        screenshot_path = screenshot_dir /"geoloc_page.png"
         page.screenshot(path=screenshot_path)
         allure.attach.file(
             screenshot_path,

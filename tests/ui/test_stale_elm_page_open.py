@@ -71,7 +71,7 @@ def test_stale_elm_page_open(page: Page,screenshot_dir, debug_print):
 
     # --- Шаг 6: Фиксация визуального состояния (Скриншот) ---
     with allure.step("6. Создание скриншота страницы"):
-        screenshot_path = "./screenshots/stale_elm_page.png"
+        screenshot_path = screenshot_dir /"stale_elm_page.png"
         page.screenshot(path=screenshot_path)
         allure.attach.file(
             screenshot_path,
@@ -91,4 +91,20 @@ def test_stale_elm_page_open(page: Page,screenshot_dir, debug_print):
             attachment_type=allure.attachment_type.TEXT
         )
     # --- Отладочные принты (только для локального запуска) ---
-    debug_print
+    debug_print(f"✅ Страница успешно загружена")
+    debug_print(f"📍 URL: {page.url}")
+    debug_print(f"📄 Заголовок: '{header_locator.inner_text().strip()}'")
+    debug_print(f"📝 Описание: '{desc_locator.inner_text().strip()}'")
+
+    debug_print("\n🔍 Текущее состояние элементов:")
+    debug_print(f"   - Счётчик перерисовок: '{initial_count_text}' (Ожидалось: 'Rebuilt 0 times')")
+    debug_print(f"   - Статус таймера: '{timer_text}' (Ожидалось: 'Timer: off')")
+
+    # Дополнительная проверка: убедимся, что элементы действительно найдены в DOM
+    debug_print(f"\n📦 Наличие в DOM:")
+    debug_print(f"   - Заголовок: {'✅ НАЙДЕН' if header_locator.count() > 0 else '❌ НЕ НАЙДЕН'}")
+    debug_print(f"   - Описание: {'✅ НАЙДЕН' if desc_locator.count() > 0 else '❌ НЕ НАЙДЕН'}")
+    debug_print(f"   - Счётчик: {'✅ НАЙДЕН' if render_count_locator.count() > 0 else '❌ НЕ НАЙДЕН'}")
+    debug_print(f"   - Таймер: {'✅ НАЙДЕН' if timer_status_locator.count() > 0 else '❌ НЕ НАЙДЕН'}")
+
+    debug_print("\n🆗 Статус: Все базовые проверки пройдены")

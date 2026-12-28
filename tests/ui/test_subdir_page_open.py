@@ -56,6 +56,9 @@ def test_subdir_page_open(page: Page,screenshot_dir, debug_print):
         header_text = header_locator.inner_text().strip()
         current_path_text = location_path_locator.inner_text().strip()
 
+        # Получаем количество элементов списка (для отладки)
+        subdir_count = subdir_list_locator.count()
+
     # --- Шаг 4: Валидация URL и контента ---
     with allure.step("4. Проверка корректности URL и непустоты контента"):
         # Убеждаемся, что перешли на нужную страницу
@@ -75,7 +78,7 @@ def test_subdir_page_open(page: Page,screenshot_dir, debug_print):
 
     # --- Шаг 5: Фиксация визуального состояния страницы ---
     with allure.step("5. Создание скриншота и прикрепление к отчёту"):
-        screenshot_path = "./screenshots/subdir_page.png"
+        screenshot_path = screenshot_dir /"subdir_page.png"
         page.screenshot(path=screenshot_path)
         allure.attach.file(
             screenshot_path,
@@ -95,4 +98,12 @@ def test_subdir_page_open(page: Page,screenshot_dir, debug_print):
             attachment_type=allure.attachment_type.TEXT
         )
     # --- Отладочные принты (только для локального запуска) ---
-    debug_print
+    debug_print(f"\n✅ Страница Subdirectories успешно загружена")
+    debug_print(f"📍 URL: {page.url}")
+    debug_print(f"📄 Заголовок: '{header_text}'")
+    debug_print(f"🗺️ Текущий путь: '{current_path_text}'")
+    debug_print(f"📂 Найдено элементов списка поддиректорий: {subdir_count}")
+    if subdir_count == 0:
+        debug_print("⚠️ ВНИМАНИЕ: Список поддиректорий пуст!")
+    else:
+        debug_print(f"🆗 Статус: Все базовые элементы присутствуют")

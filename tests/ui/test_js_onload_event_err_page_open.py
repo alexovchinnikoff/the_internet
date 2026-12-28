@@ -95,7 +95,7 @@ def test_js_onload_event_err_page_open(page: Page,screenshot_dir, debug_print):
 
     # --- Шаг 8: Фиксация визуального состояния (Скриншот) ---
     with allure.step("8. Создание скриншота страницы"):
-        screenshot_path = "./screenshots/js_onload_error_page.png"
+        screenshot_path = screenshot_dir /"js_onload_error_page.png"
         page.screenshot(path=screenshot_path)
         allure.attach.file(
             screenshot_path,

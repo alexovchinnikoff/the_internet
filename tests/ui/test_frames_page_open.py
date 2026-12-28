@@ -65,7 +65,7 @@ def test_frames_page_open(page: Page,screenshot_dir, debug_print):
 
     # --- Шаг 9: Создание скриншота ---
     with allure.step("9. Создание скриншота страницы"):
-        screenshot_path = "./screenshots/frames_page.png"
+        screenshot_path = screenshot_dir /"frames_page.png"
         page.screenshot(path=screenshot_path)
         allure.attach.file(
             screenshot_path,

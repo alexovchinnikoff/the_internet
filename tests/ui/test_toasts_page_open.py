@@ -116,10 +116,7 @@ def test_toasts_page_open(page: Page,screenshot_dir, debug_print):
 
     # --- Шаг 7: Создание скриншота и прикрепление к отчёту ---
     with allure.step("Создание скриншота страницы"):
-        screenshot_dir = "./screenshots"
-        os.makedirs(screenshot_dir, exist_ok=True)
-
-        screenshot_path = "./screenshots/toasts_page_open.png"
+        screenshot_path = screenshot_dir /"toasts_page_open.png"
         page.screenshot(path=screenshot_path)
         allure.attach.file(
             screenshot_path,
@@ -142,10 +139,10 @@ def test_toasts_page_open(page: Page,screenshot_dir, debug_print):
 
     # --- Отладочные принты (только для локального запуска) ---
     debug_print(f"\n✅ Страница Toasts успешно загружена")
-        print(f"📍 URL: {page.url}")
-        print(f"📄 Заголовок: {header_locator.inner_text()}")
-        print(f"📝 Описание: {description_locator.inner_text()}")
-        print(f"📊 Счётчик тостов: {initial_count_text}")
-        print(f"⏱️ Длительность по умолчанию: {duration_value}")
-        print(f"📸 Скриншот сохранён: {screenshot_path}")
-        print("✅ Все базовые проверки пройдены")
+    debug_print(f"📍 URL: {page.url}")
+    debug_print(f"📄 Заголовок: {header_locator.inner_text()}")
+    debug_print(f"📝 Описание: {description_locator.inner_text()}")
+    debug_print(f"📊 Счётчик тостов: {initial_count_text}")
+    debug_print(f"⏱️ Длительность по умолчанию: {duration_value}")
+    debug_print(f"📸 Скриншот сохранён: {screenshot_path}")
+    debug_print("✅ Все базовые проверки пройдены")

@@ -94,7 +94,7 @@ def test_acc_iss_page_open(page: Page,screenshot_dir, debug_print):
 
     # --- Шаг 5: Фиксация визуального состояния страницы ---
     with allure.step("Создание скриншота и прикрепление к отчёту"):
-        screenshot_path = "./screenshots/acc_iss_page_screenshot.png"  # Относительный путь — безопаснее
+        screenshot_path = screenshot_dir/"acc_iss_page_screenshot.png"  # Относительный путь — безопаснее
         page.screenshot(path=screenshot_path)
         allure.attach.file(
             screenshot_path,

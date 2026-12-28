@@ -105,7 +105,7 @@ def test_sort_data_tab_page_open(page: Page,screenshot_dir, debug_print):
 
     # --- Шаг 8: Фиксация визуального состояния (Скриншот) ---
     with allure.step("8. Создание скриншота страницы"):
-        screenshot_path = "./screenshots/sort_data_tab_page.png"
+        screenshot_path = screenshot_dir /"sort_data_tab_page.png"
         page.screenshot(path=screenshot_path)
         allure.attach.file(
             screenshot_path,
@@ -127,13 +127,13 @@ def test_sort_data_tab_page_open(page: Page,screenshot_dir, debug_print):
 
     # --- Отладочные принты (только для локального запуска) ---
     debug_print("✅ Страница Data Tables успешно загружена")
-        print(f"📍 URL: {page.url}")
-        print(f"📄 Заголовок: {header_locator.inner_text()}")
-        print(f"📝 Описание: {desc_locator.inner_text()}")
-        print(f"📊 Таблица 1 (строк): {rows_t1_count}")
-        print(f"📊 Таблица 2 (строк): {rows_t2_count}")
-        print(f"👨‍💼 Строка Smith - Фамилия: {last_name}")
-        print(f"👨‍💼 Строка Smith - Имя: {first_name}")
-        print(f"✉️ Строка Smith - Email: {email}")
-        print(f"📸 Скриншот: {screenshot_path}")
-        print("✅ Все проверки пройдены")
+    debug_print(f"📍 URL: {page.url}")
+    debug_print(f"📄 Заголовок: {header_locator.inner_text()}")
+    debug_print(f"📝 Описание: {desc_locator.inner_text()}")
+    debug_print(f"📊 Таблица 1 (строк): {rows_t1_count}")
+    debug_print(f"📊 Таблица 2 (строк): {rows_t2_count}")
+    debug_print(f"👨‍💼 Строка Smith - Фамилия: {last_name}")
+    debug_print(f"👨‍💼 Строка Smith - Имя: {first_name}")
+    debug_print(f"✉️ Строка Smith - Email: {email}")
+    debug_print(f"📸 Скриншот: {screenshot_path}")
+    debug_print("✅ Все проверки пройдены")

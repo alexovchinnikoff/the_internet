@@ -38,7 +38,7 @@ def test_live_updates_page_open(page: Page,screenshot_dir, debug_print):
         updates_list_locator = page.locator(elms.UPDATES_LIST)
         skip_link_locator = page.locator(elms.SKIP_LINK)
         home_link_locator = page.locator(elms.HOME_LINK)
-        footer_locator = page.locator(elms.PAGE_FOOTER)
+        footer_locator = page.locator(elms.FOOTER)
 
     # --- Шаг 4: Валидация URL ---
     with allure.step("4. Проверка корректности URL"):
@@ -78,7 +78,7 @@ def test_live_updates_page_open(page: Page,screenshot_dir, debug_print):
 
     # --- Шаг 10: Фиксация визуального состояния (Скриншот) ---
     with allure.step("10. Создание скриншота страницы"):
-        screenshot_path = "./screenshots/live_updates_page.png"
+        screenshot_path = screenshot_dir /"live_updates_page.png"
         page.screenshot(path=screenshot_path)
         allure.attach.file(
             screenshot_path,
