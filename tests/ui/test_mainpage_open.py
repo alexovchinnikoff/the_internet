@@ -12,7 +12,7 @@ from pages.main_page import MainPage, MainPageElms
 @allure.description(
     "Проверяет загрузку главной страницы, наличие ключевых заголовков, ссылок и соответствие количества элементов ожидаемому.")
 @allure.severity(allure.severity_level.CRITICAL)
-def test_main_page_open(page: Page):
+def test_main_page_open(page: Page, screenshot_dir, debug_print):
     user = User(page)
     elms = MainPageElms()
     base_url = MainPage.url
@@ -45,9 +45,13 @@ def test_main_page_open(page: Page):
         assert links.count() == 76, f"Количество ссылок не соответствует ожидаемому (44). Найдено: {links.count()}"
 
     with allure.step("4. Фиксация результата (Скриншот и детали)"):
-        screenshot_path = "D:/Projects/the_internet/prtscr/open_main_page_screenshot.png"
+        screenshot_path = screenshot_dir / "open_main_page_screenshot.png"
         page.screenshot(path=screenshot_path)
-
+        allure.attach.file(
+            screenshot_path,
+            name="Скриншот страницы Locale & Time Zone",
+            attachment_type=allure.attachment_type.PNG
+        )
         # Прикрепляем скриншот к отчету Allure
         allure.attach.file(screenshot_path, name="main_page_screenshot", attachment_type=allure.attachment_type.PNG)
 
