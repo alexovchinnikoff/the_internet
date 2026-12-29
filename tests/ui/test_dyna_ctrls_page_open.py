@@ -36,7 +36,7 @@ def test_dyna_ctrls_page_open(page: Page,screenshot_dir, debug_print):
     # --- Шаг 2: Переход на страницу Dynamic Controls ---
     with allure.step("Переход на страницу Dynamic Controls"):
         user.click_element(MainPageElms.LINK_DYNACTRLS)
-        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
+        page.wait_for_load_state("networkidle")
 
     # --- Шаг 3: Инициализация локаторов ---
     with allure.step("Локализация элементов"):
@@ -69,7 +69,7 @@ def test_dyna_ctrls_page_open(page: Page,screenshot_dir, debug_print):
         desc_count = description_locator.count()
         assert desc_count > 0, "Описание не найдено в DOM"
         desc_text = description_locator.inner_text()
-        print(f"📄 Текст описания: '{desc_text}'")
+        debug_print(f"📄 Текст описания: '{desc_text}'")
 
         # Секции
         assert section_remove_add_locator.is_visible(), "Секция Remove/Add не видна"
@@ -86,9 +86,9 @@ def test_dyna_ctrls_page_open(page: Page,screenshot_dir, debug_print):
         assert footer_locator.count() > 0, "Футер не найден в DOM"
 
         # Диагностика для отладки
-        print(f"🔗 Skip-link: {'НАЙДЕН' if skip_link_locator.count() > 0 else 'НЕ НАЙДЕН'}")
-        print(f"🏠 Home-link: {'НАЙДЕН' if home_link_locator.count() > 0 else 'НЕ НАЙДЕН'}")
-        print(f"⛰️ Футер: {'НАЙДЕН' if footer_locator.count() > 0 else 'НЕ НАЙДЕН'}")
+        debug_print(f"🔗 Skip-link: {'НАЙДЕН' if skip_link_locator.count() > 0 else 'НЕ НАЙДЕН'}")
+        debug_print(f"🏠 Home-link: {'НАЙДЕН' if home_link_locator.count() > 0 else 'НЕ НАЙДЕН'}")
+        debug_print(f"⛰️ Футер: {'НАЙДЕН' if footer_locator.count() > 0 else 'НЕ НАЙДЕН'}")
 
     # --- Шаг 5: Проверка текстов кнопок ---
     with allure.step("Проверка текстов кнопок"):

@@ -38,7 +38,7 @@ def test_websoc_page_open(page: Page,screenshot_dir, debug_print):
     # --- Шаг 2: Переход на страницу WebSocket ---
     with allure.step("Клик по ссылке для перехода на страницу WebSocket"):
         user.click_element(MainPageElms.LINK_WEBSOC)
-        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
+        page.wait_for_load_state("networkidle")
 
     # --- Шаг 3: Инициализация локаторов элементов страницы ---
     with allure.step("Локализация ключевых элементов страницы WebSocket"):
@@ -90,9 +90,9 @@ def test_websoc_page_open(page: Page,screenshot_dir, debug_print):
     # --- Шаг 7: Создание скриншота и прикрепление к отчёту ---
     with allure.step("Создание скриншота страницы"):
         screenshot_path = screenshot_dir /"web_soc_page_open.png"
-        page.screenshot(path=str(screenshot_path))
+        page.screenshot(path=screenshot_path)
         allure.attach.file(
-            str(screenshot_path),
+            screenshot_path,
             name="Скриншот страницы WebSocket Page",
             attachment_type=allure.attachment_type.PNG
         )

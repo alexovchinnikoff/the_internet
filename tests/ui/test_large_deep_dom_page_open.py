@@ -25,7 +25,7 @@ def test_large_deep_dom_page_open(page: Page,screenshot_dir, debug_print):
     # --- Шаг 2: Переход на страницу Large & Deep DOM через меню ---
     with allure.step("2. Переход на страницу Large & Deep DOM через меню"):
         user.click_element(MainPageElms.LINK_LARGEDEEPDOM)
-        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
+        page.wait_for_load_state("networkidle")
 
     # --- Шаг 3: Инициализация локаторов ---
     with allure.step("3. Локализация ключевых элементов страницы"):
@@ -46,29 +46,23 @@ def test_large_deep_dom_page_open(page: Page,screenshot_dir, debug_print):
 
     # --- Шаг 5: Проверка видимости заголовка и описания ---
     with allure.step("5. Проверка видимости заголовка и описания"):
-        header_locator.wait_for(state="visible", timeout=10000)
         assert header_locator.is_visible(), "Заголовок 'Large & Deep DOM' не виден"
-
-        desc_locator.wait_for(state="visible", timeout=5000)
         assert desc_locator.is_visible(), "Описание страницы не видно"
 
     # --- Шаг 6: Проверка глубоко вложенного элемента ---
     with allure.step("6. Проверка глубоко вложенного элемента (No Siblings)"):
         # Даже в глубокой вложенности Playwright находит элемент по ID напрямую
-        no_siblings_locator.wait_for(state="visible", timeout=5000)
         assert no_siblings_locator.is_visible(), "Целевой элемент в глубокой вложенности не найден"
         assert "No siblings" in no_siblings_locator.inner_text(), \
             "Неверный текст в целевом элементе"
 
     # --- Шаг 7: Проверка sibling-элементов ---
     with allure.step("7. Проверка sibling-элементов"):
-        sibling_1_1_locator.wait_for(state="visible", timeout=3000)
         assert sibling_1_1_locator.is_visible(), "Элемент sibling-1.1 не найден"
         assert "1.1" in sibling_1_1_locator.inner_text(), "Неверный текст в sibling-1.1"
 
     # --- Шаг 8: Проверка большой таблицы ---
     with allure.step("8. Проверка большой таблицы"):
-        large_table_locator.wait_for(state="visible", timeout=5000)
         assert large_table_locator.is_visible(), "Большая таблица не видна"
 
     # --- Шаг 9: Проверка вспомогательных элементов ---

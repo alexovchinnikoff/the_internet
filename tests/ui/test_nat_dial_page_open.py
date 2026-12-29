@@ -26,7 +26,7 @@ def test_nat_dial_page_open(page: Page,screenshot_dir, debug_print):
     with allure.step("2. Переход на страницу Native Dialog через меню"):
         user.click_element(MainPageElms.LINK_NATDIAL)
         # Даём время на загрузку страницы
-        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
+        page.wait_for_load_state("networkidle")
 
     # --- Шаг 3: Инициализация локаторов ---
     with allure.step("3. Локализация ключевых элементов страницы"):
@@ -48,26 +48,20 @@ def test_nat_dial_page_open(page: Page,screenshot_dir, debug_print):
     # --- Шаг 5: Проверка заголовка и описания ---
     with allure.step("5. Проверка заголовка и описания"):
         # Ждём появления заголовка
-        header_locator.wait_for(state="visible", timeout=10000)
         assert header_locator.is_visible(), "Заголовок 'Native Dialog' не виден"
 
-        # Ждём описания и проверяем его видимость
-        desc_locator.wait_for(state="visible", timeout=10000)
+        # проверяем его видимость
         assert desc_locator.is_visible(), "Описание страницы не видно"
         desc_text = desc_locator.inner_text()
         assert "dialog" in desc_text.lower(), f"В описании отсутствует ключевое слово 'dialog'. Текст: '{desc_text}'"
 
     # --- Шаг 6: Проверка кнопок управления ---
     with allure.step("6. Проверка кнопок управления"):
-        open_modal_btn_locator.wait_for(state="visible", timeout=5000)
-        open_non_modal_btn_locator.wait_for(state="visible", timeout=5000)
-
         assert open_modal_btn_locator.is_visible(), "Кнопка открытия модального диалога не видна"
         assert open_non_modal_btn_locator.is_visible(), "Кнопка открытия немодального диалога не видна"
 
     # --- Шаг 7: Проверка начального состояния результата ---
     with allure.step("7. Проверка начального состояния результата"):
-        result_text_locator.wait_for(state="visible", timeout=5000)
         initial_result = result_text_locator.text_content()
         assert initial_result == "No dialog opened yet", f"Некорректный начальный текст: {initial_result}"
 

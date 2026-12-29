@@ -26,7 +26,7 @@ def test_js_onload_event_err_page_open(page: Page,screenshot_dir, debug_print):
     # --- Шаг 2: Переход на страницу JS onload error через меню ---
     with allure.step("2. Переход на страницу JS onload error через меню"):
         user.click_element(MainPageElms.LINK_JSONLOADEVENTERR)
-        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
+        page.wait_for_load_state("networkidle")
 
     # --- Шаг 3: Инициализация локаторов ---
     with allure.step("3. Локализация ключевых элементов страницы"):
@@ -42,7 +42,6 @@ def test_js_onload_event_err_page_open(page: Page,screenshot_dir, debug_print):
 
     # --- Шаг 5: Проверка видимости описания ошибки в DOM ---
     with allure.step("5. Проверка описания проблемы на странице (DOM)"):
-        content_locator.wait_for(state="visible", timeout=5000)
         assert content_locator.is_visible(), "Описание ошибки не видно"
 
         content_text = content_locator.inner_text()
@@ -62,7 +61,6 @@ def test_js_onload_event_err_page_open(page: Page,screenshot_dir, debug_print):
         page.on("console", lambda msg: errors.append(msg) if msg.type == "error" else None)
         page.reload()
         page.wait_for_load_state("networkidle")
-        page.wait_for_timeout(5000)  # Увеличенный таймаут
 
         if len(errors) > 0:
             # Ошибка найдена в консоли

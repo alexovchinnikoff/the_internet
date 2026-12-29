@@ -35,7 +35,7 @@ def test_brow_perms_page_open(page: Page,screenshot_dir, debug_print):
     # --- Шаг 2: Переход на страницу Browser Permissions ---
     with allure.step("Клик по ссылке для перехода на страницу Browser Permissions"):
         user.click_element(MainPageElms.LINK_BROWPERMS)
-        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
+        page.wait_for_load_state("networkidle")
 
     # --- Шаг 3: Инициализация локаторов элементов страницы ---
     with allure.step("Локализация ключевых элементов страницы"):
@@ -101,8 +101,8 @@ def test_brow_perms_page_open(page: Page,screenshot_dir, debug_print):
         assert btn_camera_on_locator.is_visible(), "Кнопка включения камеры не видна"
         assert btn_camera_off_locator.is_visible(), "Кнопка выключения камеры не видна"
 
-    # --- Шаг 7: Проверка структурных секций (ИСПРАВЛЕНО) ---
-    # Вместо проверки всей группы элементов (которая ломалась), проверяем наличие заголовков секций в DOM
+    # --- Шаг 7: Проверка структурных секций ---
+    # Вместо проверки всей группы элементов, проверяем наличие заголовков секций в DOM
     # и видимость ключевых элементов внутри них.
     with allure.step("Проверка структурных секций страницы"):
         # Проверяем наличие заголовков секций в DOM (это надежнее, чем is_visible() для группы элементов)
@@ -153,7 +153,6 @@ def test_brow_perms_page_open(page: Page,screenshot_dir, debug_print):
     # --- Шаг 10: Создание скриншота и прикрепление к отчёту ---
     with allure.step("Создание скриншота страницы"):
         screenshot_path = screenshot_dir/"brow_perms_page_open.png"
-
         page.screenshot(path=screenshot_path)
         allure.attach.file(
             screenshot_path,

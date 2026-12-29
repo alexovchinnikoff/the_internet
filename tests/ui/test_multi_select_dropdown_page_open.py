@@ -25,7 +25,7 @@ def test_multiple_select_dropdown_page_open(page: Page,screenshot_dir, debug_pri
     # --- Шаг 2: Переход на страницу Multiple Select через меню ---
     with allure.step("2. Переход на страницу Multiple Select через меню"):
         user.click_element(MainPageElms.LINK_MULTISELDROP)
-        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
+        page.wait_for_load_state("networkidle")
 
     # --- Шаг 3: Инициализация локаторов ---
     with allure.step("3. Локализация ключевых элементов страницы"):
@@ -44,10 +44,8 @@ def test_multiple_select_dropdown_page_open(page: Page,screenshot_dir, debug_pri
 
     # --- Шаг 5: Проверка видимости заголовка и описания ---
     with allure.step("5. Проверка видимости заголовка и описания"):
-        header_locator.wait_for(state="visible", timeout=10000)
         assert header_locator.is_visible(), "Заголовок 'Multiple Select Dropdown List' не виден"
 
-        desc_locator.wait_for(state="visible", timeout=5000)
         assert desc_locator.is_visible(), "Описание страницы не видно"
         desc_text = desc_locator.inner_text()
         assert "Hold Ctrl (Cmd on a Mac) or Shift to select more than one option." in desc_text, \
@@ -55,7 +53,6 @@ def test_multiple_select_dropdown_page_open(page: Page,screenshot_dir, debug_pri
 
     # --- Шаг 6: Проверка наличия выпадающего списка ---
     with allure.step("6. Проверка наличия выпадающего списка с множественным выбором"):
-        dropdown_locator.wait_for(state="visible", timeout=5000)
         assert dropdown_locator.is_visible(), "Выпадающий список не виден"
 
         # Получаем значение атрибута 'multiple'

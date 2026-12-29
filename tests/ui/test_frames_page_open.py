@@ -25,7 +25,7 @@ def test_frames_page_open(page: Page,screenshot_dir, debug_print):
     # --- Шаг 2: Переход на страницу Frames через меню ---
     with allure.step("2. Переход на страницу Frames через меню"):
         user.click_element(MainPageElms.LINK_FRAMES)
-        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
+        page.wait_for_load_state("networkidle")
 
     # --- Шаг 3: Инициализация локаторов элементов страницы ---
     with allure.step("3. Локализация элементов страницы"):
@@ -44,13 +44,11 @@ def test_frames_page_open(page: Page,screenshot_dir, debug_print):
 
     # --- Шаг 5: Проверка заголовка ---
     with allure.step("5. Проверка видимости заголовка"):
-        header_locator.wait_for(state="visible", timeout=5000)
         assert header_locator.is_visible(), "Заголовок 'Frames' не виден"
         header_text = header_locator.inner_text()
 
     # --- Шаг 6: Проверка контейнера контента ---
     with allure.step("6. Проверка видимости контейнера контента"):
-        container_locator.wait_for(state="visible", timeout=5000)
         assert container_locator.is_visible(), "Контейнер контента не виден"
 
     # --- Шаг 7: Проверка ссылок на подразделы ---

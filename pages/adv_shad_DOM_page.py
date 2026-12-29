@@ -35,6 +35,8 @@ class AdvShadDOMPageElms:
     STAR_4 = "//button[@type='button' and @id='star-4']"
     STAR_5 = "//button[@type='button' and @id='star-5']"
 
+    RATING_ELM = "//star-rating[@id='rating']"
+
 
 class AdvShadDOMPage:
     url = "https://the-internet.herokuapp.com/shadowdom_advanced/"

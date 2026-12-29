@@ -25,7 +25,7 @@ def test_large_form_page_open(page: Page,screenshot_dir, debug_print):
     # --- Шаг 2: Переход на страницу Large Form через меню ---
     with allure.step("2. Переход на страницу Large Form через меню"):
         user.click_element(MainPageElms.LINK_LARGEFORM)
-        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
+        page.wait_for_load_state("networkidle")
 
     # --- Шаг 3: Инициализация локаторов ---
     with allure.step("3. Локализация ключевых элементов страницы"):
@@ -46,23 +46,16 @@ def test_large_form_page_open(page: Page,screenshot_dir, debug_print):
 
     # --- Шаг 5: Проверка видимости заголовка и описания ---
     with allure.step("5. Проверка видимости заголовка и описания"):
-        header_locator.wait_for(state="visible", timeout=10000)
         assert header_locator.is_visible(), "Заголовок 'Large Form' не виден"
-
-        desc_locator.wait_for(state="visible", timeout=5000)
         assert desc_locator.is_visible(), "Описание страницы не видно"
 
     # --- Шаг 6: Проверка полей секции 'Account' ---
     with allure.step("6. Проверка полей секции 'Account'"):
-        first_name_locator.wait_for(state="visible", timeout=3000)
         assert first_name_locator.is_visible(), "Поле 'First Name' не видно"
 
     # --- Шаг 7: Проверка кнопок формы ---
     with allure.step("7. Проверка кнопок формы"):
-        submit_btn_locator.wait_for(state="visible", timeout=3000)
         assert submit_btn_locator.is_visible(), "Кнопка 'Submit' не видна"
-
-        reset_btn_locator.wait_for(state="visible", timeout=3000)
         assert reset_btn_locator.is_visible(), "Кнопка 'Reset' не видна"
 
     # --- Шаг 8: Проверка вспомогательных элементов ---

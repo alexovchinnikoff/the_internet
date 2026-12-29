@@ -37,7 +37,7 @@ def test_entry_ad_page_open(page: Page,screenshot_dir, debug_print):
     # --- Шаг 2: Переход на страницу Entry Ad ---
     with allure.step("Клик по ссылке для перехода на страницу Entry Ad"):
         user.click_element(MainPageElms.LINK_ENTRYAD)
-        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
+        page.wait_for_load_state("networkidle")
 
     # --- Шаг 3: Инициализация локаторов элементов страницы ---
     with allure.step("Локализация ключевых элементов страницы Entry Ad"):
@@ -84,15 +84,12 @@ def test_entry_ad_page_open(page: Page,screenshot_dir, debug_print):
         # Сначала проверяем, есть ли элемент в DOM вообще
         footer_count = footer_locator.count()
         if footer_count == 0:
-            print("⚠️ Футер отсутствует в DOM — это ожидаемо для страницы Entry Ad")
+            debug_print("⚠️ Футер отсутствует в DOM — это ожидаемо для страницы Entry Ad")
         else:
             # Если элемент есть в DOM, проверяем его видимость
             is_footer_visible = footer_locator.is_visible()
             if not is_footer_visible:
-                print(f"🔍 Футер есть в DOM, но не виден. CSS стили: {footer_locator.get_attribute('style')}")
-
-        # Убираем жёсткий ассерт — футер может отсутствовать
-        # assert footer_locator.is_visible(), "Футер страницы не найден"
+                debug_print(f"🔍 Футер есть в DOM, но не виден. CSS стили: {footer_locator.get_attribute('style')}")
 
     # --- Шаг 7: Фиксация результатов в отчёте Allure ---
     with allure.step("Фиксация результатов проверки базовых элементов"):

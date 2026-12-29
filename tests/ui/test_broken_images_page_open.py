@@ -42,7 +42,7 @@ def test_broken_imgs_page_open(page: Page,screenshot_dir, debug_print):
     # --- Шаг 2: Переход на страницу Broken Images ---
     with allure.step("Клик по ссылке для перехода на страницу Broken Images"):
         user.click_element(MainPageElms.LINK_BROKENIMGS)
-        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
+        page.wait_for_load_state("networkidle")
 
     # --- Шаг 3: Инициализация локаторов элементов страницы ---
     with allure.step("Локализация ключевых элементов страницы"):
@@ -88,7 +88,6 @@ def test_broken_imgs_page_open(page: Page,screenshot_dir, debug_print):
     # --- Шаг 6: Создание скриншота и прикрепление к отчёту ---
     with allure.step("Создание скриншота страницы"):
         screenshot_path = screenshot_dir/"broken_imgs_page_open.png"
-
         page.screenshot(path=screenshot_path)
         allure.attach.file(
             screenshot_path,
@@ -119,7 +118,5 @@ def test_broken_imgs_page_open(page: Page,screenshot_dir, debug_print):
         src = img.get_attribute("src")
         visible = img.is_visible()
         debug_print(f"   🖼️ Изображение {i + 1}: src='{src}', видно={visible}")
-
-
     debug_print(f"📸 Скриншот сохранён: {screenshot_path}")
     debug_print("✅ Все базовые проверки пройдены")

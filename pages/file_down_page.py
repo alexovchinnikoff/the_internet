@@ -8,7 +8,7 @@ class FileDownPageElms:
     DOWNLOAD_CONTAINER = "//div[@id='content']/div[@class='example']"
 
     # --- Все ссылки на скачивание файлов ---
-    ALL_DOWNLOAD_LINKS = "//div[@id='content']/div[@class='example']/a[contains(@href, '/download/')]"
+    DOWNLOAD_LINKS = "//div[@id='content']//a[starts-with(@href, 'download/')]"
 
     # --- Конкретные файлы (по имени) ---
     # Изображения

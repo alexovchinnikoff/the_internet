@@ -39,7 +39,7 @@ def test_toasts_page_open(page: Page,screenshot_dir, debug_print):
     # --- Шаг 2: Переход на страницу Toasts ---
     with allure.step("Клик по ссылке для перехода на страницу Toasts"):
         user.click_element(MainPageElms.LINK_TOASTS)
-        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
+        page.wait_for_load_state("networkidle")
 
     # --- Шаг 3: Инициализация локаторов элементов страницы ---
     with allure.step("Локализация ключевых элементов страницы Toasts"):
@@ -81,10 +81,10 @@ def test_toasts_page_open(page: Page,screenshot_dir, debug_print):
 
         # Логируем состояние, но НЕ делаем assert is_visible()
         # Контейнер может быть пустым и скрытым до первого тоста - это нормально
-        print(f"📐 Контейнер #toasts найден в DOM: {count > 0}")
-        print(f"👀 Контейнер #toasts виден: {is_visible}")
+        debug_print(f"📐 Контейнер #toasts найден в DOM: {count > 0}")
+        debug_print(f"👀 Контейнер #toasts виден: {is_visible}")
         if not is_visible and count > 0:
-            print("⚠️ Контейнер существует, но не виден (ожидаемое поведение для пустой страницы)")
+            debug_print("⚠️ Контейнер существует, но не виден (ожидаемое поведение для пустой страницы)")
 
     # --- Шаг 5: Проверка начального состояния элементов ---
     with allure.step("Проверка начального состояния элементов"):

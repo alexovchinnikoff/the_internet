@@ -41,7 +41,7 @@ def test_dyna_load_page_open(page: Page,screenshot_dir, debug_print):
     # --- Шаг 2: Переход на страницу Dynamic Loading ---
     with allure.step("Клик по ссылке для перехода на страницу Dynamic Loading"):
         user.click_element(MainPageElms.LINK_DYNALOAD)
-        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
+        page.wait_for_load_state("networkidle")
 
     # --- Шаг 3: Инициализация локаторов элементов страницы ---
     with allure.step("Локализация ключевых элементов страницы Dynamic Loading"):
@@ -55,7 +55,7 @@ def test_dyna_load_page_open(page: Page,screenshot_dir, debug_print):
 
     # --- Шаг 4: Валидация URL и базовых элементов ---
     with allure.step("Проверка корректности URL и видимости элементов"):
-        # Проверяем, что URL соответствует ожидаемому (не /abtest, а /dynamic_loading)
+        # Проверяем, что URL соответствует ожидаемому
         assert "/dynamic_loading" in page.url, f"Ожидался URL с '/dynamic_loading', но получен: {page.url}"
 
         # Проверяем видимость базовых элементов, которые пользователь видит сразу

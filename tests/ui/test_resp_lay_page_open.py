@@ -25,7 +25,7 @@ def test_resp_lay_page_open(page: Page,screenshot_dir, debug_print):
     # --- Шаг 2: Переход на страницу Responsive через меню ---
     with allure.step("2. Переход на страницу Responsive через меню"):
         user.click_element(MainPageElms.LINK_RESPLAY)
-        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
+        page.wait_for_load_state("networkidle")
 
     # --- Шаг 3: Инициализация локаторов ---
     with allure.step("3. Локализация ключевых элементов страницы"):

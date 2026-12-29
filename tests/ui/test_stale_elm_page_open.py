@@ -32,7 +32,7 @@ def test_stale_elm_page_open(page: Page,screenshot_dir, debug_print):
     # --- Шаг 2: Переход на страницу Stale Element ---
     with allure.step("2. Переход на страницу Stale Element через меню"):
         user.click_element(MainPageElms.LINK_STALEELM)
-        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
+        page.wait_for_load_state("networkidle")
 
     # --- Шаг 3: Инициализация локаторов ---
     with allure.step("3. Локализация ключевых элементов страницы"):

@@ -34,7 +34,7 @@ def test_subdir_page_open(page: Page,screenshot_dir, debug_print):
     # --- Шаг 2: Переход на страницу поддиректорий ---
     with allure.step("2. Переход на страницу поддиректорий"):
         user.click_element(MainPageElms.LINK_SUBDIR)
-        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
+        page.wait_for_load_state("networkidle")
 
     # --- Шаг 3: Инициализация локаторов и проверка ключевых элементов ---
     with allure.step("3. Локализация и проверка видимости основных элементов страницы"):

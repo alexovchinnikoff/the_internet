@@ -25,7 +25,7 @@ def test_radio_buttons_page_open(page: Page,screenshot_dir, debug_print):
     # --- Шаг 2: Переход на страницу Radio Buttons через меню ---
     with allure.step("2. Переход на страницу Radio Buttons через меню"):
         user.click_element(MainPageElms.LINK_RADBUT)
-        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
+        page.wait_for_load_state("networkidle")
 
     # --- Шаг 3: Инициализация локаторов ---
     with allure.step("3. Локализация ключевых элементов страницы"):

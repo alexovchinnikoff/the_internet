@@ -30,7 +30,7 @@ def test_vis_diff_page_open(page: Page,screenshot_dir, debug_print):
     # Шаг 2: Переход на страницу Visual Differences
     with allure.step("Переход на страницу Visual Differences"):
         user.click_element(MainPageElms.LINK_VISDIFF)
-        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
+        page.wait_for_load_state("networkidle")
 
     # Шаг 3: Инициализация локаторов
     with allure.step("Локализация элементов страницы"):
@@ -72,7 +72,6 @@ def test_vis_diff_page_open(page: Page,screenshot_dir, debug_print):
     # Шаг 7: Создание скриншота
     with allure.step("Создание скриншота страницы"):
         screenshot_path = screenshot_dir /"vis_diff_page_open.png"
-
         page.screenshot(path=screenshot_path)
         allure.attach.file(
             screenshot_path,

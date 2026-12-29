@@ -39,7 +39,7 @@ def test_checkboxes_page_open(page: Page,screenshot_dir, debug_print):
     # --- Шаг 2: Переход на страницу Checkboxes ---
     with allure.step("Клик по ссылке для перехода на страницу Checkboxes"):
         user.click_element(MainPageElms.LINK_CHECKBOXES)
-        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
+        page.wait_for_load_state("networkidle")
 
     # --- Шаг 3: Инициализация локаторов элементов страницы ---
     with allure.step("Локализация ключевых элементов страницы"):
@@ -84,7 +84,6 @@ def test_checkboxes_page_open(page: Page,screenshot_dir, debug_print):
     # --- Шаг 6: Создание скриншота и прикрепление к отчёту ---
     with allure.step("Создание скриншота страницы"):
         screenshot_path = screenshot_dir/"checkboxes_page_open.png"
-
         page.screenshot(path=screenshot_path)
         allure.attach.file(
             screenshot_path,

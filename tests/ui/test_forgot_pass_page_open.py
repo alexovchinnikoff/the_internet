@@ -25,7 +25,7 @@ def test_forgot_pass_page_open(page: Page,screenshot_dir, debug_print):
     # --- Шаг 2: Переход на страницу Forgot Password через меню ---
     with allure.step("2. Переход на страницу Forgot Password через меню"):
         user.click_element(MainPageElms.LINK_FORGOTPASS)
-        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
+        page.wait_for_load_state("networkidle")
 
     # --- Шаг 3: Инициализация локаторов элементов страницы ---
     with allure.step("3. Локализация элементов страницы"):
@@ -44,13 +44,11 @@ def test_forgot_pass_page_open(page: Page,screenshot_dir, debug_print):
 
     # --- Шаг 5: Проверка заголовка ---
     with allure.step("5. Проверка видимости заголовка"):
-        header_locator.wait_for(state="visible", timeout=5000)
         assert header_locator.is_visible(), "Заголовок 'Forgot Password' не виден"
         header_text = header_locator.inner_text()
 
     # --- Шаг 6: Проверка видимости формы и её элементов ---
     with allure.step("6. Проверка видимости формы и её полей"):
-        form_locator.wait_for(state="visible", timeout=5000)
         assert form_locator.is_visible(), "Форма восстановления пароля не видна"
 
         assert email_field_locator.is_visible(), "Поле ввода email не видно"
@@ -60,17 +58,17 @@ def test_forgot_pass_page_open(page: Page,screenshot_dir, debug_print):
     with allure.step("7. Проверка контейнера для сообщений"):
         flash_container = page.locator(elms.RESULT_MESSAGE)
 
-        print(f"🔍 Ищем контейнер сообщений по локатору: {elms.RESULT_MESSAGE}")
-        print(f"📐 Количество найденных элементов: {flash_container.count()}")
+        debug_print(f"🔍 Ищем контейнер сообщений по локатору: {elms.RESULT_MESSAGE}")
+        debug_print(f"📐 Количество найденных элементов: {flash_container.count()}")
 
         if flash_container.count() == 0:
-            print("❌ Контейнер сообщений НЕ найден в DOM")
+            debug_print("❌ Контейнер сообщений НЕ найден в DOM")
             # Дополнительно: проверьте базовый контейнер flash-messages
             base_flash = page.locator("//div[@id='flash-messages']")
-            print(f"Базовый контейнер #flash-messages найден: {base_flash.count() > 0}")
+            debug_print(f"Базовый контейнер #flash-messages найден: {base_flash.count() > 0}")
         else:
             is_visible = flash_container.is_visible()
-            print(f"👀 Контейнер сообщений {'виден' if is_visible else 'скрыт'}")
+            debug_print(f"👀 Контейнер сообщений {'виден' if is_visible else 'скрыт'}")
 
         assert flash_container.count() == 1, "Контейнер сообщений не найден в DOM"
 

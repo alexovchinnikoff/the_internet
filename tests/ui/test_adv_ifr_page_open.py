@@ -117,12 +117,12 @@ def test_adv_ifr_page_open(page: Page,screenshot_dir, debug_print):
 
         # Проверяем атрибут src
         src_attr = iframe_element.first.get_attribute("src")
-        print(f"Src iframe: {src_attr}")
+        debug_print(f"Src iframe: {src_attr}")
         assert src_attr and "frame" in src_attr, "Атрибут src у iframe некорректен"
 
     # --- Шаг 8: Фиксация визуального состояния страницы ---
     with allure.step("Создание скриншота и прикрепление к отчёту"):
-        screenshot_path = screenshot_dir/"adv_ifr_page_screenshot.png"  # Относительный путь — безопаснее
+        screenshot_path = screenshot_dir/"adv_ifr_page_screenshot.png"
         page.screenshot(path=screenshot_path)
         allure.attach.file(
             screenshot_path,

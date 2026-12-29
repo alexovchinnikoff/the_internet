@@ -32,7 +32,7 @@ def test_wysiwyg_ed_page_open(page: Page, screenshot_dir, debug_print):
     # --- Шаг 2: Переход на страницу WYSIWYG Editor ---
     with allure.step("Клик по ссылке для перехода на страницу WYSIWYG Editor"):
         user.click_element(MainPageElms.LINK_WYSIWYG)
-        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
+        page.wait_for_load_state("networkidle")
 
     # --- Шаг 3: Инициализация локаторов элементов страницы ---
     with allure.step("Локализация ключевых элементов страницы WYSIWYG Editor"):
@@ -88,9 +88,9 @@ def test_wysiwyg_ed_page_open(page: Page, screenshot_dir, debug_print):
     # --- Шаг 10: Создание скриншота и прикрепление к отчёту ---
     with allure.step("Создание скриншота страницы"):
         screenshot_path = screenshot_dir / "wysiwyg_ed_page_open.png"
-        page.screenshot(path=str(screenshot_path))
+        page.screenshot(path=screenshot_path)
         allure.attach.file(
-            str(screenshot_path),
+            screenshot_path,
             name="Скриншот страницы WYSIWYG Editor",
             attachment_type=allure.attachment_type.PNG
         )

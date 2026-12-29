@@ -44,7 +44,7 @@ def test_adv_shad_dom_page_open(page: Page,screenshot_dir, debug_print):
     # --- Шаг 2: Переход на страницу Advanced Shadow DOM ---
     with allure.step("Клик по ссылке для перехода на страницу Advanced Shadow DOM"):
         user.click_element(MainPageElms.LINK_ADVSHADDOM)
-        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
+        page.wait_for_load_state("networkidle")
 
     # --- Шаг 3: Инициализация локаторов элементов страницы ---
     with allure.step("Локализация ключевых элементов страницы"):
@@ -76,6 +76,8 @@ def test_adv_shad_dom_page_open(page: Page,screenshot_dir, debug_print):
         star_3_locator = page.locator(elms.STAR_3)
         star_4_locator = page.locator(elms.STAR_4)
         star_5_locator = page.locator(elms.STAR_5)
+
+        rating_elm = page.locator(elms.RATING_ELM)
 
     # --- Шаг 4: Валидация URL и базовых элементов ---
     with allure.step("Проверка корректности URL и видимости базовых элементов"):
@@ -117,12 +119,39 @@ def test_adv_shad_dom_page_open(page: Page,screenshot_dir, debug_print):
         # Элемент результата может быть скрыт, если форма не отправлена
         # assert form_result_locator.is_visible(), "Элемент результата формы не виден"
 
-    # --- Шаг 7: Проверка элементов рейтинга (звёзд) ---
-    with allure.step("Проверка элементов рейтинга (звёзд)"):
-        stars = [star_1_locator, star_2_locator, star_3_locator, star_4_locator, star_5_locator]
-        for i, star in enumerate(stars, start=1):
-            assert star.count() > 0, f"Звезда №{i} отсутствует в DOM"
-            assert star.is_visible(), f"Звезда №{i} не видна"
+        # --- Шаг 7: Проверка элементов рейтинга (звёзд) ---
+    with allure.step("Проверка элементов рейтинга (звёзд) через Shadow DOM"):
+        # Находим кастомный элемент <star-rating>
+        try:
+            # Получаем доступ к Shadow DOM через evaluate
+            stars_data = rating_elm.evaluate("""
+                (el) => {
+                    const shadowRoot = el.shadowRoot;
+                    if (!shadowRoot) {
+                        throw new Error('Shadow DOM не найден');
+                    }
+
+                    const buttons = shadowRoot.querySelectorAll('button');
+                    return Array.from(buttons).map(button => ({
+                        id: button.id,
+                        visible: !button.hidden && button.offsetParent !== null,
+                        text: button.textContent.trim()
+                    }));
+                }
+            """)
+
+            debug_print(f"🔍 Найдено звёзд в Shadow DOM: {len(stars_data)}")
+            assert len(stars_data) == 5, f"Ожидалось 5 звёзд, найдено: {len(stars_data)}"
+
+            for star in stars_data:
+                assert star['visible'] is True, f"Звезда {star['id']} не видна"
+                debug_print(f"✅ Звезда {star['id']}: '{star['text']}' — присутствует и видна")
+
+            debug_print("✅ Все 5 звёзд успешно найдены внутри Shadow DOM элемента star-rating")
+
+        except Exception as e:
+            debug_print(f"❌ Ошибка при работе с Shadow DOM: {e}")
+            raise
 
     # --- Шаг 8: Фиксация результатов в отчёте Allure ---
     with allure.step("Фиксация результатов проверки базовых элементов"):

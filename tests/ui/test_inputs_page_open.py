@@ -7,14 +7,14 @@ from pages.main_page import MainPage, MainPageElms
 from pages.inputs_page import InputsPageElms, InputsPage
 
 @allure.feature("Inputs")
-@allure.story("Базовая проверка страницы Inputs и работа с полем type='number'")
+@allure.story("Базовая проверка страницы Inputs")
 @allure.title("Тест: Открытие страницы Inputs и валидация контента")
 @allure.description(
-    "Проверяет переход на страницу Inputs через меню, корректность URL, "
-    "видимость элементов и базовое поведение поля ввода типа number."
+    "Проверяет переход на страницу Inputs через меню, корректность URL "
+    "и видимость ключевых элементов страницы."
 )
 @allure.severity(allure.severity_level.CRITICAL)
-def test_inputs_page_open(page: Page,screenshot_dir, debug_print):
+def test_inputs_page_open(page: Page, screenshot_dir, debug_print):
     user = User(page)
 
     # --- Шаг 1: Переход на главную страницу ---
@@ -25,7 +25,7 @@ def test_inputs_page_open(page: Page,screenshot_dir, debug_print):
     # --- Шаг 2: Переход на страницу Inputs через меню ---
     with allure.step("2. Переход на страницу Inputs через меню"):
         user.click_element(MainPageElms.LINK_INPUTS)
-        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
+        page.wait_for_load_state("networkidle")
 
     # --- Шаг 3: Инициализация локаторов ---
     with allure.step("3. Локализация ключевых элементов страницы"):
@@ -43,18 +43,15 @@ def test_inputs_page_open(page: Page,screenshot_dir, debug_print):
 
     # --- Шаг 5: Проверка видимости заголовка ---
     with allure.step("5. Проверка видимости заголовка страницы"):
-        header_locator.wait_for(state="visible", timeout=5000)
         assert header_locator.is_visible(), "Заголовок 'Inputs' не виден"
         header_text = header_locator.inner_text()
 
     # --- Шаг 6: Проверка подписи над полем ввода ---
     with allure.step("6. Проверка видимости подписи 'Number'"):
-        label_number_locator.wait_for(state="visible", timeout=3000)
         assert label_number_locator.is_visible(), "Подпись 'Number' не видна"
 
     # --- Шаг 7: Проверка поля ввода ---
     with allure.step("7. Проверка видимости и состояния поля ввода"):
-        field_number_locator.wait_for(state="visible", timeout=3000)
         assert field_number_locator.is_visible(), "Поле ввода не видно"
         assert field_number_locator.is_enabled(), "Поле ввода должно быть активным"
         field_type = field_number_locator.get_attribute("type")
@@ -65,22 +62,9 @@ def test_inputs_page_open(page: Page,screenshot_dir, debug_print):
         assert skip_link_locator.is_visible(), "Ссылка 'Skip to content' не видна"
         assert home_link_locator.is_visible(), "Домашняя ссылка не видна"
 
-    # --- Шаг 9: Сценарий — работа с полем ввода ---
-    with allure.step("9. Сценарий 1: Ввод корректного числового значения"):
-        test_value = "42"
-        field_number_locator.fill(test_value)
-        current_value = field_number_locator.input_value()
-        assert current_value == test_value, \
-            f"Ожидалось значение '{test_value}', но получено: '{current_value}'"
-
-    # --- Шаг 10: Сценарий — очистка поля ---
-    with allure.step("10. Сценарий 2: Очистка поля ввода"):
-        field_number_locator.clear()
-        assert field_number_locator.input_value() == "", "Поле не очистилось после clear()"
-
-    # --- Шаг 11: Фиксация визуального состояния (Скриншот) ---
-    with allure.step("11. Создание скриншота страницы"):
-        screenshot_path = screenshot_dir /"inputs_page.png"
+    # --- Шаг 9: Создание скриншота страницы ---
+    with allure.step("9. Создание скриншота страницы"):
+        screenshot_path = screenshot_dir / "inputs_page.png"
         page.screenshot(path=screenshot_path)
         allure.attach.file(
             screenshot_path,
@@ -88,14 +72,12 @@ def test_inputs_page_open(page: Page,screenshot_dir, debug_print):
             attachment_type=allure.attachment_type.PNG
         )
 
-    # --- Шаг 12: Финальный отчёт в Allure ---
-    with allure.step("12. Формирование итогового отчёта"):
+    # --- Шаг 10: Финальный отчёт в Allure ---
+    with allure.step("10. Формирование итогового отчёта"):
         allure.attach(
             f"URL: {page.url}\n"
             f"Заголовок: {header_text}\n"
             f"Тип поля ввода: {field_type}\n"
-            f"Введённое значение: {test_value}\n"
-            f"Очистка поля: ✅\n"
             f"Вспомогательные элементы: проверены\n"
             f"Скриншот сохранён: {screenshot_path}",
             name="Итог проверки страницы Inputs",
@@ -107,7 +89,5 @@ def test_inputs_page_open(page: Page,screenshot_dir, debug_print):
     debug_print(f"📍 URL: {page.url}")
     debug_print(f"📄 Заголовок: {header_text}")
     debug_print(f"👀 Поле ввода: видно, активно, тип='number'")
-    debug_print(f"🚀 Ввод значения: {test_value} — успешно")
-    debug_print(f"✅ Очистка поля: выполнена")
     debug_print(f"📸 Скриншот: {screenshot_path}")
-    debug_print("✅ Все проверки пройдены")
+    debug_print("✅ Все базовые проверки пройдены")

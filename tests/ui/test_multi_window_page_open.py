@@ -24,9 +24,8 @@ def test_multi_window_page_open(page: Page,screenshot_dir, debug_print):
 
     # --- Шаг 2: Переход на страницу New Window через меню ---
     with allure.step("2. Переход на страницу New Window через меню"):
-        # Убедитесь, что имя локатора совпадает с тем, что в MainPageElms
         user.click_element(MainPageElms.LINK_MULTIWINDOW)
-        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
+        page.wait_for_load_state("networkidle")
 
     # --- Шаг 3: Инициализация локаторов ---
     with allure.step("3. Локализация ключевых элементов страницы"):
@@ -37,18 +36,17 @@ def test_multi_window_page_open(page: Page,screenshot_dir, debug_print):
         skip_link_locator = page.locator(elms.SKIP_LINK)
         home_link_locator = page.locator(elms.HOME_LINK)
         footer_locator = page.locator(elms.FOOTER)
+
         # --- Шаг 4: Валидация URL ---
         with allure.step("4. Проверка корректности URL"):
             assert "/windows" in page.url, f"Ожидался URL с '/windows', но получен: {page.url}"
 
         # --- Шаг 5: Проверка видимости заголовка ---
         with allure.step("5. Проверка видимости заголовка"):
-            header_locator.wait_for(state="visible", timeout=10000)
             assert header_locator.is_visible(), "Заголовок 'Opening a new window' не виден"
 
         # --- Шаг 6: Проверка ссылки для открытия нового окна ---
         with allure.step("6. Проверка наличия и атрибутов ссылки на новое окно"):
-            link_locator.wait_for(state="visible", timeout=5000)
             assert link_locator.is_visible(), "Ссылка для открытия нового окна не видна"
 
             # Проверяем target

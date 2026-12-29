@@ -25,7 +25,7 @@ def test_form_auth_page_open(page: Page,screenshot_dir, debug_print):
     # --- Шаг 2: Переход на страницу авторизации через меню ---
     with allure.step("2. Переход на страницу авторизации через меню"):
         user.click_element(MainPageElms.LINK_FORMAUTH)
-        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
+        page.wait_for_load_state("networkidle")
 
     # --- Шаг 3: Инициализация локаторов элементов страницы ---
     with allure.step("3. Локализация элементов страницы"):
@@ -43,9 +43,6 @@ def test_form_auth_page_open(page: Page,screenshot_dir, debug_print):
 
     # --- Шаг 5: Проверка заголовка и описания ---
     with allure.step("5. Проверка видимости заголовка и описания"):
-        header_locator.wait_for(state="visible", timeout=5000)
-        description_locator.wait_for(state="visible", timeout=5000)
-
         assert header_locator.is_visible(), "Заголовок 'Login Page' не виден"
         assert description_locator.is_visible(), "Описание функциональности не видно"
 
@@ -54,7 +51,6 @@ def test_form_auth_page_open(page: Page,screenshot_dir, debug_print):
 
     # --- Шаг 6: Проверка видимости формы и её элементов ---
     with allure.step("6. Проверка видимости формы авторизации и её полей"):
-        form_locator.wait_for(state="visible", timeout=5000)
         assert form_locator.is_visible(), "Форма авторизации не видна"
 
         # Проверяем видимость полей ввода

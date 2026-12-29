@@ -19,7 +19,6 @@ from pages.digest_auth_page import DigestAuthPage, DigestAuthPageElms
     "2. Проверка корректности URL после перехода.\n"
     "3. Валидация видимости ключевых элементов страницы (заголовок и основной текст).\n"
     "4. Фиксация результата (скриншот и детали страницы).\n\n"
-    "Примечание: Таймаут увеличен до 90 000 мс из‑за особенностей сервера Heroku (может просыпаться до 60–70 секунд)."
 )
 @allure.severity(allure.severity_level.CRITICAL)
 def test_digest_auth_page_open(page: Page,screenshot_dir, debug_print):
@@ -41,7 +40,7 @@ def test_digest_auth_page_open(page: Page,screenshot_dir, debug_print):
     # --- Шаг 2: Переход на страницу Date & Time Pickers ---
     with allure.step("Клик по ссылке для перехода на страницу Date & Time Pickers"):
         user.click_element(MainPageElms.LINK_DIGESTAUTH)
-        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
+        page.wait_for_load_state("networkidle")
 
     # --- Шаг 2: Инициализация локаторов элементов страницы ---
     with allure.step("Локализация ключевых элементов страницы"):

@@ -31,8 +31,8 @@ def test_acc_iss_page_open(page: Page,screenshot_dir, debug_print):
 
     # --- Шаг 2: Переход на страницу Accessibility Issues ---
     with allure.step("Клик по ссылке для перехода на страницу Accessibility Issues"):
-        user.click_element(MainPageElms.LINK_ACCISS)  # Исправлен локатор: должен вести на /accessibility_issues
-        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
+        user.click_element(MainPageElms.LINK_ACCISS)
+        page.wait_for_load_state("networkidle")
 
     # --- Шаг 3: Инициализация локаторов элементов страницы ---
     with allure.step("Локализация ключевых элементов страницы Accessibility Issues"):

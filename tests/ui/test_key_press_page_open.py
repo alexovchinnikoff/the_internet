@@ -25,7 +25,7 @@ def test_key_press_page_open(page: Page,screenshot_dir, debug_print):
     # --- Шаг 2: Переход на страницу Key Presses через меню ---
     with allure.step("2. Переход на страницу Key Presses через меню"):
         user.click_element(MainPageElms.LINK_KEYPRESS)
-        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
+        page.wait_for_load_state("networkidle")
 
     # --- Шаг 3: Инициализация локаторов ---
     with allure.step("3. Локализация ключевых элементов страницы"):
@@ -44,13 +44,11 @@ def test_key_press_page_open(page: Page,screenshot_dir, debug_print):
 
     # --- Шаг 5: Проверка видимости заголовка ---
     with allure.step("5. Проверка видимости заголовка страницы"):
-        header_locator.wait_for(state="visible", timeout=5000)
         assert header_locator.is_visible(), "Заголовок 'Key Presses' не виден"
 
     # --- Шаг 6: Проверка основных элементов формы ---
     with allure.step("6. Проверка наличия и базового состояния элементов формы"):
         # Поле ввода должно быть видимым сразу
-        input_field_locator.wait_for(state="visible", timeout=3000)
         assert input_field_locator.is_visible(), "Поле ввода не видно"
 
         # Лог должен существовать в DOM, даже если скрыт до взаимодействия

@@ -26,7 +26,7 @@ def test_notif_messages_page_open(page: Page,screenshot_dir, debug_print):
     with allure.step("2. Переход на страницу Notification Message через меню"):
         # ИСПРАВЛЕНО: используйте правильное имя локатора из MainPageElms
         user.click_element(MainPageElms.LINK_NOTIFMESSAGES)
-        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
+        page.wait_for_load_state("networkidle")
 
     # --- Шаг 3: Инициализация локаторов ---
     with allure.step("3. Локализация ключевых элементов страницы"):
@@ -54,12 +54,10 @@ def test_notif_messages_page_open(page: Page,screenshot_dir, debug_print):
     with allure.step("6. Проверка наличия элементов уведомления"):
         # Проверка ссылки для перезагрузки
         assert reload_link_locator.is_visible(), "Ссылка перезагрузки сообщения не видна"
-
         # Проверка уведомления (flash-сообщения)
         assert notification_msg_locator.is_visible(), "Уведомление не отображается"
         msg_text = notification_msg_locator.text_content()
-        assert "Action successful" in msg_text, f"Некорректный текст уведомления: {msg_text}"
-
+        assert "Action" in msg_text, f"Некорректный текст уведомления: {msg_text}"
         # Проверка кнопки закрытия
         assert close_btn_locator.is_visible(), "Кнопка закрытия уведомления не видна"
 

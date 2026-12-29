@@ -25,7 +25,7 @@ def test_jquery_ui_menu_page_open(page: Page,screenshot_dir, debug_print):
     # --- Шаг 2: Переход на страницу jQuery UI Menu через меню ---
     with allure.step("2. Переход на страницу jQuery UI Menu через меню"):
         user.click_element(MainPageElms.LINK_JQUERYUIMENUS)
-        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
+        page.wait_for_load_state("networkidle")
 
     # --- Шаг 3: Инициализация локаторов ---
     with allure.step("3. Локализация ключевых элементов страницы"):
@@ -42,13 +42,11 @@ def test_jquery_ui_menu_page_open(page: Page,screenshot_dir, debug_print):
 
     # --- Шаг 5: Проверка видимости заголовка ---
     with allure.step("5. Проверка видимости заголовка страницы"):
-        header_locator.wait_for(state="visible", timeout=5000)
         assert header_locator.is_visible(), "Заголовок 'JQueryUI - Menu' не виден"
         header_text = header_locator.inner_text()
 
     # --- Шаг 6: Проверка корневого меню ---
     with allure.step("6. Проверка видимости корневого меню"):
-        menu_root_locator.wait_for(state="visible", timeout=5000)
         assert menu_root_locator.is_visible(), "Корневое меню не видно"
 
     # --- Шаг 7: Проверка вспомогательных элементов ---

@@ -37,16 +37,16 @@ def test_float_menu_page_open(page: Page,screenshot_dir, debug_print):
     # --- Шаг 2: Переход на страницу Floating Menu ---
     with allure.step("Клик по ссылке для перехода на страницу Floating Menu"):
         user.click_element(MainPageElms.LINK_FLOATMENU)
-        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
+        page.wait_for_load_state("networkidle")
 
     # --- Шаг 3: Инициализация локаторов ---
     with allure.step("Локализация ключевых элементов страницы"):
         elms = FloatMenuPageElms()
 
         header_locator = page.locator(elms.HEADER)
-        content_block_locator = page.locator("//div[@class='scroll large-10 columns large-centered']/p[1]")
 
         # Локаторы для меню
+        content_block_locator = page.locator(elms.CONTENT_BLOCK)
         menu_container_locator = page.locator(elms.MENU_CONTAINER)
         menu_list_locator = page.locator(elms.MENU_LIST)
 
@@ -58,15 +58,13 @@ def test_float_menu_page_open(page: Page,screenshot_dir, debug_print):
     with allure.step("Проверка корректности URL и элементов"):
         assert "/floating_menu" in page.url, f"Ожидался URL с '/floating_menu', но получен: {page.url}"
 
-        # 1. Заголовок должен быть виден сразу
         assert header_locator.is_visible(), "Заголовок страницы не отображается"
 
-        # 2. Контент (описание) должен быть виден сразу
         assert content_block_locator.count() > 0, "Блок с описанием не найден"
         content_text = content_block_locator.inner_text()
         assert len(content_text) > 50, "Текст описания слишком короткий или отсутствует"
 
-        # 3. МЕНЮ: ПРОВЕРКА НАЛИЧИЯ, А НЕ ВИДИМОСТИ
+        # МЕНЮ: ПРОВЕРКА НАЛИЧИЯ, А НЕ ВИДИМОСТИ
         # Так как меню плавающее, оно скрыто при загрузке.
         # Мы проверяем, что оно ЕСТЬ в DOM (count > 0), но не требуем is_visible().
 
@@ -76,10 +74,10 @@ def test_float_menu_page_open(page: Page,screenshot_dir, debug_print):
         # Дополнительная диагностика для отладки (можно убрать в продакшене)
         is_menu_visible = menu_list_locator.is_visible()
         if not is_menu_visible:
-            print(f"⚠️ Меню присутствует в DOM, но не видно (ожидаемое поведение для плавающего меню).")
-            print(f"   CSS display: {menu_list_locator.evaluate('el => el.style.display')}")
+            debug_print(f"⚠️ Меню присутствует в DOM, но не видно (ожидаемое поведение для плавающего меню).")
+            debug_print(f"   CSS display: {menu_list_locator.evaluate('el => el.style.display')}")
         else:
-            print("✅ Меню видно сразу (неожиданное поведение, но допустимо).")
+            debug_print("✅ Меню видно сразу (неожиданное поведение, но допустимо).")
 
         # 4. Вспомогательные элементы
         assert skip_link_locator.is_visible(), "Элемент skip-link не найден"

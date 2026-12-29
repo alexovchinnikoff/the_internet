@@ -25,7 +25,7 @@ def test_modern_file_download_page_open(page: Page,screenshot_dir, debug_print):
     # --- Шаг 2: Переход на страницу Modern File Download через меню ---
     with allure.step("2. Переход на страницу Modern File Download через меню"):
         user.click_element(MainPageElms.LINK_MODFILEDOWN)
-        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
+        page.wait_for_load_state("networkidle")
 
     # --- Шаг 3: Инициализация локаторов ---
     with allure.step("3. Локализация ключевых элементов страницы"):
@@ -41,13 +41,13 @@ def test_modern_file_download_page_open(page: Page,screenshot_dir, debug_print):
         skip_link_locator = page.locator(elms.SKIP_LINK)
         home_link_locator = page.locator(elms.HOME_LINK)
         footer_locator = page.locator(elms.FOOTER)
+
         # --- Шаг 4: Валидация URL ---
         with allure.step("4. Проверка корректности URL"):
             assert "/download_modern" in page.url, f"Ожидался URL с '/download_modern', но получен: {page.url}"
 
         # --- Шаг 5: Проверка видимости заголовка и описания ---
         with allure.step("5. Проверка видимости заголовка и описания"):
-            header_locator.wait_for(state="visible", timeout=10000)
             assert header_locator.is_visible(), "Заголовок 'Modern File Download' не виден"
 
             assert desc_locator.is_visible(), "Описание страницы не видно"
@@ -57,16 +57,11 @@ def test_modern_file_download_page_open(page: Page,screenshot_dir, debug_print):
 
         # --- Шаг 6: Проверка начального состояния статуса скачивания ---
         with allure.step("6. Проверка начального состояния статуса"):
-            nothing_downloaded_locator.wait_for(state="visible", timeout=3000)
             assert nothing_downloaded_locator.is_visible(), \
                 "Статус 'Nothing downloaded yet' не отображается"
 
         # --- Шаг 7: Проверка кнопок и ссылок скачивания ---
         with allure.step("7. Проверка наличия элементов скачивания"):
-            blob_btn_locator.wait_for(state="visible", timeout=3000)
-            fetch_btn_locator.wait_for(state="visible", timeout=3000)
-            data_url_link_locator.wait_for(state="visible", timeout=3000)
-
             assert blob_btn_locator.is_visible(), "Кнопка Blob-скачивания не видна"
             assert fetch_btn_locator.is_visible(), "Кнопка Fetch-скачивания не видна"
             assert data_url_link_locator.is_visible(), "Ссылка data URL-скачивания не видна"

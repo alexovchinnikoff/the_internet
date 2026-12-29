@@ -25,7 +25,7 @@ def test_nested_frames_page_open(page: Page,screenshot_dir, debug_print):
     with allure.step("2. Переход на страницу Nested Frames через меню"):
         user.click_element(MainPageElms.LINK_NESTEDFRAMES)
         # Даём время на инициализацию frameset и начало загрузки фреймов
-        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
+        page.wait_for_load_state("networkidle")
 
     # --- Шаг 3: Инициализация локаторов ---
     with allure.step("3. Локализация ключевых элементов страницы"):
@@ -51,9 +51,6 @@ def test_nested_frames_page_open(page: Page,screenshot_dir, debug_print):
 
     # --- Шаг 6: Проверка содержимого левого фрейма ---
     with allure.step("6. Проверка содержимого левого фрейма (frame-left)"):
-        # Ждём загрузки с увеличенным таймаутом
-        frame_left.wait_for_load_state(state="networkidle", timeout=20000)
-
         # Используем JS для надёжного получения текста
         left_content = frame_left.evaluate("() => document.body?.innerText || document.documentElement.innerText")
 
@@ -61,16 +58,12 @@ def test_nested_frames_page_open(page: Page,screenshot_dir, debug_print):
 
     # --- Шаг 7: Проверка содержимого среднего фрейма ---
     with allure.step("7. Проверка содержимого среднего фрейма (frame-middle)"):
-        frame_middle.wait_for_load_state(state="networkidle", timeout=20000)
-
         middle_content = frame_middle.evaluate("() => document.body?.innerText || document.documentElement.innerText")
 
         assert "MIDDLE" in middle_content, f"Не найден ожидаемый текст в среднем фрейме. Контент: '{middle_content}'"
 
     # --- Шаг 8: Проверка содержимого правого фрейма ---
     with allure.step("8. Проверка содержимого правого фрейма (frame-right)"):
-        frame_right.wait_for_load_state(state="networkidle", timeout=20000)
-
         right_content = frame_right.evaluate("() => document.body?.innerText || document.documentElement.innerText")
 
         assert "RIGHT" in right_content, f"Не найден ожидаемый текст в правом фрейме. Контент: '{right_content}'"

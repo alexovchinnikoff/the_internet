@@ -34,12 +34,12 @@ def test_typos_page_open(page: Page,screenshot_dir, debug_print):
     # --- Шаг 1: Переход на главную страницу ---
     with allure.step("Переход на главную страницу приложения"):
         user.open_page(MainPage.url)
-        user.wait_sec(1) # Стабилизация страницы без лишних задержек
+        user.wait_sec(1)
 
     # --- Шаг 2: Переход на страницу Typos ---
     with allure.step("Клик по ссылке для перехода на страницу Typos"):
         user.click_element(MainPageElms.LINK_TYPOS)
-        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
+        page.wait_for_load_state("networkidle")
 
     # --- Шаг 3: Инициализация локаторов элементов страницы ---
     with allure.step("Локализация ключевых элементов страницы Typos"):

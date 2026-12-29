@@ -40,7 +40,7 @@ def test_file_down_page_open(page: Page,screenshot_dir, debug_print):
     # --- Шаг 2: Переход на страницу File Downloader ---
     with allure.step("Клик по ссылке для перехода на страницу File Downloader"):
         user.click_element(MainPageElms.LINK_FILEDOWN)
-        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
+        page.wait_for_load_state("networkidle")
 
     # --- Шаг 3: Инициализация локаторов элементов страницы ---
     with allure.step("Локализация ключевых элементов страницы File Downloader"):
@@ -48,7 +48,7 @@ def test_file_down_page_open(page: Page,screenshot_dir, debug_print):
 
         header_locator = page.locator(elms.HEADER)
         download_container_locator = page.locator(elms.DOWNLOAD_CONTAINER)
-        all_download_links_locator = page.locator(elms.ALL_DOWNLOAD_LINKS)
+        download_links_locator = page.locator(elms.DOWNLOAD_LINKS)
         skip_link_locator = page.locator(elms.SKIP_LINK)
         home_link_locator = page.locator(elms.HOME_LINK)
         footer_locator = page.locator(elms.FOOTER)
@@ -71,19 +71,18 @@ def test_file_down_page_open(page: Page,screenshot_dir, debug_print):
 
     # --- Шаг 5: Проверка списка файлов и ссылок ---
     with allure.step("Проверка списка файлов для скачивания"):
-        # Исправленный локатор: ищем все <a> внутри контейнера, где href начинается на 'download/'
-        download_links = page.locator("//div[@id='content']//a[starts-with(@href, 'download/')]")
-        link_count = download_links.count()
-        print(f"🔍 Найдено ссылок на скачивание: {link_count}")
+        # Ищем все <a> внутри контейнера, где href начинается на 'download/'
+        link_count = download_links_locator.count()
+        debug_print(f"🔍 Найдено ссылок на скачивание: {link_count}")
 
         if link_count == 0:
-            print("❌ Ссылки не найдены. Проверяем DOM...")
+            debug_print("❌ Ссылки не найдены. Проверяем DOM...")
             # Выводим все <a> внутри контейнера для диагностики
             all_links = page.locator("//div[@id='content']//a")
             for i, link in enumerate(all_links.all()):
                 href = link.get_attribute("href")
                 text = link.inner_text()
-                print(f"  [{i}] href='{href}', text='{text}'")
+                debug_print(f"  [{i}] href='{href}', text='{text}'")
 
         assert link_count > 0, f"Не найдено ни одной ссылки для скачивания. Ожидалось > 0. Найдено: {link_count}"
 

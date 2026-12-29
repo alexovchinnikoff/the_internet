@@ -27,7 +27,7 @@ def test_point_evs_page_open(page: Page,screenshot_dir, debug_print):
     with allure.step("2. Переход на страницу Pointer Events через меню"):
         # ИСПРАВЛЕНО: Используй правильное имя локатора из MainPageElms
         user.click_element(MainPageElms.LINK_POINTEVS)
-        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
+        page.wait_for_load_state("networkidle")
 
     # --- Шаг 3: Инициализация локаторов ---
     with allure.step("3. Локализация ключевых элементов страницы"):

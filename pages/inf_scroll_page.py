@@ -5,6 +5,7 @@ class InfScrollPageElms:
     HEADER = "//h3[contains(text(), 'Infinite Scroll')]"
 
     # --- Контейнер прокрутки ---
+    EXAMPLE_CONTAINER = "//div[@class='example']"
     SCROLL_CONTAINER = "//div[@class='example']//div[@class='scroll']"
 
     # --- Ссылка на следующую страницу ---

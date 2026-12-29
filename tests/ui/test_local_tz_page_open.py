@@ -27,7 +27,7 @@ def test_local_tz_page_open(page: Page,screenshot_dir, debug_print):
     with allure.step("2. Переход на страницу Locale & Time Zone через меню"):
         # Убедитесь, что имя локатора совпадает с тем, что в MainPageElms
         user.click_element(MainPageElms.LINK_LOCALTZ)
-        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
+        page.wait_for_load_state("networkidle")
 
     # --- Шаг 3: Инициализация локаторов ---
     with allure.step("3. Локализация ключевых элементов страницы"):
@@ -58,15 +58,11 @@ def test_local_tz_page_open(page: Page,screenshot_dir, debug_print):
 
     # --- Шаг 5: Проверка видимости заголовка и описания ---
     with allure.step("5. Проверка видимости заголовка и описания"):
-        header_locator.wait_for(state="visible", timeout=10000)
         assert header_locator.is_visible(), "Заголовок 'Locale & Time Zone' не виден"
-
-        desc_locator.wait_for(state="visible", timeout=5000)
         assert desc_locator.is_visible(), "Описание страницы не видно"
 
     # --- Шаг 6: Проверка приветствия и языка сервера ---
     with allure.step("6. Проверка приветствия и языка сервера"):
-        greeting_locator.wait_for(state="visible", timeout=5000)
         greeting_text = greeting_locator.inner_text()
         assert greeting_text.strip() != "", f"Приветствие пустое: '{greeting_text}'"
 
@@ -80,7 +76,6 @@ def test_local_tz_page_open(page: Page,screenshot_dir, debug_print):
 
     # --- Шаг 8: Проверка таблицы данных браузера ---
     with allure.step("8. Проверка таблицы данных браузера"):
-        browser_locale_table_locator.wait_for(state="visible", timeout=5000)
         assert browser_locale_table_locator.is_visible(), "Таблица локали браузера не видна"
 
         browser_lang_text = browser_lang_val_locator.inner_text()

@@ -20,7 +20,7 @@ def test_exit_int_page_open(page: Page, screenshot_dir, debug_print):
     # --- Шаг 2: Переход на страницу Exit Intent ---
     with allure.step("Переход на страницу Exit Intent"):
         user.click_element(MainPageElms.LINK_EXITINT)
-        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
+        page.wait_for_load_state("networkidle")
 
     # --- Шаг 3: Локализация элементов страницы Exit Intent ---
     with allure.step("Локализация элементов на странице Exit Intent"):

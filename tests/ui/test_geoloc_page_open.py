@@ -25,7 +25,7 @@ def test_geoloc_page_open(page: Page,screenshot_dir, debug_print):
     # --- Шаг 2: Переход на страницу Geolocation через меню ---
     with allure.step("2. Переход на страницу Geolocation через меню"):
         user.click_element(MainPageElms.LINK_GEOLOC)
-        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
+        page.wait_for_load_state("networkidle")
 
     # --- Шаг 3: Инициализация локаторов элементов страницы ---
     with allure.step("3. Локализация элементов страницы"):
@@ -43,9 +43,6 @@ def test_geoloc_page_open(page: Page,screenshot_dir, debug_print):
 
     # --- Шаг 5: Проверка заголовка и описания ---
     with allure.step("5. Проверка видимости заголовка и описания"):
-        header_locator.wait_for(state="visible", timeout=5000)
-        description_locator.wait_for(state="visible", timeout=5000)
-
         assert header_locator.is_visible(), "Заголовок 'Geolocation' не виден"
         assert description_locator.is_visible(), "Описание функциональности не видно"
 

@@ -10,6 +10,8 @@ class FloatMenuPageElms:
     # --- Контейнер меню ---
     MENU_CONTAINER = "//div[@id='menu']"
 
+    CONTENT_BLOCK = "//div[@class='scroll large-10 columns large-centered']/p[1]"
+
     # --- Список пунктов меню ---
     MENU_LIST = "//div[@id='menu']/ul"
 

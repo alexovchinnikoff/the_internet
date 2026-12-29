@@ -40,7 +40,7 @@ def test_disapp_elms_page_open(page: Page,screenshot_dir, debug_print):
     # --- Шаг 2: Переход на страницу Disappearing Elements ---
     with allure.step("Клик по ссылке для перехода на страницу Disappearing Elements"):
         user.click_element(MainPageElms.LINK_DISAPPELMS)
-        page.wait_for_load_state("networkidle"), "Страница загружается дольше 30 секунд"
+        page.wait_for_load_state("networkidle")
 
     # --- Шаг 3: Инициализация локаторов элементов страницы ---
     with allure.step("Локализация ключевых элементов страницы"):
@@ -75,7 +75,6 @@ def test_disapp_elms_page_open(page: Page,screenshot_dir, debug_print):
         assert about_link_locator.is_visible(), "Ссылка 'About' не видна"
         assert contact_link_locator.is_visible(), "Ссылка 'Contact' не видна"
         assert portfolio_link_locator.is_visible(), "Ссылка 'Portfolio' не видна"
-        # assert gallery_link_locator.is_visible(), "Ссылка 'Portfolio' не видна"
 
         # Проверяем количество ссылок в меню
         links_count = links_all_locator.count()
